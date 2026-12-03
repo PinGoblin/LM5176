@@ -1,0 +1,17 @@
+# Troubleshooting
+
+Check the item nearest the symptom first.
+
+| Symptom | Check first | Likely cause | Fix |
+|---|---|---|---|
+| 5V LED (D2) off | The supply's own LED, and the plug fully in J1 | No supply, wrong plug, or fuse blown | Use a working 24 V centre-positive supply. If D2 stays off with a known-good supply, the fuse has blown (supply above 26 V or reversed): return the board for repair |
+| `i2cdetect -y 1` does not show 60 | J3 pin 3 (VLOGIC) at 3.3 V | VLOGIC not connected, I²C disabled, or SDA/SCL swapped | Connect VLOGIC to the host's 3.3 V pin, enable I²C, check pins 4 and 5 |
+| Library raises `DACNotFoundError` | Same as above | The DAC is not answering | As above. Channel B comes back on by itself once the wiring is fixed |
+| Library runs, CH B LED (D3) stays off | J3 pin 6 (EN_B) with a meter: 3.3 V while the program runs | EN_B not wired, or the wrong GPIO in `en_pin` | Wire EN_B and pass its GPIO number as `en_pin` |
+| Library raises `ConfigError: No Channel B voltage has been set` | — | A new board has no stored voltage | Use `board.enable(24.0)` with a voltage, or call `set_voltage()` first |
+| Channel B goes off when the program ends | — | Normal: EN_B is only driven while a program runs | Run the program as a service: see [Running as a service](../api/guide/service.md) |
+| Channel B voltage differs from the setting by up to 0.9 V | Measure at J2 with no load | Normal part tolerance | See [Setpoint accuracy](../api/guide/accuracy.md). Adjust the setting to the voltage you measure |
+| CH B LED flickers, motor board keeps restarting | Measure Channel B current | Short circuit, or a load above 5.3–7.2 A | Remove the short or reduce the load. Channel B restarts by itself |
+| Supply clicks, or everything restarts when the motors start | The supply's current rating | Supply too small | Use a supply rated for your load: see [Powering the board](power.md) |
+| Raspberry Pi shows the under-voltage (lightning) icon | Voltage at the Pi's 5V pin under load | Thin or long wires from J3 pin 1 | Use short 22 AWG or thicker wires, or power the Pi from its own supply |
+| Channel B stays off after the Pi reboots | The service's log (`journalctl -u lm5176-supply`) | Service not enabled, or `disable()` was called last | Enable the service. After `disable()`, call `enable()` once to switch it back on |

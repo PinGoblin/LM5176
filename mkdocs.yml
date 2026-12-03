@@ -29,6 +29,18 @@ theme:
 
 nav:
   - Home: index.md
+  - User Guide:
+      - guide/index.md
+      - Features: guide/features.md
+      - Board overview: guide/board-overview.md
+      - Specifications: guide/specifications.md
+      - Important safety information: guide/safety.md
+      - Powering the board: guide/power.md
+      - Connectors: guide/connectors.md
+      - Quick start: guide/quick-start.md
+      - LEDs: guide/leds.md
+      - Troubleshooting: guide/troubleshooting.md
+      - Glossary: guide/glossary.md
   - API:
       - api/index.md
       - Guide:

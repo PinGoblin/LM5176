@@ -1,0 +1,45 @@
+# Quick start
+
+Wire the host and the motor board first, and connect the 24 V supply last.
+
+1. With everything unpowered, connect J3 to the host (Raspberry Pi shown):
+
+    | J3 pin | Signal | Raspberry Pi |
+    |---|---|---|
+    | 2 | GND | pin 6 (GND) |
+    | 3 | VLOGIC | pin 1 (3V3) |
+    | 4 | SDA | pin 3 (GPIO2) |
+    | 5 | SCL | pin 5 (GPIO3) |
+    | 6 | EN_B | pin 11 (GPIO17) |
+
+    To power the Pi from the board as well, connect J3 pin 1 (5V) to Pi pin 2 (5V). See
+    [Connectors](connectors.md) for the Pico and ESP32.
+
+2. Plug the motor board's XT30 lead into J2.
+3. Plug the 24 V supply into J1 and switch it on. The 5V LED (D2) lights. Channel B stays off.
+4. On the Pi, enable I²C (`sudo raspi-config`, **Interface Options → I2C**) and install the library:
+
+    ```sh
+    sudo pip install --break-system-packages git+https://github.com/PinGoblin/LM5176
+    ```
+
+5. Check that the Pi sees the board: `i2cdetect -y 1` shows **60**.
+6. Switch Channel B on at the voltage your fans need, for example 24 V:
+
+    ```python
+    import time
+    from pingoblin_lm5176 import PowerBoard
+
+    board = PowerBoard(en_pin=17)
+    board.enable(24.0)              # Channel B on at 24 V: the CH B LED (D3) lights
+    while True:
+        board.poll()                # keeps Channel B safe and recovers from faults
+        time.sleep(2)
+    ```
+
+Channel B stays on while this program runs and goes off when it stops. To keep the motor board
+powered whenever the Pi is running, set the program up as a service: see
+[Running as a service](../api/guide/service.md). The board remembers the voltage, and the library
+switches Channel B back on at that voltage when the program starts again.
+
+For MicroPython, see [Installation](../api/guide/install.md#micropython).

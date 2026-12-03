@@ -1,0 +1,18 @@
+# Board overview
+
+The board is 83 × 60.5 mm. With the DC jack at the top:
+
+| Item | Position | What it is |
+|---|---|---|
+| J1 | Top edge, right | 5.5 × 2.1 mm DC jack: 24 V supply input |
+| J2 | Right side, lower | XT30 socket: Channel B output to the motor board |
+| J3 | Left edge | 6-pin header to the host |
+| D2 | Right side, upper | Green LED: Channel A (5 V) is on |
+| D3 | Right side, below D2 | Green LED: Channel B has voltage |
+| F1 | Near J1 | 15 A input fuse (soldered, not user-serviceable) |
+| H1–H4 | Corners | 2.7 mm mounting holes for M2.5 screws |
+
+The large inductor and the four power transistors in the middle of the board are Channel B's
+converter. They get warm at full load: leave space around them for air.
+
+See [Connectors](connectors.md) for the pinout of each connector.
