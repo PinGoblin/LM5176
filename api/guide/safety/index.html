@@ -1456,8 +1456,8 @@ DAC stops responding.</p>
 <p><strong>I²C general-call reset.</strong> A general-call reset sent by other software on the bus makes the DAC
 reload the voltage stored in its EEPROM. <code>poll()</code> detects the change and restores the setpoint. The
 library does not send general-call commands.</p>
-<p><strong>Short circuit.</strong> While Channel B is shorted, the LM5176 stops and restarts periodically (hiccup
-mode). Normal operation resumes once the short is removed.</p>
+<p><strong>Short circuit.</strong> While Channel B is shorted, the LM5176 stops and retries periodically. Normal
+operation resumes once the short is removed.</p>
 
 
 

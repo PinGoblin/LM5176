@@ -1570,13 +1570,12 @@
   restored at the next power-up.</li>
 <li><strong>Switched by one GPIO (EN_B).</strong> Off until the host switches it on, and off whenever the host's
   program stops or the host loses power.</li>
-<li><strong>Channel A: 5.1 V at 2 A</strong> to power the host from the same supply. Set to suit the Raspberry
-  Pi (above its 4.63 V under-voltage warning) without exceeding the 5.5 V limit of Arduino and Pico
-  boards: 5.02–5.19 V across all part tolerances.</li>
+<li><strong>Channel A: 5.1 V at 2 A</strong> to power the host from the same adapter: 5.02–5.19 V across all
+  component tolerances.</li>
 </ul>
 <h2 id="protection">Protection<a class="headerlink" href="#protection" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Channel B current limit, 5.3–7.2 A</strong>, which limits the output current during a motor-board fault or stall.</li>
+<li><strong>Channel B current limit, 5.3–7.2 A.</strong></li>
 <li><strong>Short-circuit protection with automatic restart.</strong> A short on Channel B stops the converter,
   which retries periodically. The output resumes automatically once the short is removed, without
   a power cycle.</li>
@@ -1594,7 +1593,7 @@
 <h2 id="connections">Connections<a class="headerlink" href="#connections" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>5.5 × 2.1 mm DC jack</strong> (10 A) for a 12 V or 24 V adapter.</li>
-<li><strong>XT30 socket</strong> for Channel B, to plug straight into the motor board's power lead.</li>
+<li><strong>XT30 socket</strong> for Channel B, connected to the motor board with an XT30 lead.</li>
 <li><strong>One 6-pin 2.54 mm header</strong> for the host: 5 V out, GND, 3.3 V logic supply, I²C and EN_B.</li>
 <li><strong>Four M2.5 mounting holes.</strong></li>
 </ul>
@@ -1602,8 +1601,7 @@
 <ul>
 <li><strong>Python library for the Raspberry Pi and MicroPython library</strong> for the Pico and ESP32, from one
   code base with one interface.</li>
-<li><strong>Restores Channel B</strong> at its last voltage when a program starts, so a service that restarts
-  keeps the motor board powered.</li>
+<li><strong>Restores Channel B</strong> at its last voltage when the program starts.</li>
 <li><strong>Faults are reported once, with the cause and the recommended action, and clear automatically.</strong></li>
 <li><strong>Simulator</strong> for developing and testing without the board.</li>
 </ul>
