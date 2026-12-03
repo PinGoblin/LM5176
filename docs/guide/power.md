@@ -22,7 +22,7 @@ with common adapters:
 
 <!-- adapter-table end -->
 
-The figures allow for a host drawing 1 A from Channel A, and an adapter 5 % below its rated
+The figures assume a host drawing 1 A from Channel A, and an adapter 5 % below its rated
 voltage.
 
 \* With a 12 V adapter, Channel B steps up to 24 V and 30 V; these figures are set by the board's

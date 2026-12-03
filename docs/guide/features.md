@@ -9,13 +9,12 @@
   restored at the next power-up.
 - **Switched by one GPIO (EN_B).** Off until the host switches it on, and off whenever the host's
   program stops or the host loses power.
-- **Channel A: 5.1 V at 2 A** to power the host from the same supply. Set to suit the Raspberry
-  Pi (above its 4.63 V under-voltage warning) without exceeding the 5.5 V limit of Arduino and Pico
-  boards: 5.02–5.19 V across all part tolerances.
+- **Channel A: 5.1 V at 2 A** to power the host from the same adapter: 5.02–5.19 V across all
+  component tolerances.
 
 ## Protection
 
-- **Channel B current limit, 5.3–7.2 A**, which limits the output current during a motor-board fault or stall.
+- **Channel B current limit, 5.3–7.2 A.**
 - **Short-circuit protection with automatic restart.** A short on Channel B stops the converter,
   which retries periodically. The output resumes automatically once the short is removed, without
   a power cycle.
@@ -33,7 +32,7 @@
 ## Connections
 
 - **5.5 × 2.1 mm DC jack** (10 A) for a 12 V or 24 V adapter.
-- **XT30 socket** for Channel B, to plug straight into the motor board's power lead.
+- **XT30 socket** for Channel B, connected to the motor board with an XT30 lead.
 - **One 6-pin 2.54 mm header** for the host: 5 V out, GND, 3.3 V logic supply, I²C and EN_B.
 - **Four M2.5 mounting holes.**
 
@@ -41,8 +40,7 @@
 
 - **Python library for the Raspberry Pi and MicroPython library** for the Pico and ESP32, from one
   code base with one interface.
-- **Restores Channel B** at its last voltage when a program starts, so a service that restarts
-  keeps the motor board powered.
+- **Restores Channel B** at its last voltage when the program starts.
 - **Faults are reported once, with the cause and the recommended action, and clear automatically.**
 - **Simulator** for developing and testing without the board.
 

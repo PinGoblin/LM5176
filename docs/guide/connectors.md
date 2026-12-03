@@ -6,7 +6,7 @@
 
 ## J2: Channel B output
 
-XT30 socket. Plug in the motor board's XT30 power lead.
+XT30 socket. Connect it to the motor board's XT30 input with an XT30 lead.
 
 | Contact | Signal |
 |---|---|

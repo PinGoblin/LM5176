@@ -7,10 +7,10 @@
 | Channel A output | 5.1 V nominal, 5.02–5.19 V worst case, 2 A continuous |
 | Channel B output | 6.0–30.0 V set by the host, 5 A continuous at any setting (150 W at 30 V) |
 | Channel B setpoint step | About 6.7 mV |
-| Channel B setpoint accuracy | ± 0.9 V worst case across all part tolerances (see [Setpoint accuracy](../api/guide/accuracy.md)) |
+| Channel B setpoint accuracy | ±0.9 V worst case across all part tolerances (see [Setpoint accuracy](../api/guide/accuracy.md)) |
 | Channel B current limit | 5.3–7.2 A |
-| Channel B short circuit | Converter stops and retries automatically (hiccup mode) |
-| Channel B switching frequency | About 212 kHz, with spread-spectrum dithering |
+| Channel B short-circuit protection | Automatic restart once the short is removed |
+| Channel B switching frequency | 212 kHz nominal |
 | Channel B default state | Off. On only while the host drives EN_B high |
 | Input current at full load | Up to 7.8 A from a 24 V adapter (Channel B 5 A at 30 V, Channel A 2 A) |
 | Standby input power | About 32 mW (Channel B off, no load) |

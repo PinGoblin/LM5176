@@ -16,5 +16,5 @@ DAC stops responding.
 reload the voltage stored in its EEPROM. `poll()` detects the change and restores the setpoint. The
 library does not send general-call commands.
 
-**Short circuit.** While Channel B is shorted, the LM5176 stops and restarts periodically (hiccup
-mode). Normal operation resumes once the short is removed.
+**Short circuit.** While Channel B is shorted, the LM5176 stops and retries periodically. Normal
+operation resumes once the short is removed.
