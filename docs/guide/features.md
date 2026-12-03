@@ -45,28 +45,17 @@
 - **Faults are reported once with the cause and what to do, and clear by themselves.**
 - **Simulator** for developing and testing without the board.
 
-## Comparison
+## What sets the PinGoblin LM5176 apart
 
-Two common alternatives for an adjustable 6–30 V supply are the Pololu S18V20AHV step-up/step-down
-regulator and the generic ZK-4KX buck-boost module.
+Compared with typical adjustable buck-boost modules, the PinGoblin LM5176 combines the following on
+one board:
 
-| | PinGoblin LM5176 | Pololu S18V20AHV | ZK-4KX module |
-|---|---|---|---|
-| Output range | 6–30 V | 9–30 V | 0.5–30 V |
-| Output current | **5 A continuous** across the range | About 2 A with input close to output | 3 A continuous, 4 A with extra cooling; 35 W without |
-| Set by | **Host over I²C** | Potentiometer | Buttons and knob |
-| Switched by the host | **Yes (EN_B)** | Yes (ENABLE pin) | No |
-| Recovery after a protection trip | **Automatic** | Not stated | Input power must be switched off and on |
-| Reverse-polarity protection | No: a reversed supply blows the fuse | Yes | Yes |
-| 5 V supply for the host | **Yes, 2 A** | No | No |
-| Input voltage | 24 V supply only | 3–30 V | 5–30 V |
-| Display | No | No | Yes |
-
-Where it falls short: the PinGoblin LM5176 needs a 24 V supply, while both alternatives accept a wide
-input range; a reversed supply blows its fuse, which both alternatives survive; and it has no display. It is also larger than the Pololu regulator (83 × 60.5 mm
-against 43 × 21 mm). Its continuous ratings are confirmed by bench testing before release.
-
-Sources: [Pololu S18V20AHV](https://www.pololu.com/product/2573/specs),
-[ZK-4KX (Heemol manual)](https://manuals.plus/asin/B0D44JVLTM),
-[ZK-4KX (ampul.eu)](https://ampul.eu/en/voltage-converters/6832-dc-dc-converter-zk-4kx-buck-boost-with-lcd-cc-cv-5-30v-to-05-30v-0-4a-50w),
-[ZK-4KX manual (ja-bots.com)](https://ja-bots.com/wp-content/uploads/2025/03/ZK-4KX.pdf).
+| Feature | PinGoblin LM5176 | Typical adjustable buck-boost modules |
+|---|---|---|
+| Output current | 5 A continuous from 6 V to 30 V | Often 2–3 A |
+| Voltage setting | Set by the host over I²C, stored on the board | Potentiometer or front-panel buttons |
+| On/off control from the host | ✓ | Often none |
+| Recovery after a short circuit | Automatic | Often needs a power cycle |
+| 5 V supply for the host | ✓ 2 A | Rarely |
+| Back-feed protection on both outputs | ✓ Ideal diodes | Rarely |
+| Documented library with fault handling | Python and MicroPython | Usually none |
