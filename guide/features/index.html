@@ -1546,19 +1546,20 @@
 </ul>
 <h2 id="protection">Protection<a class="headerlink" href="#protection" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Channel B current limit, 5.3–7.2 A.</strong> A motor-board fault or a stall cannot draw more.</li>
+<li><strong>Channel B current limit, 5.3–7.2 A</strong>, which limits the output current during a motor-board fault or stall.</li>
 <li><strong>Short-circuit protection with automatic restart.</strong> A short on Channel B stops the converter,
-  which retries by itself; remove the short and it carries on. No power cycle is needed.</li>
+  which retries periodically. The output resumes automatically once the short is removed, without
+  a power cycle.</li>
 <li><strong>Over-voltage and over-temperature shutdown</strong> in the LM5176, with automatic recovery.</li>
-<li><strong>Ideal diodes on both outputs.</strong> The host's own USB supply cannot feed back into Channel A, and
-  the motor board cannot feed back into Channel B.</li>
+<li><strong>Ideal diodes on both outputs</strong>, which prevent back-feed from the host's own USB supply into
+  Channel A and from the motor board into Channel B.</li>
 <li><strong>Reverse polarity protection</strong> on the input, using an ideal diode with almost no voltage loss.</li>
 <li><strong>Surge suppressor (TVS) and 15 A fuse</strong> on the input.</li>
-<li><strong>Safe without a host.</strong> Channel B has a pull-down on its enable line, so it stays off until a
+<li><strong>Off by default.</strong> Channel B has a pull-down on its enable line, so it remains off until a
   program switches it on.</li>
-<li><strong>Library safety checks.</strong> The library checks the setpoint chip before every switch-on, never
-  switches Channel B on with an invalid setting, and switches it off at once if the host's 3.3 V or
-  I²C wires come loose.</li>
+<li><strong>Library safety checks.</strong> The library verifies the setpoint before each switch-on, switches
+  Channel B on only with a valid setting, and switches it off if communication with the setpoint
+  chip is lost.</li>
 </ul>
 <h2 id="connections">Connections<a class="headerlink" href="#connections" title="Permanent link">&para;</a></h2>
 <ul>
@@ -1573,7 +1574,7 @@
   code base with one interface.</li>
 <li><strong>Restores Channel B</strong> at its last voltage when a program starts, so a service that restarts
   keeps the motor board powered.</li>
-<li><strong>Faults are reported once with the cause and what to do, and clear by themselves.</strong></li>
+<li><strong>Faults are reported once, with the cause and the recommended action, and clear automatically.</strong></li>
 <li><strong>Simulator</strong> for developing and testing without the board.</li>
 </ul>
 <h2 id="what-sets-the-pingoblin-lm5176-apart">What sets the PinGoblin LM5176 apart<a class="headerlink" href="#what-sets-the-pingoblin-lm5176-apart" title="Permanent link">&para;</a></h2>
@@ -1601,22 +1602,22 @@ one board:</p>
 <tr>
 <td>On/off control from the host</td>
 <td>✓</td>
-<td>Often none</td>
+<td>Not always provided</td>
 </tr>
 <tr>
 <td>Recovery after a short circuit</td>
 <td>Automatic</td>
-<td>Often needs a power cycle</td>
+<td>Often requires a power cycle</td>
 </tr>
 <tr>
 <td>5 V supply for the host</td>
 <td>✓ 2 A</td>
-<td>Rarely</td>
+<td>Uncommon</td>
 </tr>
 <tr>
 <td>Back-feed protection on both outputs</td>
 <td>✓ Ideal diodes</td>
-<td>Rarely</td>
+<td>Uncommon</td>
 </tr>
 <tr>
 <td>Reverse polarity protection</td>
@@ -1626,7 +1627,7 @@ one board:</p>
 <tr>
 <td>Documented library with fault handling</td>
 <td>Python and MicroPython</td>
-<td>Usually none</td>
+<td>Typically not provided</td>
 </tr>
 </tbody>
 </table>

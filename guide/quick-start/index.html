@@ -1439,7 +1439,7 @@
 <span class="n">board</span> <span class="o">=</span> <span class="n">PowerBoard</span><span class="p">(</span><span class="n">en_pin</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
 <span class="n">board</span><span class="o">.</span><span class="n">enable</span><span class="p">(</span><span class="mf">24.0</span><span class="p">)</span>              <span class="c1"># Channel B on at 24 V: the CH B LED (D3) lights</span>
 <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-    <span class="n">board</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span>                <span class="c1"># keeps Channel B safe and recovers from faults</span>
+    <span class="n">board</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span>                <span class="c1"># checks the setpoint DAC and recovers from faults</span>
     <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 </code></pre></div>
 </li>

@@ -1503,7 +1503,7 @@
 <p>The board runs from a <strong>regulated 12 V or 24 V DC adapter</strong> with a <strong>5.5 × 2.1 mm centre-positive
 plug</strong>. For full performance, 5 A on Channel B at any voltage up to 30 V, use a
 <strong>24 V 10 A (240 W) adapter</strong>.</p>
-<p>Smaller adapters work too, at lower Channel B current. The table shows the most Channel B can
+<p>Lower-rated adapters can be used, with reduced Channel B current. The table shows the most Channel B can
 supply continuously with common adapters, at four output voltages:</p>
 <!-- adapter-table start -->
 
@@ -1570,9 +1570,9 @@ voltage. Final figures follow bench testing.</p>
 limit sets these figures.</p>
 <h3 id="if-the-load-needs-more-than-the-adapter-can-supply">If the load needs more than the adapter can supply<a class="headerlink" href="#if-the-load-needs-more-than-the-adapter-can-supply" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Most rows:</strong> the adapter's own overload protection cuts in. The board and a host powered from
+<li><strong>Most rows:</strong> the adapter's own overload protection activates. The board and a host powered from
   it switch off and restart. Use a larger adapter.</li>
-<li><strong>Rows marked *:</strong> the board limits Channel B and restarts it by itself. Channel A and the host
+<li><strong>Rows marked *:</strong> the board limits Channel B and restarts it automatically. Channel A and the host
   keep running.</li>
 </ul>
 <p>To check what your fans need, add up the current the motor board draws at your Channel B voltage,
@@ -1585,8 +1585,8 @@ and choose a row that covers it.</p>
 <li>A 24 V lead-acid battery system, which reaches 28–29 V while charging.</li>
 <li>A 7S lithium-ion pack (up to 29.4 V).</li>
 </ul>
-<p>The input is designed for regulated 12 V and 24 V adapters. A higher voltage blows the fuse,
-which is not user-serviceable.</p>
+<p>The input is designed for regulated 12 V and 24 V adapters. A higher voltage can damage the
+board and open the fuse, which is not user-serviceable.</p>
 </div>
 <h2 id="powering-the-host-from-the-board">Powering the host from the board<a class="headerlink" href="#powering-the-host-from-the-board" title="Permanent link">&para;</a></h2>
 <p>Channel A provides 5.1 V at up to 2 A on J3 pin 1, so the host does not need its own supply:</p>
@@ -1597,8 +1597,8 @@ which is not user-serviceable.</p>
 <li><strong>Raspberry Pi Pico:</strong> connect J3 pin 1 to VSYS.</li>
 <li><strong>ESP32 DevKit:</strong> connect J3 pin 1 to the 5V pin.</li>
 </ul>
-<p>You can leave the host's own USB supply connected as well: an ideal diode on the board stops the
-two supplies feeding into each other.</p>
+<p>The host's own USB supply can remain connected: an ideal diode on the board prevents back-feed
+between the two supplies.</p>
 
 
 

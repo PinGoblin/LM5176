@@ -1380,23 +1380,23 @@
 <div class="admonition danger">
 <p class="admonition-title">Use only a regulated 12 V or 24 V DC adapter</p>
 <p>The input is designed for 12 V and 24 V adapters (11.4–25.2 V). A supply above about 26 V, a
-supply trimmed up to 28–29 V, or a 24 V battery system while it is charging destroys the surge
-suppressor and blows the fuse. The fuse is not user-serviceable.</p>
+supply trimmed up to 28–29 V, or a 24 V battery system while it is charging can damage the surge
+suppressor and open the fuse. The fuse is not user-serviceable.</p>
 </div>
 <ul>
 <li><strong>VLOGIC (J3 pin 3) must go to the host's 3.3 V pin, never 5 V.</strong> The I²C lines are pulled up
-  to VLOGIC; 5 V on them damages a Raspberry Pi, Pico or ESP32.</li>
+  to VLOGIC; 5 V on these lines can damage a Raspberry Pi, Pico or ESP32.</li>
 <li><strong>Never connect Channel B or the adapter to J3.</strong> J3 is for the host only.</li>
 <li><strong>Connect the XT30 lead before switching the supply on</strong>, and switch the supply off before
-  unplugging it. Plugging into a live 30 V output makes a spark at the contacts.</li>
+  unplugging it. Connecting to a live output can cause arcing at the contacts.</li>
 <li><strong>Channel B can reach about 31 V.</strong> At the 30 V setting, part tolerances allow up to about 31 V.
   Only connect loads rated for this, such as the PinGoblin motor board.</li>
 <li><strong>Use wire rated for the current.</strong> Use 16–18 AWG wire for Channel B (5 A) and keep it short.</li>
-<li><strong>The converter gets warm.</strong> At full load the inductor and transistors in the middle of the board
-  get hot. Allow airflow and do not touch them while running.</li>
+<li><strong>The converter becomes hot.</strong> At full load the inductor and transistors in the middle of the
+  board can become hot. Allow airflow and do not touch them during operation.</li>
 <li><strong>Mount the board on standoffs</strong>, away from metal surfaces, using the four M2.5 holes.</li>
-<li><strong>Do not use the board if it is damaged, wet or has a blown fuse.</strong> A board that has lost power
-  for no other reason should be returned for repair or replaced.</li>
+<li><strong>Do not use the board if it is damaged or wet, or if the fuse has opened.</strong> A board that has lost
+  power for no other apparent reason should be returned for repair or replacement.</li>
 </ul>
 
 

@@ -1390,8 +1390,8 @@
 <tr>
 <td>5V LED (D2) off</td>
 <td>The supply's own LED, and the plug fully in J1</td>
-<td>No supply, wrong plug, centre-negative adapter, or fuse blown</td>
-<td>Use a working 12 V or 24 V centre-positive adapter. If D2 stays off with a known-good adapter, the fuse has blown (supply above 26 V): return the board for repair</td>
+<td>No supply, wrong plug, centre-negative adapter, or fuse open</td>
+<td>Use a working 12 V or 24 V centre-positive adapter. If D2 stays off with a known-good adapter, the fuse may have opened (supply above 26 V): return the board for repair</td>
 </tr>
 <tr>
 <td><code>i2cdetect -y 1</code> does not show 60</td>
@@ -1403,7 +1403,7 @@
 <td>Library raises <code>DACNotFoundError</code></td>
 <td>Same as above</td>
 <td>The DAC is not answering</td>
-<td>As above. Channel B comes back on by itself once the wiring is fixed</td>
+<td>As above. Channel B restarts automatically once the wiring is corrected</td>
 </tr>
 <tr>
 <td>Library runs, CH B LED (D3) stays off</td>
@@ -1433,7 +1433,7 @@
 <td>CH B LED flickers, motor board keeps restarting</td>
 <td>Measure Channel B current</td>
 <td>Short circuit, or a load above 5.3–7.2 A</td>
-<td>Remove the short or reduce the load. Channel B restarts by itself</td>
+<td>Remove the short or reduce the load. Channel B restarts automatically</td>
 </tr>
 <tr>
 <td>Adapter clicks, or everything restarts when the motors start</td>
