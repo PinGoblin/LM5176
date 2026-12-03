@@ -1453,9 +1453,9 @@
 <p><strong>DAC power-down modes.</strong> The MCP4725 power-down modes connect the DAC output to ground, which sets
 Channel B to its highest voltage. The library does not use them, and switches Channel B off if the
 DAC stops responding.</p>
-<p><strong>I²C general-call reset.</strong> A general-call reset sent by other software on the bus makes the DAC
-reload the voltage stored in its EEPROM. <code>poll()</code> detects the change and restores the setpoint. The
-library does not send general-call commands.</p>
+<p><strong>I²C reset.</strong> A reset call sent by other software on the I²C bus makes the DAC reload the voltage
+stored in its EEPROM. <code>poll()</code> detects the change and restores the setpoint. The library does not
+send reset calls.</p>
 <p><strong>Short circuit.</strong> While Channel B is shorted, the LM5176 stops and retries periodically. Normal
 operation resumes once the short is removed.</p>
 
