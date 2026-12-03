@@ -25,8 +25,8 @@ with common adapters:
 The figures allow for a host drawing 1 A from Channel A, and an adapter 5 % below its rated
 voltage.
 
-\* With a 12 V adapter, Channel B steps the voltage up for 24 V and 30 V, and the board's own current
-limit sets these figures.
+\* With a 12 V adapter, Channel B steps up to 24 V and 30 V; these figures are set by the board's
+current limit.
 
 ### Overload
 

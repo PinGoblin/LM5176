@@ -2,18 +2,19 @@
 
 | Limit | Value | Enforced by |
 |---|---|---|
-| Channel B setpoint | 6.0–30.0 V nominal | Library: [`ConfigError`][pingoblin_lm5176.bus.ConfigError] outside it |
-| Channel B current | 5 A continuous; limited to 5.3–7.2 A | Board (LM5176 current limit) |
-| VLOGIC | 3.0–3.6 V | Library: `vlogic` outside it raises `ConfigError`. Wire VLOGIC to 3.3 V |
-| DAC power-down modes | Never used | Library: every write sends normal mode; a DAC found powered down is reset, and Channel B is never enabled while it is |
-| EEPROM writes | At most one per 10 minutes, plus on exit | Library |
+| Channel B setpoint | 6.0–30.0 V nominal | Library: values outside the range raise [`ConfigError`][pingoblin_lm5176.bus.ConfigError] |
+| Channel B current | 5 A continuous; limited to 5.3–7.2 A | Board: LM5176 current limit |
+| VLOGIC | 3.0–3.6 V | Library: a `vlogic` setting outside the range raises `ConfigError`. Connect VLOGIC to 3.3 V |
+| DAC power-down modes | Not used | Library: a DAC found in a power-down mode is reset to normal mode before Channel B is enabled |
+| EEPROM writes | At most one per 10 minutes, plus one on exit | Library |
 
-**DAC power-down modes:** not used. They pull the DAC output to ground, which sets Channel B to its
-highest voltage. For the same reason, Channel B is switched off whenever the DAC stops answering.
+**DAC power-down modes.** The MCP4725 power-down modes connect the DAC output to ground, which sets
+Channel B to its highest voltage. The library does not use them, and switches Channel B off if the
+DAC stops responding.
 
-**I²C general calls:** the library never sends them. Other software on the same bus that sends a
-general-call reset makes the DAC reload its EEPROM value; `poll()` detects this and rewrites the
-setpoint.
+**I²C general-call reset.** A general-call reset sent by other software on the bus makes the DAC
+reload the voltage stored in its EEPROM. `poll()` detects the change and restores the setpoint. The
+library does not send general-call commands.
 
-**Short circuit:** a short on Channel B makes the LM5176 stop and retry by itself (hiccup mode).
-Remove the short and Channel B recovers without any action from the library.
+**Short circuit.** While Channel B is shorted, the LM5176 stops and restarts periodically (hiccup
+mode). Normal operation resumes once the short is removed.

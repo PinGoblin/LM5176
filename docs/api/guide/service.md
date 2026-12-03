@@ -1,7 +1,8 @@
 # Running as a service
 
 To keep the motor board powered whenever the Pi is running, run a small program as a systemd
-service. It restores Channel B at start-up, polls it, and restarts if it ever stops.
+service. The program restores Channel B at start-up and polls the board; systemd restarts it if it
+stops.
 
 1. Save this as `/usr/local/bin/lm5176-supply.py` (set the voltage your fans need):
 
@@ -40,7 +41,7 @@ service. It restores Channel B at start-up, polls it, and restarts if it ever st
     ```sh
     sudo systemctl daemon-reload
     sudo systemctl enable --now lm5176-supply
-    journalctl -u lm5176-supply -f       # see its messages
+    journalctl -u lm5176-supply -f       # view the log
     ```
 
 `examples/supply_service.py` in the repository is the same program with command-line options.

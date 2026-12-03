@@ -489,7 +489,7 @@ class PowerBoard:
         A single failed read is retried before it counts.
         Later calls return the status with `fault` set and do not raise again. When the
         cause has gone, the setpoint is rewritten and, if Channel B was enabled, it is
-        switched back on: your program does not need to do anything.
+        switched back on. No action is required from the program.
 
         Returns:
             A [`Status`][pingoblin_lm5176.board.Status].
@@ -515,13 +515,13 @@ class PowerBoard:
         except DACNotFoundError as e:
             self._hold_off("DAC_NOT_FOUND")
             if prev != "DAC_NOT_FOUND":
-                raise DACNotFoundError("%s. Channel B is switched off and comes back on by itself when the DAC "
-                                       "answers again" % e)
+                raise DACNotFoundError("%s. Channel B is switched off and restarts automatically when the DAC "
+                                       "responds again" % e)
             return self.status()
         except DACStateError as e:
             self._hold_off("DAC_STATE")
             if prev != "DAC_STATE":
-                raise DACStateError("%s. It comes back on by itself when the DAC holds the setpoint again" % e)
+                raise DACStateError("%s. Channel B restarts automatically when the DAC holds the setpoint again" % e)
             return self.status()
         if self._want_on and self._en is not None and not self._en.level:
             self._switch(True)
@@ -604,7 +604,7 @@ class PowerBoard:
     def close(self):
         """Store the setpoint, switch Channel B off and release EN_B and the bus.
 
-        Channel B's on state is kept in the state file, so it comes back on at its last
+        Channel B's on state is kept in the state file, so it is restored at its last
         voltage the next time a program creates a `PowerBoard`. Use
         [`disable()`][pingoblin_lm5176.board.PowerBoard.disable] first to keep it off. Safe
         to call more than once; called automatically at program exit on a Raspberry Pi.
@@ -686,7 +686,7 @@ class PowerBoard:
         return False
 
     def _hold_off(self, fault):
-        """Switch EN_B off and record the fault. Channel B comes back on in poll() once the cause has gone."""
+        """Switch EN_B off and record the fault. Channel B is restored in poll() once the cause is removed."""
         self._switch(False)
         self._fault = fault
 

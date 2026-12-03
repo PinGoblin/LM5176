@@ -19,7 +19,7 @@ try:
 except DACNotFoundError as e:
     print(e)                             # Channel B switched off
 i2c.dac.reconnect()
-print(board.poll().output_on)            # True: recovered by itself
+print(board.poll().output_on)            # True: recovered automatically
 ```
 
 The example scripts take `--mock`:

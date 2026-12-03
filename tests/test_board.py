@@ -430,7 +430,7 @@ class PollTests(BoardTestCase):
         i2c.dac.disconnect()
         with self.assertRaises(DACNotFoundError) as cm:
             b.poll()
-        self.assertIn("comes back on by itself", str(cm.exception))
+        self.assertIn("restarts automatically", str(cm.exception))
         self.assertFalse(en.level)
         for _ in range(3):
             s = b.poll()                         # no further exceptions

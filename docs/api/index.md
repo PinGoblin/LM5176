@@ -28,9 +28,8 @@ while True:
     time.sleep(2)
 ```
 
-The library brings Channel B back on at its last voltage when your program starts again, so a
-program that only calls `PowerBoard(en_pin=17)` and `poll()` keeps the motor board powered after a
-restart.
+When a program creates a `PowerBoard`, Channel B is restored at its last voltage if it was on when
+the previous program stopped.
 
 ## Contents
 
