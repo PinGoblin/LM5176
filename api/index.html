@@ -1466,9 +1466,8 @@ apart from gpiozero on a Raspberry Pi, which Raspberry Pi OS includes.</p>
     <span class="n">board</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span>                    <span class="c1"># checks the DAC and recovers from faults</span>
     <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 </code></pre></div>
-<p>The library brings Channel B back on at its last voltage when your program starts again, so a
-program that only calls <code>PowerBoard(en_pin=17)</code> and <code>poll()</code> keeps the motor board powered after a
-restart.</p>
+<p>When a program creates a <code>PowerBoard</code>, Channel B is restored at its last voltage if it was on when
+the previous program stopped.</p>
 <h2 id="contents">Contents<a class="headerlink" href="#contents" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="guide/install/">Installation</a>: Raspberry Pi OS or MicroPython.</li>

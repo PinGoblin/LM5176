@@ -1431,7 +1431,7 @@ chip on the bus, and <a class="autorefs autorefs-internal" title="            Mo
 <span class="k">except</span> <span class="n">DACNotFoundError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>                             <span class="c1"># Channel B switched off</span>
 <span class="n">i2c</span><span class="o">.</span><span class="n">dac</span><span class="o">.</span><span class="n">reconnect</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">board</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span><span class="o">.</span><span class="n">output_on</span><span class="p">)</span>            <span class="c1"># True: recovered by itself</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">board</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span><span class="o">.</span><span class="n">output_on</span><span class="p">)</span>            <span class="c1"># True: recovered automatically</span>
 </code></pre></div>
 <p>The example scripts take <code>--mock</code>:</p>
 <div class="highlight"><pre><span></span><code>python3<span class="w"> </span>examples/supply_service.py<span class="w"> </span>--mock

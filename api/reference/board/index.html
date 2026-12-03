@@ -3439,7 +3439,7 @@ the setpoint, Channel B is switched off at once and the fault is raised <strong>
 A single failed read is retried before it counts.
 Later calls return the status with <code>fault</code> set and do not raise again. When the
 cause has gone, the setpoint is rewritten and, if Channel B was enabled, it is
-switched back on: your program does not need to do anything.</p>
+switched back on. No action is required from the program.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -3727,7 +3727,7 @@ Each call that writes uses one of the EEPROM's 1 million write cycles.</p>
     <div class="doc doc-contents ">
 
         <p>Store the setpoint, switch Channel B off and release EN_B and the bus.</p>
-<p>Channel B's on state is kept in the state file, so it comes back on at its last
+<p>Channel B's on state is kept in the state file, so it is restored at its last
 voltage the next time a program creates a <code>PowerBoard</code>. Use
 <a class="autorefs autorefs-internal" title="            disable" href="#pingoblin_lm5176.board.PowerBoard.disable"><code>disable()</code></a> first to keep it off. Safe
 to call more than once; called automatically at program exit on a Raspberry Pi.</p>

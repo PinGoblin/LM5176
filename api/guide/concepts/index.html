@@ -1594,7 +1594,7 @@
 <h2 id="setpoint">Setpoint<a class="headerlink" href="#setpoint" title="Permanent link">&para;</a></h2>
 <p>The Channel B voltage is set by the MCP4725 DAC, which injects a current into the LM5176's feedback
 pin. <a class="autorefs autorefs-internal" title="            set_voltage" href="../../reference/board/#pingoblin_lm5176.board.PowerBoard.set_voltage"><code>set_voltage()</code></a> converts volts to a DAC code
-with the board's part values, writes it, and reads it back. It accepts 6.0 V to 30.0 V; anything
+using the nominal component values, writes it, and reads it back. It accepts 6.0 V to 30.0 V; anything
 else raises <a class="autorefs autorefs-internal" title="            ConfigError" href="../../reference/bus/#pingoblin_lm5176.bus.ConfigError"><code>ConfigError</code></a> and changes nothing. Each DAC step is
 about 6.7 mV.</p>
 <p>The setpoint is nominal: the real voltage depends on part tolerances. See
@@ -1603,24 +1603,24 @@ about 6.7 mV.</p>
 <h2 id="switching-channel-b">Switching Channel B<a class="headerlink" href="#switching-channel-b" title="Permanent link">&para;</a></h2>
 <p><a class="autorefs autorefs-internal" title="            enable" href="../../reference/board/#pingoblin_lm5176.board.PowerBoard.enable"><code>enable()</code></a> drives EN_B high after checking that the
 DAC answers and holds a valid setpoint. <a class="autorefs autorefs-internal" title="            disable" href="../../reference/board/#pingoblin_lm5176.board.PowerBoard.disable"><code>disable()</code></a>
-drives it low. Changing the voltage while Channel B is on is allowed.</p>
+drives it low. The voltage can be changed while Channel B is on.</p>
 <h2 id="polling">Polling<a class="headerlink" href="#polling" title="Permanent link">&para;</a></h2>
 <p>Call <a class="autorefs autorefs-internal" title="            poll" href="../../reference/board/#pingoblin_lm5176.board.PowerBoard.poll"><code>poll()</code></a> every 1–5 s. It:</p>
 <ol>
 <li>reads the DAC and rewrites the setpoint if the DAC has lost it;</li>
-<li>switches Channel B off if the DAC stops answering, and back on when it answers again;</li>
+<li>switches Channel B off if the DAC stops responding, and back on when it responds again;</li>
 <li>writes the setpoint to the DAC EEPROM when due.</li>
 </ol>
 <p>It returns a <a class="autorefs autorefs-internal" title="            Status" href="../../reference/board/#pingoblin_lm5176.board.Status"><code>Status</code></a>.</p>
 <h2 id="restore-at-start-up">Restore at start-up<a class="headerlink" href="#restore-at-start-up" title="Permanent link">&para;</a></h2>
-<p>When a program creates a <a class="autorefs autorefs-internal" title="            PowerBoard" href="../../reference/board/#pingoblin_lm5176.board.PowerBoard"><code>PowerBoard</code></a>, Channel B comes back on
-at its last voltage if it was on when the last program stopped:</p>
+<p>When a program creates a <a class="autorefs autorefs-internal" title="            PowerBoard" href="../../reference/board/#pingoblin_lm5176.board.PowerBoard"><code>PowerBoard</code></a>, Channel B is restored
+at its last voltage if it was on when the previous program stopped:</p>
 <table>
 <thead>
 <tr>
-<th>What happened</th>
-<th>Where the voltage comes from</th>
-<th>Where "was on" comes from</th>
+<th>Event</th>
+<th>Voltage restored from</th>
+<th>On/off state restored from</th>
 </tr>
 </thead>
 <tbody>
@@ -1645,12 +1645,12 @@ driven while a program runs.</p>
 <h2 id="eeprom-writes">EEPROM writes<a class="headerlink" href="#eeprom-writes" title="Permanent link">&para;</a></h2>
 <p>The DAC EEPROM lasts about 1 million writes. The library writes it the first time the setpoint
 changes after start-up, then at most once every 10 minutes, and on
-<a class="autorefs autorefs-internal" title="            close" href="../../reference/board/#pingoblin_lm5176.board.PowerBoard.close"><code>close()</code></a> and program exit. A setpoint changed every few
-seconds for 19 years stays inside the endurance.</p>
+<a class="autorefs autorefs-internal" title="            close" href="../../reference/board/#pingoblin_lm5176.board.PowerBoard.close"><code>close()</code></a> and program exit. At this rate, continuous setpoint
+changes use fewer than 1 million writes in 19 years.</p>
 <h2 id="faults">Faults<a class="headerlink" href="#faults" title="Permanent link">&para;</a></h2>
-<p>Errors are never silent. Each fault is raised once, with the cause and what to do, and clears by
-itself in <code>poll()</code> when the cause has gone, so a program that catches the exception and carries on
-keeps working.</p>
+<p>Each fault raises an exception once, stating the cause and the corrective action. The fault clears
+automatically in <code>poll()</code> once the cause is removed, so a program that catches the exception
+continues to work.</p>
 <table>
 <thead>
 <tr>
@@ -1665,13 +1665,13 @@ keeps working.</p>
 <td><code>DAC_NOT_FOUND</code></td>
 <td><a class="autorefs autorefs-internal" title="            DACNotFoundError" href="../../reference/bus/#pingoblin_lm5176.bus.DACNotFoundError"><code>DACNotFoundError</code></a></td>
 <td>VLOGIC, SDA or SCL not connected</td>
-<td>Switched off; back on by itself when the DAC answers</td>
+<td>Switched off; restored automatically when the DAC responds</td>
 </tr>
 <tr>
 <td><code>DAC_STATE</code></td>
 <td><a class="autorefs autorefs-internal" title="            DACStateError" href="../../reference/bus/#pingoblin_lm5176.bus.DACStateError"><code>DACStateError</code></a></td>
 <td>The DAC does not hold the setpoint and could not be rewritten</td>
-<td>Switched off; back on by itself when fixed</td>
+<td>Switched off; restored automatically once the DAC holds the setpoint</td>
 </tr>
 <tr>
 <td><code>EEPROM_WRITE</code></td>
