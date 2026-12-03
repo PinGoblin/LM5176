@@ -27,15 +27,3 @@ The example scripts take `--mock`:
 ```sh
 python3 examples/supply_service.py --mock
 ```
-
-## The library's own tests
-
-```sh
-pip install -r requirements-test.txt     # pytest and coverage
-python -m pytest
-python -m unittest discover -s tests     # standard library only
-micropython tests/scenarios.py           # end-to-end scenarios under MicroPython
-```
-
-Every example in the API reference is run by the test suite, and the output shown in its comments
-is checked.

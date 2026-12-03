@@ -49,7 +49,13 @@ board = PowerBoard(I2C(0, sda=Pin(4), scl=Pin(5), freq=400000), en_pin=6)
 board.enable(24.0)
 ```
 
-Every CI run also compiles the library to `.mpy` files, which load with less RAM. Download them
-from the run's **pingoblin_lm5176-mpy** artifact on the
-[Actions page](https://github.com/PinGoblin/LM5176/actions) and copy the folder to the board with
-`mpremote cp -r pingoblin_lm5176 :`. See [MicroPython notes](micropython.md).
+!!! tip "Precompiled files use less RAM"
+    Compile the library to `.mpy` files on your computer and copy those instead. Use an
+    `mpy-cross` version that matches the board's MicroPython version:
+
+    ```sh
+    pip install mpy-cross
+    mkdir -p mpy/pingoblin_lm5176
+    for f in pingoblin_lm5176/*.py; do mpy-cross -o mpy/pingoblin_lm5176/$(basename $f .py).mpy $f; done
+    mpremote cp -r mpy/pingoblin_lm5176 :
+    ```

@@ -9,8 +9,6 @@
   [`close()`][pingoblin_lm5176.board.PowerBoard.close] before a planned stop, or rely on the
   10-minute EEPROM write.
 - `poll()` is quick (one 5-byte I²C read) and can run from a timer or an `asyncio` task.
-- CI runs the end-to-end scenarios under MicroPython (`tests/scenarios.py`) and compiles the
-  library to `.mpy` files on every push.
 
 Example `main.py` for a Pico, in `examples/micropython_main.py`:
 
