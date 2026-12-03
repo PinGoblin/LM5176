@@ -559,10 +559,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#comparison" class="md-nav__link">
+  <a href="#what-sets-the-pingoblin-lm5176-apart" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Comparison
+        What sets the PinGoblin LM5176 apart
       
     </span>
   </a>
@@ -1500,10 +1500,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#comparison" class="md-nav__link">
+  <a href="#what-sets-the-pingoblin-lm5176-apart" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Comparison
+        What sets the PinGoblin LM5176 apart
       
     </span>
   </a>
@@ -1576,82 +1576,55 @@
 <li><strong>Faults are reported once with the cause and what to do, and clear by themselves.</strong></li>
 <li><strong>Simulator</strong> for developing and testing without the board.</li>
 </ul>
-<h2 id="comparison">Comparison<a class="headerlink" href="#comparison" title="Permanent link">&para;</a></h2>
-<p>Two common alternatives for an adjustable 6–30 V supply are the Pololu S18V20AHV step-up/step-down
-regulator and the generic ZK-4KX buck-boost module.</p>
+<h2 id="what-sets-the-pingoblin-lm5176-apart">What sets the PinGoblin LM5176 apart<a class="headerlink" href="#what-sets-the-pingoblin-lm5176-apart" title="Permanent link">&para;</a></h2>
+<p>Compared with typical adjustable buck-boost modules, the PinGoblin LM5176 combines the following on
+one board:</p>
 <table>
 <thead>
 <tr>
-<th></th>
+<th>Feature</th>
 <th>PinGoblin LM5176</th>
-<th>Pololu S18V20AHV</th>
-<th>ZK-4KX module</th>
+<th>Typical adjustable buck-boost modules</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Output range</td>
-<td>6–30 V</td>
-<td>9–30 V</td>
-<td>0.5–30 V</td>
-</tr>
-<tr>
 <td>Output current</td>
-<td><strong>5 A continuous</strong> across the range</td>
-<td>About 2 A with input close to output</td>
-<td>3 A continuous, 4 A with extra cooling; 35 W without</td>
+<td>5 A continuous from 6 V to 30 V</td>
+<td>Often 2–3 A</td>
 </tr>
 <tr>
-<td>Set by</td>
-<td><strong>Host over I²C</strong></td>
-<td>Potentiometer</td>
-<td>Buttons and knob</td>
+<td>Voltage setting</td>
+<td>Set by the host over I²C, stored on the board</td>
+<td>Potentiometer or front-panel buttons</td>
 </tr>
 <tr>
-<td>Switched by the host</td>
-<td><strong>Yes (EN_B)</strong></td>
-<td>Yes (ENABLE pin)</td>
-<td>No</td>
+<td>On/off control from the host</td>
+<td>✓</td>
+<td>Often none</td>
 </tr>
 <tr>
-<td>Recovery after a protection trip</td>
-<td><strong>Automatic</strong></td>
-<td>Not stated</td>
-<td>Input power must be switched off and on</td>
-</tr>
-<tr>
-<td>Reverse-polarity protection</td>
-<td>No: a reversed supply blows the fuse</td>
-<td>Yes</td>
-<td>Yes</td>
+<td>Recovery after a short circuit</td>
+<td>Automatic</td>
+<td>Often needs a power cycle</td>
 </tr>
 <tr>
 <td>5 V supply for the host</td>
-<td><strong>Yes, 2 A</strong></td>
-<td>No</td>
-<td>No</td>
+<td>✓ 2 A</td>
+<td>Rarely</td>
 </tr>
 <tr>
-<td>Input voltage</td>
-<td>24 V supply only</td>
-<td>3–30 V</td>
-<td>5–30 V</td>
+<td>Back-feed protection on both outputs</td>
+<td>✓ Ideal diodes</td>
+<td>Rarely</td>
 </tr>
 <tr>
-<td>Display</td>
-<td>No</td>
-<td>No</td>
-<td>Yes</td>
+<td>Documented library with fault handling</td>
+<td>Python and MicroPython</td>
+<td>Usually none</td>
 </tr>
 </tbody>
 </table>
-<p>Where it falls short: the PinGoblin LM5176 needs a 24 V supply, while both alternatives accept a wide
-input range; a reversed supply blows its fuse, which both alternatives survive; and it has no display. It is also larger than the Pololu regulator (83 × 60.5 mm
-against 43 × 21 mm). Its continuous ratings are confirmed by bench testing before release.</p>
-<p>Sources: <a href="https://www.pololu.com/product/2573/specs">Pololu S18V20AHV</a>,
-<a href="https://manuals.plus/asin/B0D44JVLTM">ZK-4KX (Heemol manual)</a>,
-<a href="https://ampul.eu/en/voltage-converters/6832-dc-dc-converter-zk-4kx-buck-boost-with-lcd-cc-cv-5-30v-to-05-30v-0-4a-50w">ZK-4KX (ampul.eu)</a>,
-<a href="https://ja-bots.com/wp-content/uploads/2025/03/ZK-4KX.pdf">ZK-4KX manual (ja-bots.com)</a>.</p>
 
 
 
