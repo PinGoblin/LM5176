@@ -1045,10 +1045,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#on-and-off" class="md-nav__link">
+  <a href="#switching-channel-b" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On and off
+        Switching Channel B
       
     </span>
   </a>
@@ -1516,10 +1516,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#on-and-off" class="md-nav__link">
+  <a href="#switching-channel-b" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On and off
+        Switching Channel B
       
     </span>
   </a>
@@ -1599,9 +1599,8 @@ else raises <a class="autorefs autorefs-internal" title="            ConfigError
 about 6.7 mV.</p>
 <p>The setpoint is nominal: the real voltage depends on part tolerances. See
 <a href="../accuracy/">Setpoint accuracy</a>.</p>
-<p>The motor board controls the fans. Set Channel B to the voltage your fans are rated for, once,
-and leave it.</p>
-<h2 id="on-and-off">On and off<a class="headerlink" href="#on-and-off" title="Permanent link">&para;</a></h2>
+<p>Set Channel B once, to the fans' rated voltage. The motor board controls fan speed.</p>
+<h2 id="switching-channel-b">Switching Channel B<a class="headerlink" href="#switching-channel-b" title="Permanent link">&para;</a></h2>
 <p><a class="autorefs autorefs-internal" title="            enable" href="../../reference/board/#pingoblin_lm5176.board.PowerBoard.enable"><code>enable()</code></a> drives EN_B high after checking that the
 DAC answers and holds a valid setpoint. <a class="autorefs autorefs-internal" title="            disable" href="../../reference/board/#pingoblin_lm5176.board.PowerBoard.disable"><code>disable()</code></a>
 drives it low. Changing the voltage while Channel B is on is allowed.</p>
@@ -1682,8 +1681,8 @@ keeps working.</p>
 </tr>
 </tbody>
 </table>
-<p>Why switch off when the DAC is lost: without VLOGIC the DAC output is 0 V, which sets Channel B to
-its highest voltage, about 30–31 V.</p>
+<p>Channel B is switched off when the DAC is lost because, without VLOGIC, the DAC output is 0 V,
+which sets Channel B to its highest voltage, about 30–31 V.</p>
 
 
 

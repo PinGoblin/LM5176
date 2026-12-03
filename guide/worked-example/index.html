@@ -713,10 +713,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-you-need" class="md-nav__link">
+  <a href="#parts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What you need
+        Parts
       
     </span>
   </a>
@@ -785,10 +785,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#how-it-behaves" class="md-nav__link">
+  <a href="#fault-behaviour" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it behaves
+        Fault behaviour
       
     </span>
   </a>
@@ -796,10 +796,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#start-the-fans-when-the-pi-starts" class="md-nav__link">
+  <a href="#starting-at-boot" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Start the fans when the Pi starts
+        Starting at boot
       
     </span>
   </a>
@@ -1525,10 +1525,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-you-need" class="md-nav__link">
+  <a href="#parts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What you need
+        Parts
       
     </span>
   </a>
@@ -1597,10 +1597,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#how-it-behaves" class="md-nav__link">
+  <a href="#fault-behaviour" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it behaves
+        Fault behaviour
       
     </span>
   </a>
@@ -1608,10 +1608,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#start-the-fans-when-the-pi-starts" class="md-nav__link">
+  <a href="#starting-at-boot" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Start the fans when the Pi starts
+        Starting at boot
       
     </span>
   </a>
@@ -1642,7 +1642,7 @@
 <p>This example runs two 24 V fans, <strong>rear-left</strong> and <strong>rear-right</strong>, from a Raspberry Pi. The
 fans are driven by a PinGoblin DRV8874 motor board, powered at 24 V by the PinGoblin LM5176. A
 PinGoblin ADS1115 board measures each fan's current, so that a jammed fan is detected and stopped.</p>
-<h2 id="what-you-need">What you need<a class="headerlink" href="#what-you-need" title="Permanent link">&para;</a></h2>
+<h2 id="parts">Parts<a class="headerlink" href="#parts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -1900,7 +1900,7 @@ LM5176 through header pin 2: do not also connect the LM5176's 5V output to any V
 5 seconds. Press <strong>Ctrl+C</strong> to stop.</p>
 </li>
 </ol>
-<h2 id="how-it-behaves">How it behaves<a class="headerlink" href="#how-it-behaves" title="Permanent link">&para;</a></h2>
+<h2 id="fault-behaviour">Fault behaviour<a class="headerlink" href="#fault-behaviour" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -1927,7 +1927,7 @@ LM5176 through header pin 2: do not also connect the LM5176's 5V output to any V
 </tr>
 </tbody>
 </table>
-<h2 id="start-the-fans-when-the-pi-starts">Start the fans when the Pi starts<a class="headerlink" href="#start-the-fans-when-the-pi-starts" title="Permanent link">&para;</a></h2>
+<h2 id="starting-at-boot">Starting at boot<a class="headerlink" href="#starting-at-boot" title="Permanent link">&para;</a></h2>
 <p>To run the program as a service, follow <a href="../../api/guide/service/">Running as a service</a>, with this
 <code>ExecStart</code> line (replace <code>pi</code> with your user name):</p>
 <div class="highlight"><pre><span></span><code><span class="na">ExecStart</span><span class="o">=</span><span class="s">/home/pi/fans/bin/python /home/pi/fans.py</span>

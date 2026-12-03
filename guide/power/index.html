@@ -641,10 +641,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#if-the-load-needs-more-than-the-adapter-can-supply" class="md-nav__link">
+  <a href="#overload" class="md-nav__link">
     <span class="md-ellipsis">
       
-        If the load needs more than the adapter can supply
+        Overload
       
     </span>
   </a>
@@ -1482,10 +1482,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#if-the-load-needs-more-than-the-adapter-can-supply" class="md-nav__link">
+  <a href="#overload" class="md-nav__link">
     <span class="md-ellipsis">
       
-        If the load needs more than the adapter can supply
+        Overload
       
     </span>
   </a>
@@ -1533,8 +1533,8 @@
 <p>The board runs from a <strong>regulated 12 V or 24 V DC adapter</strong> with a <strong>5.5 × 2.1 mm centre-positive
 plug</strong>. For full performance, 5 A on Channel B at any voltage up to 30 V, use a
 <strong>24 V 10 A (240 W) adapter</strong>.</p>
-<p>Lower-rated adapters can be used, with reduced Channel B current. The table shows the most Channel B can
-supply continuously with common adapters, at four output voltages:</p>
+<p>Lower-rated adapters reduce the available Channel B current. Maximum continuous Channel B current
+with common adapters:</p>
 <!-- adapter-table start -->
 
 <table>
@@ -1598,15 +1598,14 @@ supply continuously with common adapters, at four output voltages:</p>
 voltage.</p>
 <p>* With a 12 V adapter, Channel B steps the voltage up for 24 V and 30 V, and the board's own current
 limit sets these figures.</p>
-<h3 id="if-the-load-needs-more-than-the-adapter-can-supply">If the load needs more than the adapter can supply<a class="headerlink" href="#if-the-load-needs-more-than-the-adapter-can-supply" title="Permanent link">&para;</a></h3>
+<h3 id="overload">Overload<a class="headerlink" href="#overload" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Most rows:</strong> the adapter's own overload protection activates. The board and a host powered from
   it switch off and restart. Use a larger adapter.</li>
 <li><strong>Rows marked *:</strong> the board limits Channel B and restarts it automatically. Channel A and the host
   keep running.</li>
 </ul>
-<p>To check what your fans need, add up the current the motor board draws at your Channel B voltage,
-and choose a row that covers it.</p>
+<p>Choose an adapter whose row covers the motor board's current at the Channel B voltage.</p>
 <div class="admonition warning">
 <p class="admonition-title">Do not use</p>
 <ul>
