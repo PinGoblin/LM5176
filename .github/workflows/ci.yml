@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: tests (CPython ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Oldest supported interpreter: standard library only, no test packages.
+          - {python: "3.8", os: ubuntu-22.04, tools: false}
+          - {python: "3.10", os: ubuntu-latest, tools: true}
+          - {python: "3.12", os: ubuntu-latest, tools: true}
+          - {python: "3.13", os: ubuntu-latest, tools: true}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit tests (unittest, standard library only)
+        if: ${{ !matrix.tools }}
+        run: python -W error -m unittest discover -s tests -v
+      - name: Install test tools (pytest, coverage)
+        if: ${{ matrix.tools }}
+        run: pip install -r requirements-test.txt
+      - name: Unit and scenario tests with branch coverage
+        if: ${{ matrix.tools }}
+        run: |
+          python -m coverage run -m pytest
+          python -m coverage report
+      - name: Coverage summary
+        if: ${{ matrix.tools && matrix.python == '3.12' }}
+        run: |
+          echo "## Test coverage (CPython ${{ matrix.python }})" >> "$GITHUB_STEP_SUMMARY"
+          python -m coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Versions and MicroPython file list agree
+        run: python3 tools/check_packaging.py
+      - name: Setpoint accuracy page is up to date
+        run: python3 tools/gen_accuracy_md.py --check
+
+  micropython:
+    runs-on: ubuntu-latest
+    env:
+      MP_VERSION: v1.25.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache the MicroPython build
+        id: mpcache
+        uses: actions/cache@v4
+        with:
+          path: mp
+          key: micropython-${{ env.MP_VERSION }}-unix-v1
+      - name: Build MicroPython (unix port and mpy-cross)
+        if: steps.mpcache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y libffi-dev pkg-config
+          git clone --depth 1 --branch "$MP_VERSION" https://github.com/micropython/micropython.git mp
+          make -C mp/mpy-cross -j4 CFLAGS_EXTRA=-Wno-error
+          make -C mp/ports/unix submodules
+          make -C mp/ports/unix -j4 CFLAGS_EXTRA=-Wno-error
+      - name: Scenarios under MicroPython (.py source)
+        run: mp/ports/unix/build-standard/micropython tests/scenarios.py
+      - name: Compile to .mpy
+        run: tools/build_mpy.sh mp/mpy-cross/build/mpy-cross
+      - name: Scenarios under MicroPython (compiled .mpy)
+        run: |
+          mkdir -p build/run && cp -r build/mpy/pingoblin_lm5176 build/run/ && cp -r tests build/run/
+          cd build/run && ../../mp/ports/unix/build-standard/micropython tests/scenarios.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pingoblin_lm5176-mpy
+          path: dist/*.zip
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-docs.txt
+      - name: Build documentation (warnings are errors)
+        run: mkdocs build --strict
+
+  deploy-docs:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, checks, micropython, docs]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-docs.txt
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Publish to the gh-pages branch
+        run: mkdocs gh-deploy --force

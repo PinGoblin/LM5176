@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pingoblin-lm5176"
+version = "0.1.0"
+description = "PinGoblin LM5176 power board: Channel B supply control library (CPython and MicroPython)"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+dependencies = []
+
+[project.optional-dependencies]
+pi = ["gpiozero>=2.0"]
+test = ["pytest>=7", "coverage[toml]>=7.2"]
+
+[tool.setuptools]
+packages = ["pingoblin_lm5176"]
+
+# ---- tests: python -m pytest  (or, with no extra packages: python -m unittest discover -s tests)
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["pingoblin_lm5176"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 95
+exclude_also = ['if __name__ == "__main__":', 'if MICROPYTHON:']

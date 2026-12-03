@@ -1,0 +1,22 @@
+# PinGoblin LM5176
+
+The PinGoblin LM5176 power board runs from a 24 V / 10 A DC supply and provides two outputs:
+
+| Output | Voltage | Current | Connector | Control |
+|---|---|---|---|---|
+| Channel A | 5.1 V | 2 A continuous | J3 pin 1 | Always on while the supply is connected. Can power the host |
+| Channel B | 6–30 V, set by the host | 5 A continuous | XT30 (J2) | Voltage set over I²C, switched on and off with EN_B |
+
+Channel B is the supply for the PinGoblin motor board, which drives the fans and controls their
+speed itself. This site documents `pingoblin_lm5176`, the Python and MicroPython library that sets
+and switches Channel B.
+
+<div class="grid cards" markdown>
+
+-   **[API](api/index.md)**
+
+    ---
+
+    Installation, wiring, concepts and the full reference for the `pingoblin_lm5176` library.
+
+</div>

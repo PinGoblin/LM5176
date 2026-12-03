@@ -1,0 +1,46 @@
+# Running as a service
+
+To keep the motor board powered whenever the Pi is running, run a small program as a systemd
+service. It restores Channel B at start-up, polls it, and restarts if it ever stops.
+
+1. Save this as `/usr/local/bin/lm5176-supply.py` (set the voltage your fans need):
+
+    ```python
+    import time
+    from pingoblin_lm5176 import PowerBoard, LM5176Error
+
+    board = PowerBoard(en_pin=17)
+    board.enable(24.0)
+    while True:
+        try:
+            board.poll()
+        except LM5176Error as e:
+            print("Fault:", e, flush=True)
+        time.sleep(2)
+    ```
+
+2. Save this as `/etc/systemd/system/lm5176-supply.service`:
+
+    ```ini
+    [Unit]
+    Description=PinGoblin LM5176 Channel B supply
+    After=multi-user.target
+
+    [Service]
+    ExecStart=/usr/bin/python3 /usr/local/bin/lm5176-supply.py
+    Restart=always
+    RestartSec=2
+
+    [Install]
+    WantedBy=multi-user.target
+    ```
+
+3. Start it, and start it at every boot:
+
+    ```sh
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now lm5176-supply
+    journalctl -u lm5176-supply -f       # see its messages
+    ```
+
+`examples/supply_service.py` in the repository is the same program with command-line options.

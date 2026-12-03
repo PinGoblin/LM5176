@@ -1,0 +1,94 @@
+site_name: PinGoblin LM5176
+site_description: Python and MicroPython library for the PinGoblin LM5176 power board
+site_url: https://pingoblin.github.io/LM5176/
+repo_url: https://github.com/PinGoblin/LM5176
+repo_name: PinGoblin/LM5176
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; 2026 PinGoblin. MIT licence.
+
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Light mode
+
+nav:
+  - Home: index.md
+  - API:
+      - api/index.md
+      - Guide:
+          - Installation: api/guide/install.md
+          - Wiring: api/guide/wiring.md
+          - Concepts: api/guide/concepts.md
+          - Running as a service: api/guide/service.md
+          - Setpoint accuracy: api/guide/accuracy.md
+          - Safety and limits: api/guide/safety.md
+          - MicroPython notes: api/guide/micropython.md
+          - Testing without hardware: api/guide/testing.md
+      - API reference:
+          - PowerBoard: api/reference/board.md
+          - MCP4725 DAC: api/reference/mcp4725.md
+          - EN_B pin: api/reference/pins.md
+          - I²C bus and errors: api/reference/bus.md
+          - Simulator: api/reference/mock.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+plugins:
+  - search
+  - autorefs
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths: [.]
+          options:
+            docstring_style: google
+            docstring_options:
+              warn_missing_types: false
+            docstring_section_style: table
+            merge_init_into_class: true
+            show_signature_annotations: true
+            separate_signature: true
+            signature_crossrefs: true
+            show_source: false
+            show_root_heading: false
+            show_root_toc_entry: false
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+            members_order: source
+            filters: ["!^_"]
+            heading_level: 2

@@ -1,0 +1,34 @@
+{
+  "urls": [
+    [
+      "pingoblin_lm5176/__init__.py",
+      "github:PinGoblin/LM5176/pingoblin_lm5176/__init__.py"
+    ],
+    [
+      "pingoblin_lm5176/_compat.py",
+      "github:PinGoblin/LM5176/pingoblin_lm5176/_compat.py"
+    ],
+    [
+      "pingoblin_lm5176/board.py",
+      "github:PinGoblin/LM5176/pingoblin_lm5176/board.py"
+    ],
+    [
+      "pingoblin_lm5176/bus.py",
+      "github:PinGoblin/LM5176/pingoblin_lm5176/bus.py"
+    ],
+    [
+      "pingoblin_lm5176/mcp4725.py",
+      "github:PinGoblin/LM5176/pingoblin_lm5176/mcp4725.py"
+    ],
+    [
+      "pingoblin_lm5176/mock.py",
+      "github:PinGoblin/LM5176/pingoblin_lm5176/mock.py"
+    ],
+    [
+      "pingoblin_lm5176/pins.py",
+      "github:PinGoblin/LM5176/pingoblin_lm5176/pins.py"
+    ]
+  ],
+  "deps": [],
+  "version": "0.1.0"
+}
