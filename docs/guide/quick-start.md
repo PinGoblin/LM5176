@@ -33,7 +33,7 @@ Wire the host and the motor board first, and connect the adapter last.
     board = PowerBoard(en_pin=17)
     board.enable(24.0)              # Channel B on at 24 V: the CH B LED (D3) lights
     while True:
-        board.poll()                # keeps Channel B safe and recovers from faults
+        board.poll()                # checks the setpoint DAC and recovers from faults
         time.sleep(2)
     ```
 

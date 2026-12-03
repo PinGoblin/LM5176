@@ -15,7 +15,7 @@
 | Input current at full load | Up to 7.8 A from a 24 V adapter (Channel B 5 A at the 30 V setting's worst-case 30.8 V, Channel A 2 A, 22.8 V supply, estimated efficiency) |
 | Standby input power | About 32 mW (Channel B off, no load) |
 | Input protection | Reverse polarity protection (ideal diode), SMBJ24CA surge suppressor, 15 A very-fast fuse (not user-serviceable) |
-| Output protection | Ideal diodes on both outputs (no back-feed) |
+| Output protection | Ideal diodes on both outputs (back-feed prevention) |
 | Host interface | I²C (MCP4725 DAC at address 0x60) and one GPIO (EN_B, active high) |
 | Logic supply (VLOGIC) | 3.3 V from the host (3.0–3.6 V) |
 | Compatible hosts | Raspberry Pi, Raspberry Pi Pico, ESP32, and other 3.3 V hosts with I²C |

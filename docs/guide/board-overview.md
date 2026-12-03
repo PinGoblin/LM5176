@@ -13,6 +13,6 @@ The board is 83 × 60.5 mm. With the DC jack at the top:
 | H1–H4 | Corners | 2.7 mm mounting holes for M2.5 screws |
 
 The large inductor and the four power transistors in the middle of the board are Channel B's
-converter. They get warm at full load: leave space around them for air.
+converter. They become warm at full load; allow clearance around them for airflow.
 
 See [Connectors](connectors.md) for the pinout of each connector.

@@ -14,9 +14,9 @@ Channel B uses a TI LM5176 four-switch buck-boost converter, so it can give any 
 
 - 5 A continuous on Channel B at any voltage from 6 V to 30 V (up to 150 W)
 - Host-set voltage, about 6.7 mV per step, remembered by the board for the next power-up
-- Channel B comes back on by itself after a program restart, a power cut or a short circuit
+- Channel B restarts automatically after a program restart, a power interruption or a short circuit
 - Current limit, short-circuit protection with automatic restart, and over-voltage protection
-- Ideal-diode outputs: neither the host's own supply nor the motor board can feed power back
+- Ideal diodes on both outputs to prevent back-feed from the host and the motor board
 - Reverse polarity protection, surge suppressor and 15 A fuse on the input
 - Python and MicroPython library with the same interface on both
 

@@ -6,7 +6,7 @@ The board runs from a **regulated 12 V or 24 V DC adapter** with a **5.5 × 2.1 
 plug**. For full performance, 5 A on Channel B at any voltage up to 30 V, use a
 **24 V 10 A (240 W) adapter**.
 
-Smaller adapters work too, at lower Channel B current. The table shows the most Channel B can
+Lower-rated adapters can be used, with reduced Channel B current. The table shows the most Channel B can
 supply continuously with common adapters, at four output voltages:
 
 <!-- adapter-table start -->
@@ -30,9 +30,9 @@ limit sets these figures.
 
 ### If the load needs more than the adapter can supply
 
-- **Most rows:** the adapter's own overload protection cuts in. The board and a host powered from
+- **Most rows:** the adapter's own overload protection activates. The board and a host powered from
   it switch off and restart. Use a larger adapter.
-- **Rows marked \*:** the board limits Channel B and restarts it by itself. Channel A and the host
+- **Rows marked \*:** the board limits Channel B and restarts it automatically. Channel A and the host
   keep running.
 
 To check what your fans need, add up the current the motor board draws at your Channel B voltage,
@@ -44,8 +44,8 @@ and choose a row that covers it.
     - A 24 V lead-acid battery system, which reaches 28–29 V while charging.
     - A 7S lithium-ion pack (up to 29.4 V).
 
-    The input is designed for regulated 12 V and 24 V adapters. A higher voltage blows the fuse,
-    which is not user-serviceable.
+    The input is designed for regulated 12 V and 24 V adapters. A higher voltage can damage the
+    board and open the fuse, which is not user-serviceable.
 
 ## Powering the host from the board
 
@@ -57,5 +57,5 @@ Channel A provides 5.1 V at up to 2 A on J3 pin 1, so the host does not need its
 - **Raspberry Pi Pico:** connect J3 pin 1 to VSYS.
 - **ESP32 DevKit:** connect J3 pin 1 to the 5V pin.
 
-You can leave the host's own USB supply connected as well: an ideal diode on the board stops the
-two supplies feeding into each other.
+The host's own USB supply can remain connected: an ideal diode on the board prevents back-feed
+between the two supplies.

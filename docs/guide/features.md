@@ -15,19 +15,20 @@
 
 ## Protection
 
-- **Channel B current limit, 5.3–7.2 A.** A motor-board fault or a stall cannot draw more.
+- **Channel B current limit, 5.3–7.2 A**, which limits the output current during a motor-board fault or stall.
 - **Short-circuit protection with automatic restart.** A short on Channel B stops the converter,
-  which retries by itself; remove the short and it carries on. No power cycle is needed.
+  which retries periodically. The output resumes automatically once the short is removed, without
+  a power cycle.
 - **Over-voltage and over-temperature shutdown** in the LM5176, with automatic recovery.
-- **Ideal diodes on both outputs.** The host's own USB supply cannot feed back into Channel A, and
-  the motor board cannot feed back into Channel B.
+- **Ideal diodes on both outputs**, which prevent back-feed from the host's own USB supply into
+  Channel A and from the motor board into Channel B.
 - **Reverse polarity protection** on the input, using an ideal diode with almost no voltage loss.
 - **Surge suppressor (TVS) and 15 A fuse** on the input.
-- **Safe without a host.** Channel B has a pull-down on its enable line, so it stays off until a
+- **Off by default.** Channel B has a pull-down on its enable line, so it remains off until a
   program switches it on.
-- **Library safety checks.** The library checks the setpoint chip before every switch-on, never
-  switches Channel B on with an invalid setting, and switches it off at once if the host's 3.3 V or
-  I²C wires come loose.
+- **Library safety checks.** The library verifies the setpoint before each switch-on, switches
+  Channel B on only with a valid setting, and switches it off if communication with the setpoint
+  chip is lost.
 
 ## Connections
 
@@ -42,7 +43,7 @@
   code base with one interface.
 - **Restores Channel B** at its last voltage when a program starts, so a service that restarts
   keeps the motor board powered.
-- **Faults are reported once with the cause and what to do, and clear by themselves.**
+- **Faults are reported once, with the cause and the recommended action, and clear automatically.**
 - **Simulator** for developing and testing without the board.
 
 ## What sets the PinGoblin LM5176 apart
@@ -54,9 +55,9 @@ one board:
 |---|---|---|
 | Output current | 5 A continuous from 6 V to 30 V | Often 2–3 A |
 | Voltage setting | Set by the host over I²C, stored on the board | Potentiometer or front-panel buttons |
-| On/off control from the host | ✓ | Often none |
-| Recovery after a short circuit | Automatic | Often needs a power cycle |
-| 5 V supply for the host | ✓ 2 A | Rarely |
-| Back-feed protection on both outputs | ✓ Ideal diodes | Rarely |
+| On/off control from the host | ✓ | Not always provided |
+| Recovery after a short circuit | Automatic | Often requires a power cycle |
+| 5 V supply for the host | ✓ 2 A | Uncommon |
+| Back-feed protection on both outputs | ✓ Ideal diodes | Uncommon |
 | Reverse polarity protection | ✓ | Varies |
-| Documented library with fault handling | Python and MicroPython | Usually none |
+| Documented library with fault handling | Python and MicroPython | Typically not provided |
