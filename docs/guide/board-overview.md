@@ -4,7 +4,7 @@ The board is 83 × 60.5 mm. With the DC jack at the top:
 
 | Item | Position | What it is |
 |---|---|---|
-| J1 | Top edge, right | 5.5 × 2.1 mm DC jack: 24 V supply input |
+| J1 | Top edge, right | 5.5 × 2.1 mm DC jack: 12 V or 24 V adapter input |
 | J2 | Right side, lower | XT30 socket: Channel B output to the motor board |
 | J3 | Left edge | 6-pin header to the host |
 | D2 | Right side, upper | Green LED: Channel A (5 V) is on |

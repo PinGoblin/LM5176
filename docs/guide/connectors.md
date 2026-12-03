@@ -1,8 +1,8 @@
 # Connectors
 
-## J1: 24 V input
+## J1: Power input
 
-5.5 × 2.1 mm DC jack, centre positive, rated 10 A. See [Powering the board](power.md).
+5.5 × 2.1 mm DC jack, centre positive, rated 10 A, for a 12 V or 24 V adapter. See [Powering the board](power.md).
 
 ## J2: Channel B output
 

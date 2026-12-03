@@ -1,31 +1,51 @@
 # Powering the board
 
-## Choosing a supply
+## Choosing an adapter
 
-Use a **regulated 24 V DC supply rated at least 8 A, preferably 10 A (240 W)**, with a
-**5.5 × 2.1 mm centre-positive plug**. Typical laptop-style 24 V "brick" supplies and 24 V LED
-supplies with this plug are suitable.
+The board runs from a **regulated 12 V or 24 V DC adapter** with a **5.5 × 2.1 mm centre-positive
+plug**. For full performance, 5 A on Channel B at any voltage up to 30 V, use a
+**24 V 10 A (240 W) adapter**.
 
-| Your load | Supply current needed |
-|---|---|
-| Channel B at 30 V, 5 A, plus Channel A at 2 A | About 7.6 A |
-| Channel B at 24 V, 5 A, plus Channel A at 2 A | About 6.2 A |
-| Channel B at 12 V, 5 A, plus Channel A at 2 A | About 3.4 A |
-| Channel B at 6 V, 5 A, plus Channel A at 2 A | About 1.9 A |
+Smaller adapters work too, at lower Channel B current. The table shows the most Channel B can
+supply continuously with common adapters, at four output voltages:
 
-These figures assume a supply at 22.8 V (24 V − 5 %) and estimated efficiencies of 93 % for
-Channel B and 85 % for Channel A. Final figures follow bench testing.
+<!-- adapter-table start -->
 
-A supply smaller than this shuts down or restarts when the motors start.
+| Adapter | Channel B at 6 V | 12 V | 24 V | 30 V |
+|---|---|---|---|---|
+| 12 V 2 A (24 W) | 2.6 A | 1.3 A | 0.6 A | 0.5 A |
+| 12 V 5 A (60 W) | **5.0 A** | 3.8 A | 1.9 A | 1.5 A |
+| 12 V 8.33 A (100 W) | **5.0 A** | **5.0 A** | 3.3 A\* | 2.5 A\* |
+| 24 V 2.5 A (60 W) | **5.0 A** | 4.0 A | 1.9 A | 1.5 A |
+| 24 V 5 A (120 W) | **5.0 A** | **5.0 A** | 4.0 A | 3.2 A |
+| 24 V 10 A (240 W) | **5.0 A** | **5.0 A** | **5.0 A** | **5.0 A** |
+
+<!-- adapter-table end -->
+
+The figures allow for a host drawing 1 A from Channel A, and an adapter 5 % below its rated
+voltage. Final figures follow bench testing.
+
+\* With a 12 V adapter, Channel B steps the voltage up for 24 V and 30 V, and the board's own current
+limit sets these figures.
+
+### If the load needs more than the adapter can supply
+
+- **Most rows:** the adapter's own overload protection cuts in. The board and a host powered from
+  it switch off and restart. Use a larger adapter.
+- **Rows marked \*:** the board limits Channel B and restarts it by itself. Channel A and the host
+  keep running.
+
+To check what your fans need, add up the current the motor board draws at your Channel B voltage,
+and choose a row that covers it.
 
 !!! warning "Do not use"
-    - A 3D-printer power supply that has been adjusted above 25 V.
+    - An adapter or power supply set above 25 V, such as a 3D-printer supply that has been adjusted
+      up.
     - A 24 V lead-acid battery system, which reaches 28–29 V while charging.
     - A 7S lithium-ion pack (up to 29.4 V).
-    - Any supply with a centre-negative plug.
 
-    The board's input is designed for a 24 V regulated supply only. A higher voltage or reversed
-    polarity blows the fuse, which is not user-serviceable.
+    The input is designed for regulated 12 V and 24 V adapters. A higher voltage blows the fuse,
+    which is not user-serviceable.
 
 ## Powering the host from the board
 

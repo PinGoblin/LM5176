@@ -50,6 +50,17 @@ class PackagingTests(unittest.TestCase):
         rc, out = _run_tool("gen_accuracy_md", "--check")
         self.assertEqual(rc, 0, out)
 
+    def test_adapter_table_up_to_date(self):
+        rc, out = _run_tool("gen_adapter_table", "--check")
+        self.assertEqual(rc, 0, out)
+
+    def test_adapter_table_values(self):
+        tool = _load_tool("gen_adapter_table")
+        self.assertEqual(tool.max_current(24, 10, 30), (5.0, False))       # full performance
+        amps, peak = tool.max_current(12, 8.33, 30)
+        self.assertTrue(peak)                                               # board limit, not adapter
+        self.assertAlmostEqual(tool.max_current(12, 5, 12)[0], 3.8, delta=0.05)
+
     def test_every_public_module_has_a_reference_page(self):
         pages = os.path.join(helpers.ROOT, "docs", "api", "reference")
         text = ""

@@ -1,6 +1,6 @@
 # Quick start
 
-Wire the host and the motor board first, and connect the 24 V supply last.
+Wire the host and the motor board first, and connect the adapter last.
 
 1. With everything unpowered, connect J3 to the host (Raspberry Pi shown):
 
@@ -16,7 +16,7 @@ Wire the host and the motor board first, and connect the 24 V supply last.
     [Connectors](connectors.md) for the Pico and ESP32.
 
 2. Plug the motor board's XT30 lead into J2.
-3. Plug the 24 V supply into J1 and switch it on. The 5V LED (D2) lights. Channel B stays off.
+3. Plug the 12 V or 24 V adapter into J1 and switch it on. The 5V LED (D2) lights. Channel B stays off.
 4. On the Pi, enable I²C (`sudo raspi-config`, **Interface Options → I2C**) and install the library:
 
     ```sh

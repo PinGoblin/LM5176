@@ -2,15 +2,14 @@
 
 Read these before connecting power.
 
-!!! danger "Use only a regulated 24 V DC supply, centre positive"
-    The input is designed for a 24 V supply (22.8–25.2 V). A supply above about 26 V, a supply
-    trimmed up to 28–29 V, or a 24 V battery system while it is charging destroys the surge
-    suppressor and blows the fuse. A supply with the wrong polarity (centre negative) also blows the
-    fuse. The fuse is not user-serviceable.
+!!! danger "Use only a regulated 12 V or 24 V DC adapter"
+    The input is designed for 12 V and 24 V adapters (11.4–25.2 V). A supply above about 26 V, a
+    supply trimmed up to 28–29 V, or a 24 V battery system while it is charging destroys the surge
+    suppressor and blows the fuse. The fuse is not user-serviceable.
 
 - **VLOGIC (J3 pin 3) must go to the host's 3.3 V pin, never 5 V.** The I²C lines are pulled up
   to VLOGIC; 5 V on them damages a Raspberry Pi, Pico or ESP32.
-- **Never connect Channel B or the 24 V supply to J3.** J3 is for the host only.
+- **Never connect Channel B or the adapter to J3.** J3 is for the host only.
 - **Connect the XT30 lead before switching the supply on**, and switch the supply off before
   unplugging it. Plugging into a live 30 V output makes a spark at the contacts.
 - **Channel B can reach about 31 V.** At the 30 V setting, part tolerances allow up to about 31 V.

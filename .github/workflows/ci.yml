@@ -54,6 +54,8 @@ jobs:
         run: python3 tools/check_packaging.py
       - name: Setpoint accuracy page is up to date
         run: python3 tools/gen_accuracy_md.py --check
+      - name: Adapter table is up to date
+        run: python3 tools/gen_adapter_table.py --check
 
   micropython:
     runs-on: ubuntu-latest

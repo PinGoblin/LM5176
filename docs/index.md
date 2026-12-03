@@ -1,6 +1,6 @@
 # PinGoblin LM5176
 
-The PinGoblin LM5176 power board runs from a 24 V / 10 A DC supply and provides two outputs:
+The PinGoblin LM5176 power board runs from a 12 V or 24 V DC adapter (24 V 10 A for full performance) and provides two outputs:
 
 | Output | Voltage | Current | Connector | Control |
 |---|---|---|---|---|
