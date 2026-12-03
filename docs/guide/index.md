@@ -22,7 +22,7 @@ Channel B uses a TI LM5176 four-switch buck-boost converter, so it can give any 
 
 See [Features](features.md) for the full list.
 
-## Where to start
+## Getting started
 
 1. Find your way around the board: [Board overview](board-overview.md).
 2. Read [Important safety information](safety.md).

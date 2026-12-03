@@ -11,10 +11,9 @@ about 6.7 mV.
 The setpoint is nominal: the real voltage depends on part tolerances. See
 [Setpoint accuracy](accuracy.md).
 
-The motor board controls the fans. Set Channel B to the voltage your fans are rated for, once,
-and leave it.
+Set Channel B once, to the fans' rated voltage. The motor board controls fan speed.
 
-## On and off
+## Switching Channel B
 
 [`enable()`][pingoblin_lm5176.board.PowerBoard.enable] drives EN_B high after checking that the
 DAC answers and holds a valid setpoint. [`disable()`][pingoblin_lm5176.board.PowerBoard.disable]
@@ -67,5 +66,5 @@ keeps working.
 | `DAC_STATE` | [`DACStateError`][pingoblin_lm5176.bus.DACStateError] | The DAC does not hold the setpoint and could not be rewritten | Switched off; back on by itself when fixed |
 | `EEPROM_WRITE` | [`DACStateError`][pingoblin_lm5176.bus.DACStateError] | The setpoint could not be stored for the next power-up | Keeps running; retried every 10 minutes |
 
-Why switch off when the DAC is lost: without VLOGIC the DAC output is 0 V, which sets Channel B to
-its highest voltage, about 30–31 V.
+Channel B is switched off when the DAC is lost because, without VLOGIC, the DAC output is 0 V,
+which sets Channel B to its highest voltage, about 30–31 V.

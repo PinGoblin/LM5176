@@ -32,14 +32,14 @@ The library brings Channel B back on at its last voltage when your program start
 program that only calls `PowerBoard(en_pin=17)` and `poll()` keeps the motor board powered after a
 restart.
 
-## Where next
+## Contents
 
 - [Installation](guide/install.md): Raspberry Pi OS or MicroPython.
 - [Wiring](guide/wiring.md): The J3 header and which host pins to use.
 - [Concepts](guide/concepts.md): Setpoint, enable, polling, restore at start-up and faults.
 - [Running as a service](guide/service.md): Keep Channel B on whenever the Pi is running.
 - [Setpoint accuracy](guide/accuracy.md): Worst-case Channel B voltage at each setpoint.
-- [Safety and limits](guide/safety.md): What the library enforces and why.
+- [Safety and limits](guide/safety.md): Limits the library enforces.
 - [MicroPython notes](guide/micropython.md)
 - [Testing without hardware](guide/testing.md)
 - [API reference](reference/board.md): Every class, method and property.

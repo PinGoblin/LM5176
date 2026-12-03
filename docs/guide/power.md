@@ -6,8 +6,8 @@ The board runs from a **regulated 12 V or 24 V DC adapter** with a **5.5 × 2.1 
 plug**. For full performance, 5 A on Channel B at any voltage up to 30 V, use a
 **24 V 10 A (240 W) adapter**.
 
-Lower-rated adapters can be used, with reduced Channel B current. The table shows the most Channel B can
-supply continuously with common adapters, at four output voltages:
+Lower-rated adapters reduce the available Channel B current. Maximum continuous Channel B current
+with common adapters:
 
 <!-- adapter-table start -->
 
@@ -28,15 +28,14 @@ voltage.
 \* With a 12 V adapter, Channel B steps the voltage up for 24 V and 30 V, and the board's own current
 limit sets these figures.
 
-### If the load needs more than the adapter can supply
+### Overload
 
 - **Most rows:** the adapter's own overload protection activates. The board and a host powered from
   it switch off and restart. Use a larger adapter.
 - **Rows marked \*:** the board limits Channel B and restarts it automatically. Channel A and the host
   keep running.
 
-To check what your fans need, add up the current the motor board draws at your Channel B voltage,
-and choose a row that covers it.
+Choose an adapter whose row covers the motor board's current at the Channel B voltage.
 
 !!! warning "Do not use"
     - An adapter or power supply set above 25 V, such as a 3D-printer supply that has been adjusted

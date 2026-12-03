@@ -46,10 +46,9 @@
 - **Faults are reported once, with the cause and the recommended action, and clear automatically.**
 - **Simulator** for developing and testing without the board.
 
-## What sets the PinGoblin LM5176 apart
+## Comparison
 
-Compared with typical adjustable buck-boost modules, the PinGoblin LM5176 combines the following on
-one board:
+The PinGoblin LM5176 compared with typical adjustable buck-boost modules:
 
 | Feature | PinGoblin LM5176 | Typical adjustable buck-boost modules |
 |---|---|---|

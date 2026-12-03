@@ -8,12 +8,11 @@
 | DAC power-down modes | Never used | Library: every write sends normal mode; a DAC found powered down is reset, and Channel B is never enabled while it is |
 | EEPROM writes | At most one per 10 minutes, plus on exit | Library |
 
-**Why the library never uses the DAC power-down modes:** they pull the DAC output to ground, which
-sets Channel B to its highest voltage. For the same reason Channel B is switched off whenever the
-DAC stops answering.
+**DAC power-down modes:** not used. They pull the DAC output to ground, which sets Channel B to its
+highest voltage. For the same reason, Channel B is switched off whenever the DAC stops answering.
 
 **I²C general calls:** the library never sends them. Other software on the same bus that sends a
-general-call reset makes the DAC reload its EEPROM value; `poll()` notices and rewrites the
+general-call reset makes the DAC reload its EEPROM value; `poll()` detects this and rewrites the
 setpoint.
 
 **Short circuit:** a short on Channel B makes the LM5176 stop and retry by itself (hiccup mode).

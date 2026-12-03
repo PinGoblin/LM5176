@@ -4,7 +4,7 @@ This example runs two 24 V fans, **rear-left** and **rear-right**, from a Raspbe
 fans are driven by a PinGoblin DRV8874 motor board, powered at 24 V by the PinGoblin LM5176. A
 PinGoblin ADS1115 board measures each fan's current, so that a jammed fan is detected and stopped.
 
-## What you need
+## Parts
 
 | Item | Notes |
 |---|---|
@@ -137,7 +137,7 @@ finally:
     Both fans ramp up to 80 % over about 2 seconds, and the program prints their currents every
     5 seconds. Press **Ctrl+C** to stop.
 
-## How it behaves
+## Fault behaviour
 
 | Event | What happens |
 |---|---|
@@ -146,7 +146,7 @@ finally:
 | The LM5176's 3.3 V or I²C wires come loose | Channel B switches off, which stops both fans. When the wires are reconnected, Channel B and the fans restart |
 | The program stops | Both fans stop and Channel B switches off |
 
-## Start the fans when the Pi starts
+## Starting at boot
 
 To run the program as a service, follow [Running as a service](../api/guide/service.md), with this
 `ExecStart` line (replace `pi` with your user name):
