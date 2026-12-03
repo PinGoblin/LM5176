@@ -12,9 +12,9 @@
 Channel B to its highest voltage. The library does not use them, and switches Channel B off if the
 DAC stops responding.
 
-**I²C general-call reset.** A general-call reset sent by other software on the bus makes the DAC
-reload the voltage stored in its EEPROM. `poll()` detects the change and restores the setpoint. The
-library does not send general-call commands.
+**I²C reset.** A reset call sent by other software on the I²C bus makes the DAC reload the voltage
+stored in its EEPROM. `poll()` detects the change and restores the setpoint. The library does not
+send reset calls.
 
 **Short circuit.** While Channel B is shorted, the LM5176 stops and retries periodically. Normal
 operation resumes once the short is removed.
