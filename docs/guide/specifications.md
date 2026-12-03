@@ -12,7 +12,7 @@
 | Channel B short circuit | Converter stops and retries automatically (hiccup mode) |
 | Channel B switching frequency | About 212 kHz, with spread-spectrum dithering |
 | Channel B default state | Off. On only while the host drives EN_B high |
-| Input current at full load | Up to 7.8 A from a 24 V adapter (Channel B 5 A at the 30 V setting's worst-case 30.8 V, Channel A 2 A, 22.8 V supply, estimated efficiency) |
+| Input current at full load | Up to 7.8 A from a 24 V adapter (Channel B 5 A at 30 V, Channel A 2 A) |
 | Standby input power | About 32 mW (Channel B off, no load) |
 | Input protection | Reverse polarity protection (ideal diode), SMBJ24CA surge suppressor, 15 A very-fast fuse (not user-serviceable) |
 | Output protection | Ideal diodes on both outputs (back-feed prevention) |
@@ -22,5 +22,3 @@
 | Connectors | DC jack (input), XT30 socket (Channel B), 2.54 mm 6-pin header (host) |
 | Board size | 83 × 60.5 mm, 4-layer |
 | Mounting | 4 × 2.7 mm holes for M2.5 screws, on a 76.0 × 53.5 mm rectangle, centres 3.5 mm from each edge |
-
-Continuous ratings and temperatures are final after prototype bench testing.

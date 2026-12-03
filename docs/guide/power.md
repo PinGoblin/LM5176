@@ -23,7 +23,7 @@ supply continuously with common adapters, at four output voltages:
 <!-- adapter-table end -->
 
 The figures allow for a host drawing 1 A from Channel A, and an adapter 5 % below its rated
-voltage. Final figures follow bench testing.
+voltage.
 
 \* With a 12 V adapter, Channel B steps the voltage up for 24 V and 30 V, and the board's own current
 limit sets these figures.
