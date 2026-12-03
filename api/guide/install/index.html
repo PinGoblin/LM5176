@@ -1541,10 +1541,16 @@ Raspberry Pi Pico:</p>
 <span class="n">board</span> <span class="o">=</span> <span class="n">PowerBoard</span><span class="p">(</span><span class="n">I2C</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">sda</span><span class="o">=</span><span class="n">Pin</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="n">scl</span><span class="o">=</span><span class="n">Pin</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span> <span class="n">freq</span><span class="o">=</span><span class="mi">400000</span><span class="p">),</span> <span class="n">en_pin</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
 <span class="n">board</span><span class="o">.</span><span class="n">enable</span><span class="p">(</span><span class="mf">24.0</span><span class="p">)</span>
 </code></pre></div>
-<p>Every CI run also compiles the library to <code>.mpy</code> files, which load with less RAM. Download them
-from the run's <strong>pingoblin_lm5176-mpy</strong> artifact on the
-<a href="https://github.com/PinGoblin/LM5176/actions">Actions page</a> and copy the folder to the board with
-<code>mpremote cp -r pingoblin_lm5176 :</code>. See <a href="../micropython/">MicroPython notes</a>.</p>
+<div class="admonition tip">
+<p class="admonition-title">Precompiled files use less RAM</p>
+<p>Compile the library to <code>.mpy</code> files on your computer and copy those instead. Use an
+<code>mpy-cross</code> version that matches the board's MicroPython version:</p>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>mpy-cross
+mkdir<span class="w"> </span>-p<span class="w"> </span>mpy/pingoblin_lm5176
+<span class="k">for</span><span class="w"> </span>f<span class="w"> </span><span class="k">in</span><span class="w"> </span>pingoblin_lm5176/*.py<span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>mpy-cross<span class="w"> </span>-o<span class="w"> </span>mpy/pingoblin_lm5176/<span class="k">$(</span>basename<span class="w"> </span><span class="nv">$f</span><span class="w"> </span>.py<span class="k">)</span>.mpy<span class="w"> </span><span class="nv">$f</span><span class="p">;</span><span class="w"> </span><span class="k">done</span>
+mpremote<span class="w"> </span>cp<span class="w"> </span>-r<span class="w"> </span>mpy/pingoblin_lm5176<span class="w"> </span>:
+</code></pre></div>
+</div>
 
 
 

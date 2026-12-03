@@ -1424,8 +1424,6 @@
   <a class="autorefs autorefs-internal" title="            close" href="../../reference/board/#pingoblin_lm5176.board.PowerBoard.close"><code>close()</code></a> before a planned stop, or rely on the
   10-minute EEPROM write.</li>
 <li><code>poll()</code> is quick (one 5-byte I²C read) and can run from a timer or an <code>asyncio</code> task.</li>
-<li>CI runs the end-to-end scenarios under MicroPython (<code>tests/scenarios.py</code>) and compiles the
-  library to <code>.mpy</code> files on every push.</li>
 </ul>
 <p>Example <code>main.py</code> for a Pico, in <code>examples/micropython_main.py</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>

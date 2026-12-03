@@ -1123,24 +1123,6 @@
         
       
       
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Testing without hardware
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -1157,36 +1139,6 @@
   
 
       </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#the-librarys-own-tests" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The library's own tests
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
       
     </li>
   
@@ -1443,25 +1395,6 @@
     
   
   
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#the-librarys-own-tests" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The library's own tests
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
 </nav>
                   </div>
                 </div>
@@ -1503,14 +1436,6 @@ chip on the bus, and <a class="autorefs autorefs-internal" title="            Mo
 <p>The example scripts take <code>--mock</code>:</p>
 <div class="highlight"><pre><span></span><code>python3<span class="w"> </span>examples/supply_service.py<span class="w"> </span>--mock
 </code></pre></div>
-<h2 id="the-librarys-own-tests">The library's own tests<a class="headerlink" href="#the-librarys-own-tests" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements-test.txt<span class="w">     </span><span class="c1"># pytest and coverage</span>
-python<span class="w"> </span>-m<span class="w"> </span>pytest
-python<span class="w"> </span>-m<span class="w"> </span>unittest<span class="w"> </span>discover<span class="w"> </span>-s<span class="w"> </span>tests<span class="w">     </span><span class="c1"># standard library only</span>
-micropython<span class="w"> </span>tests/scenarios.py<span class="w">           </span><span class="c1"># end-to-end scenarios under MicroPython</span>
-</code></pre></div>
-<p>Every example in the API reference is run by the test suite, and the output shown in its comments
-is checked.</p>
 
 
 
