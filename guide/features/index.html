@@ -1535,7 +1535,7 @@
 <ul>
 <li><strong>Channel B: 6–30 V at 5 A continuous</strong>, from a TI LM5176 four-switch buck-boost controller. The
   same converter steps down, passes through and steps up, so the full 6–30 V range is available
-  from a 24 V supply, at the full 5 A across the range.</li>
+  from a 12 V or 24 V adapter, and the full 5 A across the range from a 24 V 10 A adapter.</li>
 <li><strong>Set by the host</strong> over I²C, in steps of about 6.7 mV. The voltage is stored on the board and
   restored at the next power-up.</li>
 <li><strong>Switched by one GPIO (EN_B).</strong> Off until the host switches it on, and off whenever the host's
@@ -1552,8 +1552,8 @@
 <li><strong>Over-voltage and over-temperature shutdown</strong> in the LM5176, with automatic recovery.</li>
 <li><strong>Ideal diodes on both outputs.</strong> The host's own USB supply cannot feed back into Channel A, and
   the motor board cannot feed back into Channel B.</li>
-<li><strong>Ideal diode on the input</strong>, with almost no voltage loss.</li>
-<li><strong>Surge suppressor (TVS) and 15 A fuse</strong> on the 24 V input.</li>
+<li><strong>Reverse polarity protection</strong> on the input, using an ideal diode with almost no voltage loss.</li>
+<li><strong>Surge suppressor (TVS) and 15 A fuse</strong> on the input.</li>
 <li><strong>Safe without a host.</strong> Channel B has a pull-down on its enable line, so it stays off until a
   program switches it on.</li>
 <li><strong>Library safety checks.</strong> The library checks the setpoint chip before every switch-on, never
@@ -1562,7 +1562,7 @@
 </ul>
 <h2 id="connections">Connections<a class="headerlink" href="#connections" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>5.5 × 2.1 mm DC jack</strong> (10 A) for the 24 V supply.</li>
+<li><strong>5.5 × 2.1 mm DC jack</strong> (10 A) for a 12 V or 24 V adapter.</li>
 <li><strong>XT30 socket</strong> for Channel B, to plug straight into the motor board's power lead.</li>
 <li><strong>One 6-pin 2.54 mm header</strong> for the host: 5 V out, GND, 3.3 V logic supply, I²C and EN_B.</li>
 <li><strong>Four M2.5 mounting holes.</strong></li>
@@ -1617,6 +1617,11 @@ one board:</p>
 <td>Back-feed protection on both outputs</td>
 <td>✓ Ideal diodes</td>
 <td>Rarely</td>
+</tr>
+<tr>
+<td>Reverse polarity protection</td>
+<td>✓</td>
+<td>Varies</td>
 </tr>
 <tr>
 <td>Documented library with fault handling</td>

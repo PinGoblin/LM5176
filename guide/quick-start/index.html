@@ -1376,7 +1376,7 @@
 
 
 <h1 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h1>
-<p>Wire the host and the motor board first, and connect the 24 V supply last.</p>
+<p>Wire the host and the motor board first, and connect the adapter last.</p>
 <ol>
 <li>
 <p>With everything unpowered, connect J3 to the host (Raspberry Pi shown):</p>
@@ -1422,7 +1422,7 @@
 <li>
 <p>Plug the motor board's XT30 lead into J2.</p>
 </li>
-<li>Plug the 24 V supply into J1 and switch it on. The 5V LED (D2) lights. Channel B stays off.</li>
+<li>Plug the 12 V or 24 V adapter into J1 and switch it on. The 5V LED (D2) lights. Channel B stays off.</li>
 <li>
 <p>On the Pi, enable I²C (<code>sudo raspi-config</code>, <strong>Interface Options → I2C</strong>) and install the library:</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--break-system-packages<span class="w"> </span>git+https://github.com/PinGoblin/LM5176

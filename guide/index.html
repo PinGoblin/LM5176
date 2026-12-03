@@ -1385,24 +1385,24 @@
 
 
 <h1 id="user-guide">User Guide<a class="headerlink" href="#user-guide" title="Permanent link">&para;</a></h1>
-<p>The PinGoblin LM5176 power board turns one 24 V / 10 A DC supply into the two supplies a fan or
-ventilation system needs:</p>
+<p>The PinGoblin LM5176 power board turns one 12 V or 24 V DC adapter into the two supplies a fan or
+ventilation system needs. A 24 V 10 A adapter gives full performance:</p>
 <ul>
-<li><strong>Channel A: 5.1 V at 2 A</strong> for the host (Raspberry Pi, Pico or ESP32). On whenever the 24 V
-  supply is connected.</li>
+<li><strong>Channel A: 5.1 V at 2 A</strong> for the host (Raspberry Pi, Pico or ESP32). On whenever the
+  adapter is connected.</li>
 <li><strong>Channel B: 6–30 V at 5 A</strong> for the PinGoblin motor board, set by the host over I²C and switched
   on and off by one GPIO. The motor board drives the fans and controls their speed; this board
   supplies its power.</li>
 </ul>
 <p>Channel B uses a TI LM5176 four-switch buck-boost converter, so it can give any voltage from 6 V to
-30 V from the 24 V supply: below the supply voltage, equal to it or above it.</p>
+30 V from the adapter: below the supply voltage, equal to it or above it.</p>
 <ul>
 <li>5 A continuous on Channel B at any voltage from 6 V to 30 V (up to 150 W)</li>
 <li>Host-set voltage, about 6.7 mV per step, remembered by the board for the next power-up</li>
 <li>Channel B comes back on by itself after a program restart, a power cut or a short circuit</li>
 <li>Current limit, short-circuit protection with automatic restart, and over-voltage protection</li>
 <li>Ideal-diode outputs: neither the host's own supply nor the motor board can feed power back</li>
-<li>15 A fuse and surge suppressor on the 24 V input</li>
+<li>Reverse polarity protection, surge suppressor and 15 A fuse on the input</li>
 <li>Python and MicroPython library with the same interface on both</li>
 </ul>
 <p>See <a href="features/">Features</a> for the full list.</p>
@@ -1410,7 +1410,7 @@ ventilation system needs:</p>
 <ol>
 <li>Find your way around the board: <a href="board-overview/">Board overview</a>.</li>
 <li>Read <a href="safety/">Important safety information</a>.</li>
-<li>Choose a supply: <a href="power/">Powering the board</a>.</li>
+<li>Choose an adapter: <a href="power/">Powering the board</a>.</li>
 <li>Wire the board and switch Channel B on: <a href="quick-start/">Quick start</a>.</li>
 <li>Keep Channel B on whenever the host runs: <a href="../api/guide/service/">Running as a service</a>.</li>
 </ol>

@@ -627,13 +627,30 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#choosing-a-supply" class="md-nav__link">
+  <a href="#choosing-an-adapter" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Choosing a supply
+        Choosing an adapter
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Choosing an adapter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#if-the-load-needs-more-than-the-adapter-can-supply" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If the load needs more than the adapter can supply
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1423,13 +1440,30 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#choosing-a-supply" class="md-nav__link">
+  <a href="#choosing-an-adapter" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Choosing a supply
+        Choosing an adapter
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Choosing an adapter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#if-the-load-needs-more-than-the-adapter-can-supply" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If the load needs more than the adapter can supply
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1465,49 +1499,94 @@
 
 
 <h1 id="powering-the-board">Powering the board<a class="headerlink" href="#powering-the-board" title="Permanent link">&para;</a></h1>
-<h2 id="choosing-a-supply">Choosing a supply<a class="headerlink" href="#choosing-a-supply" title="Permanent link">&para;</a></h2>
-<p>Use a <strong>regulated 24 V DC supply rated at least 8 A, preferably 10 A (240 W)</strong>, with a
-<strong>5.5 × 2.1 mm centre-positive plug</strong>. Typical laptop-style 24 V "brick" supplies and 24 V LED
-supplies with this plug are suitable.</p>
+<h2 id="choosing-an-adapter">Choosing an adapter<a class="headerlink" href="#choosing-an-adapter" title="Permanent link">&para;</a></h2>
+<p>The board runs from a <strong>regulated 12 V or 24 V DC adapter</strong> with a <strong>5.5 × 2.1 mm centre-positive
+plug</strong>. For full performance, 5 A on Channel B at any voltage up to 30 V, use a
+<strong>24 V 10 A (240 W) adapter</strong>.</p>
+<p>Smaller adapters work too, at lower Channel B current. The table shows the most Channel B can
+supply continuously with common adapters, at four output voltages:</p>
+<!-- adapter-table start -->
+
 <table>
 <thead>
 <tr>
-<th>Your load</th>
-<th>Supply current needed</th>
+<th>Adapter</th>
+<th>Channel B at 6 V</th>
+<th>12 V</th>
+<th>24 V</th>
+<th>30 V</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Channel B at 30 V, 5 A, plus Channel A at 2 A</td>
-<td>About 7.6 A</td>
+<td>12 V 2 A (24 W)</td>
+<td>2.6 A</td>
+<td>1.3 A</td>
+<td>0.6 A</td>
+<td>0.5 A</td>
 </tr>
 <tr>
-<td>Channel B at 24 V, 5 A, plus Channel A at 2 A</td>
-<td>About 6.2 A</td>
+<td>12 V 5 A (60 W)</td>
+<td><strong>5.0 A</strong></td>
+<td>3.8 A</td>
+<td>1.9 A</td>
+<td>1.5 A</td>
 </tr>
 <tr>
-<td>Channel B at 12 V, 5 A, plus Channel A at 2 A</td>
-<td>About 3.4 A</td>
+<td>12 V 8.33 A (100 W)</td>
+<td><strong>5.0 A</strong></td>
+<td><strong>5.0 A</strong></td>
+<td>3.3 A*</td>
+<td>2.5 A*</td>
 </tr>
 <tr>
-<td>Channel B at 6 V, 5 A, plus Channel A at 2 A</td>
-<td>About 1.9 A</td>
+<td>24 V 2.5 A (60 W)</td>
+<td><strong>5.0 A</strong></td>
+<td>4.0 A</td>
+<td>1.9 A</td>
+<td>1.5 A</td>
+</tr>
+<tr>
+<td>24 V 5 A (120 W)</td>
+<td><strong>5.0 A</strong></td>
+<td><strong>5.0 A</strong></td>
+<td>4.0 A</td>
+<td>3.2 A</td>
+</tr>
+<tr>
+<td>24 V 10 A (240 W)</td>
+<td><strong>5.0 A</strong></td>
+<td><strong>5.0 A</strong></td>
+<td><strong>5.0 A</strong></td>
+<td><strong>5.0 A</strong></td>
 </tr>
 </tbody>
 </table>
-<p>These figures assume a supply at 22.8 V (24 V − 5 %) and estimated efficiencies of 93 % for
-Channel B and 85 % for Channel A. Final figures follow bench testing.</p>
-<p>A supply smaller than this shuts down or restarts when the motors start.</p>
+<!-- adapter-table end -->
+
+<p>The figures allow for a host drawing 1 A from Channel A, and an adapter 5 % below its rated
+voltage. Final figures follow bench testing.</p>
+<p>* With a 12 V adapter, Channel B steps the voltage up for 24 V and 30 V, and the board's own current
+limit sets these figures.</p>
+<h3 id="if-the-load-needs-more-than-the-adapter-can-supply">If the load needs more than the adapter can supply<a class="headerlink" href="#if-the-load-needs-more-than-the-adapter-can-supply" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Most rows:</strong> the adapter's own overload protection cuts in. The board and a host powered from
+  it switch off and restart. Use a larger adapter.</li>
+<li><strong>Rows marked *:</strong> the board limits Channel B and restarts it by itself. Channel A and the host
+  keep running.</li>
+</ul>
+<p>To check what your fans need, add up the current the motor board draws at your Channel B voltage,
+and choose a row that covers it.</p>
 <div class="admonition warning">
 <p class="admonition-title">Do not use</p>
 <ul>
-<li>A 3D-printer power supply that has been adjusted above 25 V.</li>
+<li>An adapter or power supply set above 25 V, such as a 3D-printer supply that has been adjusted
+  up.</li>
 <li>A 24 V lead-acid battery system, which reaches 28–29 V while charging.</li>
 <li>A 7S lithium-ion pack (up to 29.4 V).</li>
-<li>Any supply with a centre-negative plug.</li>
 </ul>
-<p>The board's input is designed for a 24 V regulated supply only. A higher voltage or reversed
-polarity blows the fuse, which is not user-serviceable.</p>
+<p>The input is designed for regulated 12 V and 24 V adapters. A higher voltage blows the fuse,
+which is not user-serviceable.</p>
 </div>
 <h2 id="powering-the-host-from-the-board">Powering the host from the board<a class="headerlink" href="#powering-the-host-from-the-board" title="Permanent link">&para;</a></h2>
 <p>Channel A provides 5.1 V at up to 2 A on J3 pin 1, so the host does not need its own supply:</p>
