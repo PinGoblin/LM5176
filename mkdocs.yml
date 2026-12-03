@@ -38,6 +38,7 @@ nav:
       - Powering the board: guide/power.md
       - Connectors: guide/connectors.md
       - Quick start: guide/quick-start.md
+      - "Worked example: two fans": guide/worked-example.md
       - LEDs: guide/leds.md
       - Troubleshooting: guide/troubleshooting.md
       - Glossary: guide/glossary.md

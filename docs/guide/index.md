@@ -28,6 +28,7 @@ See [Features](features.md) for the full list.
 2. Read [Important safety information](safety.md).
 3. Choose an adapter: [Powering the board](power.md).
 4. Wire the board and switch Channel B on: [Quick start](quick-start.md).
-5. Keep Channel B on whenever the host runs: [Running as a service](../api/guide/service.md).
+5. See the three PinGoblin boards working together: [Worked example: two 24 V fans](worked-example.md).
+6. Keep Channel B on whenever the host runs: [Running as a service](../api/guide/service.md).
 
 If something does not work, see [Troubleshooting](troubleshooting.md).
