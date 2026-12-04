@@ -12,7 +12,7 @@ The board has one chip on the I²C bus:
 | MCP4725 | 12-bit DAC that sets the Channel B voltage, with EEPROM for the power-up value | 0x60 |
 
 The LM5176 converter itself has no I²C connection. The host switches it on and off through EN_B
-(J3 pin 6).
+(J3 pin 5).
 
 ## Quick start
 
@@ -34,7 +34,7 @@ the previous program stopped.
 ## Contents
 
 - [Installation](guide/install.md): Raspberry Pi OS or MicroPython.
-- [Wiring](guide/wiring.md): The J3 header and which host pins to use.
+- [Wiring](guide/wiring.md): The J3 and J4 headers and which host pins to use.
 - [Concepts](guide/concepts.md): Setpoint, enable, polling, restore at start-up and faults.
 - [Running as a service](guide/service.md): Keep Channel B on whenever the Pi is running.
 - [Setpoint accuracy](guide/accuracy.md): Worst-case Channel B voltage at each setpoint.

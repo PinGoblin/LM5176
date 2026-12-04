@@ -62,8 +62,8 @@ class BusError(LM5176Error):
 class DACNotFoundError(BusError):
     """The MCP4725 setpoint DAC did not answer on the I²C bus.
 
-    The usual cause is VLOGIC (J3 pin 3) not connected to the host's 3.3 V, or SDA / SCL
-    (J3 pins 4 and 5) not wired. Channel B is switched off (EN_B low) whenever the library
+    The usual cause is VLOGIC (J3 pin 2) not connected to the host's 3.3 V, or SDA / SCL
+    (J3 pins 3 and 4) not wired. Channel B is switched off (EN_B low) whenever the library
     sees this error: without VLOGIC the DAC output is 0 V, which sets Channel B to its
     highest voltage (about 30–31 V).
 

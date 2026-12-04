@@ -7,9 +7,9 @@ Read these before connecting power.
     supply trimmed up to 28–29 V, or a 24 V battery system while it is charging can damage the surge
     suppressor and open the fuse. The fuse is not user-serviceable.
 
-- **VLOGIC (J3 pin 3) must go to the host's 3.3 V pin, never 5 V.** The I²C lines are pulled up
+- **VLOGIC (J3 pin 2) must go to the host's 3.3 V pin, never 5 V.** The I²C lines are pulled up
   to VLOGIC; 5 V on these lines can damage a Raspberry Pi, Pico or ESP32.
-- **Never connect Channel B or the adapter to J3.** J3 is for the host only.
+- **Never connect Channel B or the adapter to J3 or J4.** J3 and J4 are for the host only.
 - **Connect the XT30 lead before switching the supply on**, and switch the supply off before
   unplugging it. Connecting to a live output can cause arcing at the contacts.
 - **Setpoint tolerance.** The Channel B output can differ from the setting by up to ±0.9 V. See

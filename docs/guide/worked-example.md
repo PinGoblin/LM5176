@@ -34,14 +34,15 @@ Make every connection with the adapter unplugged.
 The Pi's 3.3 V, GND and I²C pins are shared by several boards. Use the spare 3V3 and GND pins on the
 Pi header, or join the wires with a small splice or breadboard.
 
-| Raspberry Pi pin | Signal | LM5176 J3 | Motor board J3 | ADS1115 J1 |
+| Raspberry Pi pin | Signal | LM5176 | Motor board J3 | ADS1115 J1 |
 |---|---|---|---|---|
-| 2 (5V) | 5 V to the Pi | 1 (5V) | — | — |
-| 6, 9 or 14 (GND) | Ground | 2 (GND) | 1 (GND) | 2 (GND) |
-| 1 or 17 (3V3) | 3.3 V logic supply | 3 (VLOGIC) | 2 (VLOGIC) | 1 (VDD) |
-| 3 (GPIO2, SDA) | I²C data | 4 (SDA) | — | 4 (SDA) |
-| 5 (GPIO3, SCL) | I²C clock | 5 (SCL) | — | 3 (SCL) |
-| 11 (GPIO17) | Channel B on/off | 6 (EN_B) | — | — |
+| 2 (5V) | 5 V to the Pi | J4 pin 1 (5V) | — | — |
+| 6 (GND) | 5 V return | J4 pin 2 (GND) | — | — |
+| 9, 14 or 20 (GND) | Ground | J3 pin 1 (GND) | 1 (GND) | 2 (GND) |
+| 1 or 17 (3V3) | 3.3 V logic supply | J3 pin 2 (VLOGIC) | 2 (VLOGIC) | 1 (VDD) |
+| 3 (GPIO2, SDA) | I²C data | J3 pin 3 (SDA) | — | 4 (SDA) |
+| 5 (GPIO3, SCL) | I²C clock | J3 pin 4 (SCL) | — | 3 (SCL) |
+| 11 (GPIO17) | Channel B on/off | J3 pin 5 (EN_B) | — | — |
 | 32 (GPIO12) | Rear-left speed | — | 3 (A_EN) | — |
 | 29 (GPIO5) | Rear-left direction | — | 4 (A_PH) | — |
 | 33 (GPIO13) | Rear-right speed | — | 5 (B_EN) | — |
@@ -60,7 +61,7 @@ Only the SIG pins are used on the ADS1115 sensor headers: leave their GND and VD
 
 !!! warning "3.3 V only"
     Connect every VLOGIC and VDD pin to the Pi's **3V3** pins, never to 5V. The Pi is powered from the
-    LM5176 through header pin 2: do not also connect the LM5176's 5V output to any VLOGIC or VDD pin.
+    LM5176's J4: do not connect J4 to any VLOGIC or VDD pin.
 
 ## Software
 

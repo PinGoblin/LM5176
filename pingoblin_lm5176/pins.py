@@ -1,4 +1,4 @@
-"""This module drives the EN_B line (J3 pin 6), which switches Channel B on and off.
+"""This module drives the EN_B line (J3 pin 5), which switches Channel B on and off.
 
 EN_B is active high and has a 10 kΩ pull-down on the board, so Channel B is off whenever
 the host does not drive it: before your program starts, after it exits, and while the

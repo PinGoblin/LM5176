@@ -84,7 +84,7 @@ class DriverTests(unittest.TestCase):
         for call in (dac.read, lambda: dac.write_dac(1), lambda: dac.write_dac_eeprom(1)):
             with self.assertRaises(DACNotFoundError) as cm:
                 call()
-            self.assertIn("J3 pin 3", str(cm.exception))
+            self.assertIn("J3 pin 2", str(cm.exception))
         self.assertTrue(MCP4725(MockI2C()).present())
 
     def test_writes_ignored_while_busy(self):

@@ -7,7 +7,7 @@ Example: Raspberry Pi
     ```python
     from pingoblin_lm5176 import PowerBoard
 
-    board = PowerBoard(en_pin=17)           # I2C bus 1, EN_B (J3 pin 6) on GPIO17
+    board = PowerBoard(en_pin=17)           # I2C bus 1, EN_B (J3 pin 5) on GPIO17
     board.enable(12.0)                      # Channel B on at 12 V
     ```
 

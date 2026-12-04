@@ -1,7 +1,7 @@
 """Switch Channel B on at a set voltage and report its status (Raspberry Pi).
 
-Wiring (J3): pin 1 5V, pin 2 GND, pin 3 VLOGIC to the Pi's 3.3 V, pin 4 SDA (GPIO2),
-pin 5 SCL (GPIO3), pin 6 EN_B to GPIO17.
+Wiring (J3): pin 1 GND, pin 2 VLOGIC to the Pi's 3.3 V, pin 3 SDA (GPIO2), pin 4 SCL (GPIO3),
+pin 5 EN_B to GPIO17. Optional (J4): pin 1 5V to Pi pin 2, pin 2 GND.
 
     python3 pi_basic.py --volts 12          # Channel B on at 12 V for 10 s
     python3 pi_basic.py --off               # switch Channel B off and keep it off
@@ -17,7 +17,7 @@ from pingoblin_lm5176 import PowerBoard, LM5176Error
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--volts", type=float, default=12.0, help="Channel B voltage, 6-30 V (default 12)")
-    ap.add_argument("--en-pin", type=int, default=17, help="GPIO wired to EN_B, J3 pin 6 (default 17)")
+    ap.add_argument("--en-pin", type=int, default=17, help="GPIO wired to EN_B, J3 pin 5 (default 17)")
     ap.add_argument("--seconds", type=float, default=10.0, help="how long to keep Channel B on (default 10)")
     ap.add_argument("--off", action="store_true", help="switch Channel B off and exit")
     ap.add_argument("--mock", action="store_true", help="use the simulated board")

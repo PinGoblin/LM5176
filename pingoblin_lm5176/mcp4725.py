@@ -160,8 +160,8 @@ class MCP4725:
 
     def _fail(self, what, e):
         raise DACNotFoundError(
-            "MCP4725 setpoint DAC (0x%02X) did not answer during %s (%s): check that VLOGIC (J3 pin 3) is "
-            "connected to the host's 3.3 V and that SDA and SCL (J3 pins 4 and 5) are wired"
+            "MCP4725 setpoint DAC (0x%02X) did not answer during %s (%s): check that VLOGIC (J3 pin 2) is "
+            "connected to the host's 3.3 V and that SDA and SCL (J3 pins 3 and 4) are wired"
             % (self.address, what, e))
 
     def read(self):

@@ -33,7 +33,8 @@
 
 - **5.5 × 2.1 mm DC jack** (10 A) for a 12 V or 24 V adapter.
 - **XT30 socket** for Channel B, connected to the motor board with an XT30 lead.
-- **One 6-pin 2.54 mm header** for the host: 5 V out, GND, 3.3 V logic supply, I²C and EN_B.
+- **5-pin 2.54 mm header** for the host: GND, 3.3 V logic supply, I²C and EN_B.
+- **2-pin 2.54 mm header** for Channel A: 5.1 V and GND to power the host.
 - **Four M2.5 mounting holes.**
 
 ## Software

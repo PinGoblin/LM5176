@@ -19,6 +19,6 @@
 | Host interface | I²C (MCP4725 DAC at address 0x60) and one GPIO (EN_B, active high) |
 | Logic supply (VLOGIC) | 3.3 V from the host (3.0–3.6 V) |
 | Compatible hosts | Raspberry Pi, Raspberry Pi Pico, ESP32, and other 3.3 V hosts with I²C |
-| Connectors | DC jack (input), XT30 socket (Channel B), 2.54 mm 6-pin header (host) |
+| Connectors | DC jack (input), XT30 socket (Channel B), 2.54 mm 5-pin header (host), 2.54 mm 2-pin header (Channel A) |
 | Board size | 83 × 60.5 mm, 4-layer |
 | Mounting | 4 × 2.7 mm holes for M2.5 screws, on a 76.0 × 53.5 mm rectangle, centres 3.5 mm from each edge |

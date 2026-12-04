@@ -24,7 +24,7 @@ $$
 | \\(R_{UP}\\) | R12, VB_INT to FB | 100 kΩ |
 | \\(R_{DOWN}\\) | R13 + R14, FB to GND | 3.3 kΩ + 200 Ω |
 | \\(R_{INJ}\\) | R15, DAC to FB | 12 kΩ |
-| \\(V_{LOGIC}\\) | Host 3.3 V on J3 pin 3 | 3.3 V |
+| \\(V_{LOGIC}\\) | Host 3.3 V on J3 pin 2 | 3.3 V |
 
 DAC code 0 gives about 30.3 V and code 4095 about 2.8 V; each code step is about 6.7 mV.
 The library accepts setpoints from 6.0 V to 30.0 V.
@@ -244,9 +244,9 @@ class PowerBoard:
     Args:
         i2c: Object with `writeto()` and `readfrom()`. Defaults to `/dev/i2c-<bus>` on
             Linux; required on MicroPython.
-        en_pin: The host GPIO wired to EN_B (J3 pin 6): a GPIO number or a pin object
+        en_pin: The host GPIO wired to EN_B (J3 pin 5): a GPIO number or a pin object
             (see [EN_B pin](pins.md)). Without it Channel B cannot be switched on.
-        vlogic: The host's logic supply wired to VLOGIC (J3 pin 3), in volts. It powers the
+        vlogic: The host's logic supply wired to VLOGIC (J3 pin 2), in volts. It powers the
             DAC, so it scales the setpoint. Must be 3.0–3.6 V.
         address: DAC I²C address.
         state_file: File that records whether Channel B is on. `"auto"` uses
@@ -285,7 +285,7 @@ class PowerBoard:
                  restore=True, eeprom_interval_s=EEPROM_INTERVAL_S, bus=1):
         vlogic = float(vlogic)
         if not (VLOGIC_RANGE[0] <= vlogic <= VLOGIC_RANGE[1]):
-            raise ConfigError("vlogic=%.2f V: connect VLOGIC (J3 pin 3) to the host's 3.3 V pin and use vlogic=3.3. "
+            raise ConfigError("vlogic=%.2f V: connect VLOGIC (J3 pin 2) to the host's 3.3 V pin and use vlogic=3.3. "
                               "Raspberry Pi, Pico and ESP32 GPIO are 3.3 V only" % vlogic)
         self.vlogic = vlogic
         self.eeprom_interval_s = eeprom_interval_s
@@ -456,7 +456,7 @@ class PowerBoard:
             ```
         """
         if self._en is None:
-            raise ConfigError("Channel B cannot be switched on: pass en_pin= the GPIO wired to EN_B (J3 pin 6)")
+            raise ConfigError("Channel B cannot be switched on: pass en_pin= the GPIO wired to EN_B (J3 pin 5)")
         if volts is not None:
             self.set_voltage(volts)
         s = self._verify()

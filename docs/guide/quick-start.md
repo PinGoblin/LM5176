@@ -6,14 +6,14 @@ Wire the host and the motor board first, and connect the adapter last.
 
     | J3 pin | Signal | Raspberry Pi |
     |---|---|---|
-    | 2 | GND | pin 6 (GND) |
-    | 3 | VLOGIC | pin 1 (3V3) |
-    | 4 | SDA | pin 3 (GPIO2) |
-    | 5 | SCL | pin 5 (GPIO3) |
-    | 6 | EN_B | pin 11 (GPIO17) |
+    | 1 | GND | pin 6 (GND) |
+    | 2 | VLOGIC | pin 1 (3V3) |
+    | 3 | SDA | pin 3 (GPIO2) |
+    | 4 | SCL | pin 5 (GPIO3) |
+    | 5 | EN_B | pin 11 (GPIO17) |
 
-    To power the Pi from the board as well, connect J3 pin 1 (5V) to Pi pin 2 (5V). See
-    [Connectors](connectors.md) for the Pico and ESP32.
+    To power the Pi from the board as well, connect J4 pin 1 (5V) to Pi pin 2 (5V) and J4 pin 2
+    (GND) to Pi pin 9 (GND). See [Connectors](connectors.md) for the Pico and ESP32.
 
 2. Connect J2 to the motor board's XT30 input with an XT30 lead.
 3. Plug the 12 V or 24 V adapter into J1 and switch it on. The 5V LED (D2) lights. Channel B stays off.

@@ -26,7 +26,7 @@
     i2cdetect -y 1
     ```
 
-    If 0x60 is missing, check that VLOGIC (J3 pin 3) is connected to the Pi's 3.3 V: the DAC is
+    If 0x60 is missing, check that VLOGIC (J3 pin 2) is connected to the Pi's 3.3 V: the DAC is
     powered from it. See [Wiring](wiring.md).
 
 ## MicroPython

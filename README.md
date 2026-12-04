@@ -30,7 +30,7 @@ mpremote mip install github:PinGoblin/LM5176/micropython
 import time
 from pingoblin_lm5176 import PowerBoard
 
-board = PowerBoard(en_pin=17)       # Raspberry Pi: I2C bus 1, EN_B (J3 pin 6) on GPIO17
+board = PowerBoard(en_pin=17)       # Raspberry Pi: I2C bus 1, EN_B (J3 pin 5) on GPIO17
 board.enable(24.0)                  # Channel B on at 24 V
 while True:
     board.poll()                    # checks the DAC, recovers from faults

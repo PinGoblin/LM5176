@@ -1,15 +1,19 @@
 # Wiring
 
-The host connects to the 6-pin header J3.
+The host connects to the 5-pin header J3. Channel A (5.1 V, 2 A) is on the separate 2-pin header J4.
 
 | J3 pin | Signal | Required | Connect to |
 |---|---|---|---|
-| 1 | 5V | Optional | The host's 5 V input, to power the host from Channel A (5.1 V, 2 A) |
-| 2 | GND | Required | Host ground |
-| 3 | VLOGIC | Required | The host's **3.3 V** pin. Powers the DAC and the I²C pull-ups |
-| 4 | SDA | Required | Host I²C data |
-| 5 | SCL | Required | Host I²C clock |
-| 6 | EN_B | Required for Channel B | A host GPIO. High switches Channel B on |
+| 1 | GND | Required | Host ground |
+| 2 | VLOGIC | Required | The host's **3.3 V** pin. Powers the DAC and the I²C pull-ups |
+| 3 | SDA | Required | Host I²C data |
+| 4 | SCL | Required | Host I²C clock |
+| 5 | EN_B | Required for Channel B | A host GPIO. High switches Channel B on |
+
+| J4 pin | Signal | Required | Connect to |
+|---|---|---|---|
+| 1 | 5V | Optional | The host's 5 V input, to power the host from Channel A |
+| 2 | GND | Optional | Host ground, as the return for J4 pin 1 |
 
 | Host | SDA | SCL | VLOGIC | EN_B (suggested) |
 |---|---|---|---|---|
@@ -27,6 +31,6 @@ The host connects to the 6-pin header J3.
 
 ## Powering the host from Channel A
 
-J3 pin 1 provides 5.1 V (5.02–5.19 V worst case) at up to 2 A. To power a Raspberry Pi from it,
-connect it to the Pi's 5V pin (pin 2 or 4) with short wires of 22 AWG or thicker: thin or long jumper
-wires drop enough voltage at 2 A to trigger the Pi's under-voltage warning.
+J4 provides 5.1 V (5.02–5.19 V worst case) at up to 2 A. To power a Raspberry Pi from it,
+connect J4 pin 1 to the Pi's 5V pin (pin 2 or 4) and J4 pin 2 to a Pi GND pin, with short wires of
+22 AWG or thicker: thin or long jumper wires drop enough voltage at 2 A to trigger the Pi's under-voltage warning.
