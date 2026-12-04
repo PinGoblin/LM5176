@@ -1618,13 +1618,13 @@ current limit.</p>
 board and open the fuse, which is not user-serviceable.</p>
 </div>
 <h2 id="powering-the-host-from-the-board">Powering the host from the board<a class="headerlink" href="#powering-the-host-from-the-board" title="Permanent link">&para;</a></h2>
-<p>Channel A provides 5.1 V at up to 2 A on J3 pin 1, so the host does not need its own supply:</p>
+<p>Channel A provides 5.1 V at up to 2 A on J4 pin 1, so the host does not need its own supply:</p>
 <ul>
-<li><strong>Raspberry Pi:</strong> connect J3 pin 1 to the Pi's 5V pin (pin 2 or 4) and J3 pin 2 to GND, using
+<li><strong>Raspberry Pi:</strong> connect J4 pin 1 to the Pi's 5V pin (pin 2 or 4) and J4 pin 2 to a GND pin, using
   short wires of 22 AWG or thicker. Thin or long jumper wires drop enough voltage at 2 A to make the
   Pi show its under-voltage warning.</li>
-<li><strong>Raspberry Pi Pico:</strong> connect J3 pin 1 to VSYS.</li>
-<li><strong>ESP32 DevKit:</strong> connect J3 pin 1 to the 5V pin.</li>
+<li><strong>Raspberry Pi Pico:</strong> connect J4 pin 1 to VSYS and J4 pin 2 to GND.</li>
+<li><strong>ESP32 DevKit:</strong> connect J4 pin 1 to the 5V pin and J4 pin 2 to GND.</li>
 </ul>
 <p>The host's own USB supply can remain connected: an ideal diode on the board prevents back-feed
 between the two supplies.</p>

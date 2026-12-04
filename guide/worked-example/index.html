@@ -1706,7 +1706,7 @@ Pi header, or join the wires with a small splice or breadboard.</p>
 <tr>
 <th>Raspberry Pi pin</th>
 <th>Signal</th>
-<th>LM5176 J3</th>
+<th>LM5176</th>
 <th>Motor board J3</th>
 <th>ADS1115 J1</th>
 </tr>
@@ -1715,42 +1715,49 @@ Pi header, or join the wires with a small splice or breadboard.</p>
 <tr>
 <td>2 (5V)</td>
 <td>5 V to the Pi</td>
-<td>1 (5V)</td>
+<td>J4 pin 1 (5V)</td>
 <td>—</td>
 <td>—</td>
 </tr>
 <tr>
-<td>6, 9 or 14 (GND)</td>
+<td>6 (GND)</td>
+<td>5 V return</td>
+<td>J4 pin 2 (GND)</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>9, 14 or 20 (GND)</td>
 <td>Ground</td>
-<td>2 (GND)</td>
+<td>J3 pin 1 (GND)</td>
 <td>1 (GND)</td>
 <td>2 (GND)</td>
 </tr>
 <tr>
 <td>1 or 17 (3V3)</td>
 <td>3.3 V logic supply</td>
-<td>3 (VLOGIC)</td>
+<td>J3 pin 2 (VLOGIC)</td>
 <td>2 (VLOGIC)</td>
 <td>1 (VDD)</td>
 </tr>
 <tr>
 <td>3 (GPIO2, SDA)</td>
 <td>I²C data</td>
-<td>4 (SDA)</td>
+<td>J3 pin 3 (SDA)</td>
 <td>—</td>
 <td>4 (SDA)</td>
 </tr>
 <tr>
 <td>5 (GPIO3, SCL)</td>
 <td>I²C clock</td>
-<td>5 (SCL)</td>
+<td>J3 pin 4 (SCL)</td>
 <td>—</td>
 <td>3 (SCL)</td>
 </tr>
 <tr>
 <td>11 (GPIO17)</td>
 <td>Channel B on/off</td>
-<td>6 (EN_B)</td>
+<td>J3 pin 5 (EN_B)</td>
 <td>—</td>
 <td>—</td>
 </tr>
@@ -1824,7 +1831,7 @@ Pi header, or join the wires with a small splice or breadboard.</p>
 <div class="admonition warning">
 <p class="admonition-title">3.3 V only</p>
 <p>Connect every VLOGIC and VDD pin to the Pi's <strong>3V3</strong> pins, never to 5V. The Pi is powered from the
-LM5176 through header pin 2: do not also connect the LM5176's 5V output to any VLOGIC or VDD pin.</p>
+LM5176's J4: do not connect J4 to any VLOGIC or VDD pin.</p>
 </div>
 <h2 id="software">Software<a class="headerlink" href="#software" title="Permanent link">&para;</a></h2>
 <ol>

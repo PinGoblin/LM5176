@@ -689,6 +689,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#j4-channel-a-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        J4: Channel A output
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1496,6 +1507,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#j4-channel-a-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        J4: Channel A output
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1540,7 +1562,7 @@
 </tbody>
 </table>
 <h2 id="j3-host-header">J3: Host header<a class="headerlink" href="#j3-host-header" title="Permanent link">&para;</a></h2>
-<p>6-pin, 2.54 mm pitch.</p>
+<p>5-pin, 2.54 mm pitch.</p>
 <table>
 <thead>
 <tr>
@@ -1555,14 +1577,6 @@
 <tbody>
 <tr>
 <td>1</td>
-<td>5V</td>
-<td>(Optional) Channel A out, to power the host</td>
-<td>5V (pin 2)</td>
-<td>VSYS</td>
-<td>5V</td>
-</tr>
-<tr>
-<td>2</td>
 <td>GND</td>
 <td><strong>(Required)</strong></td>
 <td>GND (pin 6)</td>
@@ -1570,7 +1584,7 @@
 <td>GND</td>
 </tr>
 <tr>
-<td>3</td>
+<td>2</td>
 <td>VLOGIC</td>
 <td><strong>(Required)</strong> 3.3 V from the host: powers the DAC and I²C pull-ups</td>
 <td>3V3 (pin 1)</td>
@@ -1578,7 +1592,7 @@
 <td>3V3</td>
 </tr>
 <tr>
-<td>4</td>
+<td>3</td>
 <td>SDA</td>
 <td><strong>(Required)</strong> I²C data</td>
 <td>GPIO2 (pin 3)</td>
@@ -1586,7 +1600,7 @@
 <td>GPIO21</td>
 </tr>
 <tr>
-<td>5</td>
+<td>4</td>
 <td>SCL</td>
 <td><strong>(Required)</strong> I²C clock</td>
 <td>GPIO3 (pin 5)</td>
@@ -1594,7 +1608,7 @@
 <td>GPIO22</td>
 </tr>
 <tr>
-<td>6</td>
+<td>5</td>
 <td>EN_B</td>
 <td><strong>(Required)</strong> High switches Channel B on</td>
 <td>GPIO17 (pin 11)</td>
@@ -1607,6 +1621,38 @@
 the board, so Channel B stays off until your program drives it high.</p>
 <p>The board has 10 kΩ I²C pull-ups to VLOGIC. The MCP4725 DAC is at address <strong>0x60</strong>: make sure no
 other device on the same I²C bus uses it.</p>
+<h2 id="j4-channel-a-output">J4: Channel A output<a class="headerlink" href="#j4-channel-a-output" title="Permanent link">&para;</a></h2>
+<p>2-pin, 2.54 mm pitch. 5.1 V at up to 2 A, to power the host. See <a href="../power/">Powering the board</a>.</p>
+<table>
+<thead>
+<tr>
+<th>J4 pin</th>
+<th>Signal</th>
+<th>Connection</th>
+<th>Raspberry Pi</th>
+<th>Pico</th>
+<th>ESP32 DevKit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>5V</td>
+<td>(Optional) Channel A output</td>
+<td>5V (pin 2)</td>
+<td>VSYS</td>
+<td>5V</td>
+</tr>
+<tr>
+<td>2</td>
+<td>GND</td>
+<td>(Optional) Return for pin 1</td>
+<td>GND (pin 9)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table>
 
 
 
