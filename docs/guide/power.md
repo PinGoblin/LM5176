@@ -55,6 +55,17 @@ Channel A provides 5.1 V at up to 2 A on J4 pin 2, so the host does not need its
   Pi show its under-voltage warning.
 - **Raspberry Pi Pico:** connect J4 pin 2 to VSYS and J4 pin 1 to GND.
 - **ESP32 DevKit:** connect J4 pin 2 to the 5V pin and J4 pin 1 to GND.
+- **Arduino Uno, Nano or Mega:** connect J4 pin 2 to the 5V pin and J4 pin 1 to GND. On a 5 V
+  Arduino this also makes the Channel B setting more accurate, because the board's setpoint scales
+  with VLOGIC: Channel A holds 5.02–5.19 V, where a computer's USB port can be anywhere from 4.75 V
+  to 5.25 V.
 
-The host's own USB supply can remain connected: an ideal diode on the board prevents back-feed
-between the two supplies.
+An ideal diode on the board stops the host's own supply from feeding back into the board. Feeding
+the other way depends on the host:
+
+- **Raspberry Pi Pico and Arduino Nano** have a diode on their USB input, so their USB cable can stay
+  connected while J4 powers them.
+- **Raspberry Pi, Arduino Uno and Arduino Mega** do not. Power them from J4 or from their own USB
+  supply, not both at once. To program an Uno or Mega over USB, disconnect J4 first.
+- **Other hosts:** check the host's schematic for a diode on its USB input. If unsure, use one
+  supply at a time.

@@ -1,5 +1,5 @@
 site_name: PinGoblin LM5176
-site_description: Python and MicroPython library for the PinGoblin LM5176 power board
+site_description: Python, MicroPython and Arduino libraries for the PinGoblin LM5176 power board
 site_url: https://pingoblin.github.io/LM5176/
 repo_url: https://github.com/PinGoblin/LM5176
 repo_name: PinGoblin/LM5176
@@ -52,6 +52,7 @@ nav:
           - Setpoint accuracy: api/guide/accuracy.md
           - Safety and limits: api/guide/safety.md
           - MicroPython notes: api/guide/micropython.md
+          - Arduino: api/guide/arduino.md
           - Testing without hardware: api/guide/testing.md
       - API reference:
           - PowerBoard: api/reference/board.md

@@ -2,8 +2,8 @@
 
     python3 tools/check_packaging.py [tag]
 
-Checks that pyproject.toml, pingoblin_lm5176.__version__ and micropython/package.json share
-one version (and match the Git tag, for example v0.1.0, if one is given), and that
+Checks that pyproject.toml, pingoblin_lm5176.__version__, micropython/package.json and the
+Arduino library share one version (and match the Git tag, for example v0.1.0, if one is given), and that
 package.json lists every module of the package.
 """
 import json
@@ -25,7 +25,11 @@ def main():
     py = re.search(r'^version = "([^"]+)"', _read("pyproject.toml"), re.M).group(1)
     init = re.search(r'^__version__ = "([^"]+)"', _read(PKG, "__init__.py"), re.M).group(1)
     pkg = json.loads(_read("micropython", "package.json"))
-    versions = {"pyproject.toml": py, PKG + "/__init__.py": init, "micropython/package.json": pkg["version"]}
+    ard = re.search(r"^version=(\S+)", _read("arduino", "PinGoblin_LM5176", "library.properties"), re.M).group(1)
+    hdr = re.search(r'PINGOBLIN_LM5176_VERSION "([^"]+)"',
+                    _read("arduino", "PinGoblin_LM5176", "src", "PinGoblin_LM5176.h")).group(1)
+    versions = {"pyproject.toml": py, PKG + "/__init__.py": init, "micropython/package.json": pkg["version"],
+                "arduino library.properties": ard, "arduino header": hdr}
     if len(sys.argv) > 1:
         versions["git tag"] = sys.argv[1].lstrip("v")
     if len(set(versions.values())) != 1:

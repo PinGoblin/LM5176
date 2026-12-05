@@ -52,7 +52,9 @@ V_MAX = 30.0
 """Highest Channel B setpoint the library accepts (V), nominal. With worst-case part
 tolerances the output can be up to about 31 V at this setpoint."""
 VLOGIC_RANGE = (3.0, 3.6)
-"""Accepted `vlogic` (V). Raspberry Pi, Pico and ESP32 GPIO are 3.3 V only."""
+"""Accepted `vlogic` (V). This library runs on Raspberry Pi, Pico and ESP32, whose GPIO are 3.3 V
+only, so a higher setting is a wiring mistake. The board itself accepts 3.0–5.5 V: 5 V Arduino
+boards use the Arduino library, see [Arduino](../guide/arduino.md)."""
 EEPROM_INTERVAL_S = 600
 """Shortest time between two EEPROM writes (s). At 1 million write cycles this gives more
 than 19 years with the setpoint changing all the time."""
@@ -247,7 +249,7 @@ class PowerBoard:
         en_pin: The host GPIO wired to EN_B (J3 pin 5): a GPIO number or a pin object
             (see [EN_B pin](pins.md)). Without it Channel B cannot be switched on.
         vlogic: The host's logic supply wired to VLOGIC (J3 pin 2), in volts. It powers the
-            DAC, so it scales the setpoint. Must be 3.0–3.6 V.
+            DAC, so it scales the setpoint. Must be 3.0–3.6 V: this library's hosts are 3.3 V.
         address: DAC I²C address.
         state_file: File that records whether Channel B is on. `"auto"` uses
             [`default_state_file()`][pingoblin_lm5176.board.default_state_file]; `None`
@@ -286,7 +288,8 @@ class PowerBoard:
         vlogic = float(vlogic)
         if not (VLOGIC_RANGE[0] <= vlogic <= VLOGIC_RANGE[1]):
             raise ConfigError("vlogic=%.2f V: connect VLOGIC (J3 pin 2) to the host's 3.3 V pin and use vlogic=3.3. "
-                              "Raspberry Pi, Pico and ESP32 GPIO are 3.3 V only" % vlogic)
+                              "Raspberry Pi, Pico and ESP32 GPIO are 3.3 V only. For a 5 V Arduino, use the Arduino library"
+                              % vlogic)
         self.vlogic = vlogic
         self.eeprom_interval_s = eeprom_interval_s
         self.state_file = default_state_file() if state_file == "auto" else state_file

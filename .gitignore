@@ -12,3 +12,4 @@ venv/
 htmlcov/
 *.mpy
 lm5176_scenario_state.json
+docs/downloads/

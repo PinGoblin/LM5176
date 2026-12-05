@@ -5,9 +5,9 @@ For each symptom, start with the item in the Check first column.
 | Symptom | Check first | Likely cause | Fix |
 |---|---|---|---|
 | 5V LED (D2) off | The supply's own LED, and the plug fully in J1 | No supply, wrong plug, centre-negative adapter, or fuse open | Use a working 12 V or 24 V centre-positive adapter. If D2 stays off with a known-good adapter, the fuse may have opened (supply above 26 V): return the board for repair |
-| `i2cdetect -y 1` does not show 60 | J3 pin 2 (VLOGIC) at 3.3 V | VLOGIC not connected, I²C disabled, or SDA/SCL swapped | Connect VLOGIC to the host's 3.3 V pin, enable I²C, check J3 pins 3 and 4 |
-| Library raises `DACNotFoundError` | Same as above | The DAC is not answering | As above. Channel B restarts automatically once the wiring is corrected |
-| Library runs, CH B LED (D3) stays off | J3 pin 5 (EN_B) with a meter: 3.3 V while the program runs | EN_B not wired, or the wrong GPIO in `en_pin` | Wire EN_B and pass its GPIO number as `en_pin` |
+| `i2cdetect -y 1` does not show 60 | J3 pin 2 (VLOGIC) at the host's logic voltage (3.3 V, or 5 V on a 5 V Arduino) | VLOGIC not connected, I²C disabled, or SDA/SCL swapped | Connect VLOGIC to the host's logic supply pin, enable I²C, check J3 pins 3 and 4 |
+| Library raises `DACNotFoundError`, or the Arduino prints "setpoint DAC (0x60) not answering" | Same as above | The DAC is not answering | As above. Channel B restarts automatically once the wiring is corrected |
+| Library runs, CH B LED (D3) stays off | J3 pin 5 (EN_B) with a meter: the host's logic voltage while the program runs | EN_B not wired, or the wrong pin number in the program | Wire EN_B and pass its pin number to the library (`en_pin` in Python, the first argument of `LM5176PowerBoard` on an Arduino) |
 | Library raises `ConfigError: No Channel B voltage has been set` | — | A new board has no stored voltage | Pass a voltage to `enable()`, for example `board.enable(24.0)`, or call `set_voltage()` first |
 | Channel B goes off when the program ends | — | Normal: EN_B is only driven while a program runs | Run the program as a service: see [Running as a service](../api/guide/service.md) |
 | Channel B voltage differs from the setting by up to 0.9 V | Measure at J2 with no load | Normal part tolerance | See [Setpoint accuracy](../api/guide/accuracy.md). Adjust the setting until the measured voltage is correct |

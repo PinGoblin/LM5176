@@ -25,15 +25,15 @@
 - **Surge suppressor (TVS) and 15 A fuse** on the input.
 - **Off by default.** Channel B has a pull-down on its enable line, so it remains off until a
   program switches it on.
-- **Library safety checks.** The library verifies the setpoint before each switch-on, switches
-  Channel B on only with a valid setting, and switches it off if communication with the setpoint
+- **Library safety checks.** The libraries verify the setpoint before each switch-on, switch
+  Channel B on only with a valid setting, and switch it off if communication with the setpoint
   chip is lost.
 
 ## Connections
 
 - **5.5 × 2.1 mm DC jack** (10 A) for a 12 V or 24 V adapter.
 - **XT30 socket** for Channel B, connected to the motor board with an XT30 lead.
-- **5-pin 2.54 mm header** for the host: GND, 3.3 V logic supply, I²C and EN_B.
+- **5-pin 2.54 mm header** for the host: GND, logic supply (3.3 V or 5 V), I²C and EN_B.
 - **2-pin 2.54 mm header** for Channel A: 5.1 V and GND to power the host.
 - **Four M2.5 mounting holes.**
 
@@ -41,6 +41,7 @@
 
 - **Python library for the Raspberry Pi and MicroPython library** for the Pico and ESP32, from one
   code base with one interface.
+- **Arduino library** for 5 V and 3.3 V Arduino boards, with the same functions.
 - **Restores Channel B** at its last voltage when the program starts.
 - **Faults are reported once, with the cause and the recommended action, and clear automatically.**
 - **Simulator** for developing and testing without the board.

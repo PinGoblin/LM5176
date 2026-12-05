@@ -4,7 +4,7 @@
 |---|---|---|
 | Channel B setpoint | 6.0–30.0 V nominal | Library: values outside the range raise [`ConfigError`][pingoblin_lm5176.bus.ConfigError] |
 | Channel B current | 5 A continuous; limited to 5.3–7.2 A | Board: LM5176 current limit |
-| VLOGIC | 3.0–3.6 V | Library: a `vlogic` setting outside the range raises `ConfigError`. Connect VLOGIC to 3.3 V |
+| VLOGIC | 3.0–3.6 V in this library (its hosts are 3.3 V); 3.0–5.5 V in the [Arduino library](arduino.md) | Library: a `vlogic` setting outside the range raises `ConfigError`. Connect VLOGIC to 3.3 V |
 | DAC power-down modes | Not used | Library: a DAC found in a power-down mode is reset to normal mode before Channel B is enabled |
 | EEPROM writes | At most one per 10 minutes, plus one on exit | Library |
 

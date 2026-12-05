@@ -1,0 +1,25 @@
+# PinGoblin LM5176: Arduino library
+
+Sets and switches Channel B (6–30 V, 5 A) of the PinGoblin LM5176 power board from an Arduino.
+
+```cpp
+#include <PinGoblin_LM5176.h>
+
+LM5176PowerBoard board(7, 5.0);   // EN_B on pin 7, VLOGIC at 5 V
+
+void setup() {
+  Serial.begin(115200);
+  board.setErrorStream(&Serial);
+  board.begin();
+  board.enable(12.0);             // Channel B on at 12 V
+}
+
+void loop() {
+  board.poll();                   // call every 1-5 s
+  delay(2000);
+}
+```
+
+Documentation: <https://pingoblin.github.io/LM5176/api/guide/arduino/>
+
+MIT licence. Copyright (c) 2026 PinGoblin.

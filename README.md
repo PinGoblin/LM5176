@@ -1,4 +1,4 @@
-# pingoblin_lm5176: PinGoblin LM5176 power board library for Python and MicroPython
+# pingoblin_lm5176: PinGoblin LM5176 power board library for Python, MicroPython and Arduino
 
 `pingoblin_lm5176` sets and switches Channel B of the PinGoblin LM5176 power board: the 6–30 V, 5 A
 supply for the motor board. The same code runs on a Raspberry Pi (Python 3.8 or later) and on
@@ -23,6 +23,13 @@ sudo pip install --break-system-packages git+https://github.com/PinGoblin/LM5176
 ```sh
 mpremote mip install github:PinGoblin/LM5176/micropython
 ```
+
+### Arduino
+
+Download `PinGoblin_LM5176-arduino.zip` from the
+[Arduino page](https://pingoblin.github.io/LM5176/api/guide/arduino/) and add it with
+**Sketch → Include Library → Add .ZIP Library**. The library source is in `arduino/PinGoblin_LM5176`;
+its desktop tests run with `make -C arduino/test`.
 
 ## Quick start
 

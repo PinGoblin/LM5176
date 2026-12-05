@@ -22,9 +22,10 @@ headers, pin 1 (square pad) is the pin nearest the bottom edge of the board.
 | Raspberry Pi Pico | GP4 (pin 6) | GP5 (pin 7) | 3V3(OUT) (pin 36) | GP6 (pin 9) |
 | ESP32 DevKitC | GPIO21 | GPIO22 | 3V3 | GPIO25 |
 
-!!! warning "VLOGIC must be 3.3 V"
+!!! warning "VLOGIC must be 3.3 V for this library"
     Raspberry Pi, Pico and ESP32 GPIO are 3.3 V only. Connect VLOGIC to the host's 3.3 V pin, never
-    to 5 V. The library refuses a `vlogic` setting outside 3.0–3.6 V.
+    to 5 V. The Python library refuses a `vlogic` setting outside 3.0–3.6 V. The board itself also
+    works with 5 V logic: for a 5 V Arduino, see [Arduino](arduino.md).
 
 !!! note "EN_B"
     EN_B has a 10 kΩ pull-down on the board, so Channel B is off until your program drives it high,

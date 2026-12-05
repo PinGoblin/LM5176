@@ -2,7 +2,7 @@
 
 The PinGoblin LM5176 power board converts one 12 V or 24 V DC adapter into two supplies:
 
-- **Channel A: 5.1 V at 2 A** for the host (Raspberry Pi, Pico or ESP32). On whenever the
+- **Channel A: 5.1 V at 2 A** for the host (Raspberry Pi, Pico, ESP32 or Arduino). On whenever the
   adapter is connected.
 - **Channel B: 6–30 V at 5 A** for the PinGoblin motor board, set by the host over I²C and switched
   on and off by one GPIO. The motor board drives the fans and controls their speed; this board
@@ -20,7 +20,7 @@ adapter voltage.
 - Current limit, short-circuit protection with automatic restart, and over-voltage protection
 - Ideal diodes on both outputs to prevent back-feed from the host and the motor board
 - Reverse polarity protection, surge suppressor and 15 A fuse on the input
-- Python and MicroPython library with the same interface on both
+- Python and MicroPython library with the same interface on both, and an Arduino library
 
 See [Features](features.md) for the full list.
 

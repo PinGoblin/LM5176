@@ -90,6 +90,55 @@ jobs:
           name: pingoblin_lm5176-mpy
           path: dist/*.zip
 
+  arduino-tests:
+    name: Arduino library (desktop tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Library logic against a simulated MCP4725 (g++, address and UB sanitisers)
+        run: make -C arduino/test
+      - uses: arduino/arduino-lint-action@v2
+        with:
+          path: arduino/PinGoblin_LM5176
+          project-type: library
+          library-manager: "false"
+          compliance: specification
+
+  arduino-compile:
+    name: Arduino examples (${{ matrix.fqbn }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - fqbn: arduino:avr:uno
+            platforms: |
+              - name: arduino:avr
+          - fqbn: arduino:avr:nano
+            platforms: |
+              - name: arduino:avr
+          - fqbn: arduino:avr:mega
+            platforms: |
+              - name: arduino:avr
+          - fqbn: esp32:esp32:esp32
+            platforms: |
+              - name: esp32:esp32
+                source-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/compile-sketches@v1
+        with:
+          fqbn: ${{ matrix.fqbn }}
+          platforms: ${{ matrix.platforms }}
+          enable-warnings-report: true
+          cli-compile-flags: |
+            - --warnings
+            - all
+          libraries: |
+            - source-path: ./arduino/PinGoblin_LM5176
+          sketch-paths: |
+            - arduino/PinGoblin_LM5176/examples
+
   docs:
     runs-on: ubuntu-latest
     steps:
@@ -98,12 +147,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements-docs.txt
+      - name: Package the Arduino library for the download link
+        run: python3 tools/build_arduino_zip.py
       - name: Build documentation (warnings are errors)
         run: mkdocs build --strict
 
   deploy-docs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [test, checks, micropython, docs]
+    needs: [test, checks, micropython, arduino-tests, arduino-compile, docs]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -119,5 +170,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Package the Arduino library for the download link
+        run: python3 tools/build_arduino_zip.py
       - name: Publish to the gh-pages branch
         run: mkdocs gh-deploy --force

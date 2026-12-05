@@ -19,7 +19,8 @@ Not included:
 
 - **VLOGIC.** The DAC runs from the host's 3.3 V, so its accuracy scales the DAC voltage. The last
   column shows the effect of a 1 % error; it is largest at low setpoints. If you have measured your
-  host's 3.3 V pin, pass it as `PowerBoard(vlogic=...)`.
+  host's 3.3 V pin, pass it as `PowerBoard(vlogic=...)`. The shift depends only on the DAC voltage,
+  so the column applies to 5 V hosts too: see [Arduino](arduino.md) for USB and J4 supply ranges.
 - **The MCP4725 DAC's own offset and gain error.**
 - **The output ideal diode** (U5), which drops a further few tens of millivolts at full load.
 

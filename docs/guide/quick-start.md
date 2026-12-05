@@ -1,6 +1,7 @@
 # Quick start
 
-Wire the host and the motor board first, and connect the adapter last.
+Wire the host and the motor board first, and connect the adapter last. These steps use a Raspberry Pi;
+for an Arduino, see [Arduino](../api/guide/arduino.md).
 
 1. With everything unpowered, connect J3 to the host (Raspberry Pi shown). Pin 1 (square pad) is the
     pin nearest the bottom edge of the board:

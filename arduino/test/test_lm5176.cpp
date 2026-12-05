@@ -1,0 +1,313 @@
+/* Desktop tests for the PinGoblin LM5176 Arduino library, against a simulated MCP4725.
+ *   make -C arduino/test
+ */
+#include <stdio.h>
+#include <string>
+
+#include "PinGoblin_LM5176.h"
+
+static int failures = 0, checks = 0;
+#define CHECK(cond)                                                       \
+  do {                                                                    \
+    checks++;                                                             \
+    if (!(cond)) {                                                        \
+      failures++;                                                         \
+      printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond);              \
+    }                                                                     \
+  } while (0)
+#define NEAR(a, b, tol) CHECK(fabs((double)(a) - (double)(b)) <= (tol))
+
+static const int EN = 7;
+typedef LM5176PowerBoard B;
+
+static bool printed(Print &p, const char *fragment) {
+  for (auto &l : p.lines)
+    if (l.find(fragment) != std::string::npos) return true;
+  return false;
+}
+
+static void test_conversions() {
+  /* Same results as the Python library (pingoblin_lm5176.board) */
+  CHECK(B::codeForVoltage(12.0f, 3.3f) == 2729);
+  CHECK(B::codeForVoltage(24.0f, 3.3f) == 942);
+  CHECK(B::codeForVoltage(6.0f, 3.3f) == 3622);
+  CHECK(B::codeForVoltage(30.0f, 3.3f) == 49);
+  CHECK(B::codeForVoltage(12.0f, 5.0f) == 1801);
+  CHECK(B::codeForVoltage(24.0f, 5.0f) == 622);
+  CHECK(B::codeForVoltage(6.0f, 5.0f) == 2391);
+  CHECK(B::codeForVoltage(30.0f, 5.0f) == 32);
+  NEAR(B::voltageForCode(942, 3.3f), 23.9993, 0.002);
+  /* Every 0.1 V from 6 to 30 V lands within half a code step, and never outside 6-30 V */
+  const float vls[] = {3.0f, 3.3f, 5.0f, 5.5f};
+  for (float vl : vls) {
+    float half = vl / 4096.0f * B::R_UP / B::R_INJ / 2.0f + 1e-3f;
+    for (int i = 60; i <= 300; i++) {
+      float v = i / 10.0f;
+      float got = B::voltageForCode(B::codeForVoltage(v, vl), vl);
+      NEAR(got, v, (i == 60 || i == 300) ? 2 * half : half);  /* one step inwards at the ends */
+      CHECK(got >= B::V_MIN - 1e-3f && got <= B::V_MAX + 1e-3f);
+    }
+  }
+  /* Out-of-range input is clamped */
+  CHECK(B::codeForVoltage(40.0f, 5.0f) == B::codeForVoltage(30.0f, 5.0f));
+  CHECK(B::codeForVoltage(1.0f, 5.0f) == B::codeForVoltage(6.0f, 5.0f));
+}
+
+static void test_begin_new_board() {
+  mock::reset();
+  Print log;
+  B board(EN, 5.0f);
+  board.setErrorStream(&log);
+  CHECK(board.begin());
+  CHECK(Wire.begins == 1);
+  CHECK(mock::pinModeOf[EN] == OUTPUT);
+  CHECK(mock::pinLevel[EN] == LOW);
+  CHECK(board.fault() == LM5176_OK);
+  CHECK(board.setpoint() < 6.0f);  /* shipped at the lowest output */
+  /* A new board has no setpoint: enable() is refused */
+  CHECK(!board.enable());
+  CHECK(board.lastError() == LM5176_CONFIG);
+  CHECK(mock::pinLevel[EN] == LOW);
+  CHECK(printed(log, "no Channel B voltage"));
+}
+
+static void test_set_enable_disable() {
+  mock::reset();
+  B board(EN, 5.0f);
+  CHECK(board.begin());
+  CHECK(board.enable(12.0f));
+  CHECK(mock::pinLevel[EN] == HIGH);
+  CHECK(board.outputOn() && board.enabled());
+  CHECK(Wire.dac.code == 1801);
+  NEAR(board.setpoint(), 12.0, 0.006);
+  /* First change is stored straight away */
+  CHECK(Wire.dac.eepromCode == 1801);
+  CHECK(!board.eepromPending());
+  board.disable();
+  CHECK(mock::pinLevel[EN] == LOW);
+  CHECK(!board.enabled());
+}
+
+static void test_range_and_config() {
+  mock::reset();
+  Print log;
+  B board(EN, 5.0f);
+  board.setErrorStream(&log);
+  board.begin();
+  int writes = Wire.dac.writes;
+  CHECK(!board.setVoltage(31.0f));
+  CHECK(board.lastError() == LM5176_CONFIG);
+  CHECK(Wire.dac.writes == writes);
+  CHECK(!board.setVoltage(NAN));
+  CHECK(printed(log, "6.0 to 30.0 V"));
+  /* No EN pin */
+  mock::reset();
+  B noPin(-1, 5.0f);
+  CHECK(noPin.begin());
+  CHECK(noPin.setVoltage(12.0f));
+  CHECK(!noPin.enable());
+  CHECK(noPin.lastError() == LM5176_CONFIG);
+  CHECK(!noPin.outputOn());
+}
+
+static void test_vlogic_guard() {
+  mock::reset();
+  Print log;
+  B low(EN, 2.5f);
+  low.setErrorStream(&log);
+  CHECK(!low.begin());
+  CHECK(low.lastError() == LM5176_CONFIG);
+  CHECK(printed(log, "vlogic"));
+  B high(EN, 6.0f);
+  CHECK(!high.begin());
+  B ok3(EN, 3.3f);
+  CHECK(ok3.begin());
+  B ok5(EN, 5.0f);
+  CHECK(ok5.begin());
+}
+
+static void test_eeprom_interval() {
+  mock::reset();
+  B board(EN, 5.0f);
+  board.begin();
+  board.setVoltage(12.0f);
+  CHECK(Wire.dac.eepromWrites == 1);
+  mock::now += 100;
+  board.setVoltage(18.0f);
+  CHECK(Wire.dac.eepromWrites == 1);  /* within 10 minutes: not written yet */
+  CHECK(board.eepromPending());
+  mock::now += 60000;
+  board.poll();
+  CHECK(Wire.dac.eepromWrites == 1);
+  mock::now += B::EEPROM_INTERVAL_MS;
+  CHECK(board.poll() == LM5176_OK);
+  CHECK(Wire.dac.eepromWrites == 2);
+  CHECK(!board.eepromPending());
+  NEAR(board.savedSetpoint(), 18.0, 0.006);
+  /* SAVE_NOW ignores the interval, SAVE_LATER defers */
+  board.setVoltage(20.0f, LM5176_SAVE_NOW);
+  CHECK(Wire.dac.eepromWrites == 3);
+  mock::now += B::EEPROM_INTERVAL_MS;
+  board.setVoltage(21.0f, LM5176_SAVE_LATER);
+  CHECK(Wire.dac.eepromWrites == 3);
+  CHECK(board.save());
+  CHECK(Wire.dac.eepromWrites == 4);
+  CHECK(!board.save());  /* nothing to write */
+  /* millis() wrap-around */
+  mock::now = 0xFFFFFF00UL;
+  board.setVoltage(22.0f, LM5176_SAVE_NOW);
+  mock::now += 0x200;  /* wrapped, only 512 ms later */
+  board.setVoltage(23.0f);
+  CHECK(Wire.dac.eepromWrites == 5);
+}
+
+static void test_dac_lost_and_recovered() {
+  mock::reset();
+  Print log;
+  B board(EN, 5.0f);
+  board.setErrorStream(&log);
+  board.begin();
+  board.enable(24.0f);
+  Wire.dac.present = false;
+  CHECK(board.poll() == LM5176_DAC_NOT_FOUND);
+  CHECK(mock::pinLevel[EN] == LOW);
+  CHECK(board.enabled() && !board.outputOn());
+  size_t n = log.lines.size();
+  CHECK(printed(log, "not answering"));
+  CHECK(board.poll() == LM5176_DAC_NOT_FOUND);
+  CHECK(log.lines.size() == n);  /* reported once */
+  /* VLOGIC restored: the DAC comes back at its EEPROM value (power-on) */
+  Wire.dac.present = true;
+  Wire.dac.code = Wire.dac.eepromCode;
+  CHECK(board.poll() == LM5176_OK);
+  CHECK(mock::pinLevel[EN] == HIGH);
+  CHECK(Wire.dac.code == 622);
+  /* A second loss is reported again */
+  Wire.dac.present = false;
+  board.poll();
+  CHECK(log.lines.size() == n + 1);
+}
+
+static void test_single_bad_read_is_retried() {
+  mock::reset();
+  B board(EN, 5.0f);
+  board.begin();
+  board.enable(12.0f);
+  Wire.dac.failReads = 1;
+  CHECK(board.poll() == LM5176_OK);
+  CHECK(mock::pinLevel[EN] == HIGH);
+}
+
+static void test_reset_call_restores_setpoint() {
+  mock::reset();
+  B board(EN, 5.0f);
+  board.begin();
+  board.enable(15.0f);
+  mock::now += 1000;
+  board.setVoltage(16.0f);           /* EEPROM still holds 15 V */
+  Wire.dac.code = Wire.dac.eepromCode;  /* a reset call reloads the EEPROM value */
+  CHECK(board.poll() == LM5176_OK);
+  CHECK(Wire.dac.code == B::codeForVoltage(16.0f, 5.0f));
+  CHECK(mock::pinLevel[EN] == HIGH);
+}
+
+static void test_dac_state_fault() {
+  mock::reset();
+  B board(EN, 5.0f);
+  board.begin();
+  board.enable(12.0f);
+  Wire.dac.ignoreDacWrites = true;
+  CHECK(!board.setVoltage(13.0f));
+  CHECK(board.fault() == LM5176_DAC_STATE);
+  CHECK(mock::pinLevel[EN] == LOW);
+  Wire.dac.ignoreDacWrites = false;
+  CHECK(board.poll() == LM5176_OK);
+  CHECK(mock::pinLevel[EN] == HIGH);
+}
+
+static void test_eeprom_failure_keeps_running() {
+  mock::reset();
+  Print log;
+  B board(EN, 5.0f);
+  board.setErrorStream(&log);
+  board.begin();
+  Wire.dac.eepromBroken = true;
+  CHECK(board.enable(12.0f));  /* Channel B still comes on */
+  CHECK(mock::pinLevel[EN] == HIGH);
+  CHECK(board.fault() == LM5176_EEPROM_WRITE);
+  CHECK(printed(log, "could not be stored"));
+  size_t n = log.lines.size();
+  mock::now += 1000;
+  CHECK(board.poll() == LM5176_EEPROM_WRITE);
+  CHECK(log.lines.size() == n);
+  Wire.dac.eepromBroken = false;
+  mock::now += B::EEPROM_INTERVAL_MS;
+  CHECK(board.poll() == LM5176_OK);
+  CHECK(!board.eepromPending());
+  CHECK(mock::pinLevel[EN] == HIGH);
+}
+
+static void test_power_down_repaired() {
+  mock::reset();
+  Wire.dac.pd = 1;
+  Wire.dac.eepromPd = 1;
+  Wire.dac.eepromCode = 1801;
+  B board(EN, 5.0f);
+  CHECK(board.begin());
+  CHECK(board.repaired());
+  CHECK(Wire.dac.pd == 0 && Wire.dac.eepromPd == 0);
+  CHECK(Wire.dac.code == 1801);
+  CHECK(board.enable());
+}
+
+static void test_dac_missing_at_begin_then_found() {
+  mock::reset();
+  Wire.dac.present = false;
+  Wire.dac.code = Wire.dac.eepromCode = 1801;
+  B board(EN, 5.0f);
+  CHECK(!board.begin());
+  CHECK(board.lastError() == LM5176_DAC_NOT_FOUND);
+  CHECK(!board.enable());
+  CHECK(mock::pinLevel[EN] == LOW);
+  Wire.dac.present = true;
+  CHECK(board.poll() == LM5176_OK);
+  /* The stored setpoint is kept, not overwritten */
+  CHECK(Wire.dac.eepromCode == 1801 && Wire.dac.eepromWrites == 0);
+  NEAR(board.setpoint(), 12.0, 0.01);
+  CHECK(board.enable());
+}
+
+static void test_without_begin() {
+  mock::reset();
+  B board(EN, 5.0f);
+  CHECK(board.enable(12.0f));  /* begin() is called on first use */
+  CHECK(mock::pinModeOf[EN] == OUTPUT);
+  CHECK(mock::pinLevel[EN] == HIGH);
+}
+
+static void test_begin_without_wire() {
+  mock::reset();
+  B board(EN, 5.0f);
+  CHECK(board.begin(false));
+  CHECK(Wire.begins == 0);
+}
+
+int main() {
+  test_conversions();
+  test_begin_new_board();
+  test_set_enable_disable();
+  test_range_and_config();
+  test_vlogic_guard();
+  test_eeprom_interval();
+  test_dac_lost_and_recovered();
+  test_single_bad_read_is_retried();
+  test_reset_call_restores_setpoint();
+  test_dac_state_fault();
+  test_eeprom_failure_keeps_running();
+  test_power_down_repaired();
+  test_dac_missing_at_begin_then_found();
+  test_without_begin();
+  test_begin_without_wire();
+  printf("%d checks, %d failures\n", checks, failures);
+  return failures ? 1 : 0;
+}

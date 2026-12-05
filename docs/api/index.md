@@ -3,7 +3,8 @@
 The `pingoblin_lm5176` library sets and switches Channel B of the PinGoblin LM5176 power board: the
 6–30 V, 5 A supply for the motor board. The same code runs on a Raspberry Pi (Python 3.8 or later)
 and on MicroPython boards such as the Raspberry Pi Pico and ESP32. It needs no third-party packages
-apart from gpiozero on a Raspberry Pi, which Raspberry Pi OS includes.
+apart from gpiozero on a Raspberry Pi, which Raspberry Pi OS includes. For Arduino boards, 5 V or
+3.3 V, use the [Arduino library](guide/arduino.md), which has the same functions.
 
 The board has one chip on the I²C bus:
 
@@ -40,5 +41,6 @@ the previous program stopped.
 - [Setpoint accuracy](guide/accuracy.md): Worst-case Channel B voltage at each setpoint.
 - [Safety and limits](guide/safety.md): Limits the library enforces.
 - [MicroPython notes](guide/micropython.md)
+- [Arduino](guide/arduino.md): The Arduino library for 5 V and 3.3 V boards.
 - [Testing without hardware](guide/testing.md)
 - [API reference](reference/board.md): Every class, method and property.

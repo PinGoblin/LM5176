@@ -9,7 +9,7 @@ The PinGoblin LM5176 power board runs from a 12 V or 24 V DC adapter (24 V 10 A 
 
 Channel B is the supply for the PinGoblin motor board, which drives the fans and controls their
 speed itself. This site documents `pingoblin_lm5176`, the Python and MicroPython library that sets
-and switches Channel B, and the user guide for the board.
+and switches Channel B, its [Arduino library](api/guide/arduino.md), and the user guide for the board.
 
 <div class="grid cards" markdown>
 
@@ -23,6 +23,6 @@ and switches Channel B, and the user guide for the board.
 
     ---
 
-    Installation, wiring, concepts and the full reference for the `pingoblin_lm5176` library.
+    Installation, wiring, concepts and the full reference for the `pingoblin_lm5176` library and the Arduino library.
 
 </div>
