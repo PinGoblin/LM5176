@@ -1,7 +1,7 @@
 """Switch Channel B on at a set voltage and report its status (Raspberry Pi).
 
 Wiring (J3): pin 1 GND, pin 2 VLOGIC to the Pi's 3.3 V, pin 3 SDA (GPIO2), pin 4 SCL (GPIO3),
-pin 5 EN_B to GPIO17. Optional (J4): pin 1 5V to Pi pin 2, pin 2 GND.
+pin 5 EN_B to GPIO17. Optional (J4): pin 1 GND, pin 2 5V to Pi pin 2.
 
     python3 pi_basic.py --volts 12          # Channel B on at 12 V for 10 s
     python3 pi_basic.py --off               # switch Channel B off and keep it off

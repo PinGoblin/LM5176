@@ -48,13 +48,13 @@ Choose an adapter whose row covers the motor board's current at the Channel B vo
 
 ## Powering the host from the board
 
-Channel A provides 5.1 V at up to 2 A on J4 pin 1, so the host does not need its own supply:
+Channel A provides 5.1 V at up to 2 A on J4 pin 2, so the host does not need its own supply:
 
-- **Raspberry Pi:** connect J4 pin 1 to the Pi's 5V pin (pin 2 or 4) and J4 pin 2 to a GND pin, using
+- **Raspberry Pi:** connect J4 pin 2 to the Pi's 5V pin (pin 2 or 4) and J4 pin 1 to a GND pin, using
   short wires of 22 AWG or thicker. Thin or long jumper wires drop enough voltage at 2 A to make the
   Pi show its under-voltage warning.
-- **Raspberry Pi Pico:** connect J4 pin 1 to VSYS and J4 pin 2 to GND.
-- **ESP32 DevKit:** connect J4 pin 1 to the 5V pin and J4 pin 2 to GND.
+- **Raspberry Pi Pico:** connect J4 pin 2 to VSYS and J4 pin 1 to GND.
+- **ESP32 DevKit:** connect J4 pin 2 to the 5V pin and J4 pin 1 to GND.
 
 The host's own USB supply can remain connected: an ideal diode on the board prevents back-feed
 between the two supplies.

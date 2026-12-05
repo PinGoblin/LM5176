@@ -1,6 +1,7 @@
 # Wiring
 
-The host connects to the 5-pin header J3. Channel A (5.1 V, 2 A) is on the separate 2-pin header J4.
+The host connects to the 5-pin header J3. Channel A (5.1 V, 2 A) is on the separate 2-pin header J4. On both
+headers, pin 1 (square pad) is the pin nearest the bottom edge of the board.
 
 | J3 pin | Signal | Required | Connect to |
 |---|---|---|---|
@@ -12,8 +13,8 @@ The host connects to the 5-pin header J3. Channel A (5.1 V, 2 A) is on the separ
 
 | J4 pin | Signal | Required | Connect to |
 |---|---|---|---|
-| 1 | 5V | Optional | The host's 5 V input, to power the host from Channel A |
-| 2 | GND | Optional | Host ground, as the return for J4 pin 1 |
+| 1 | GND | Optional | Host ground, as the return for J4 pin 2 |
+| 2 | 5V | Optional | The host's 5 V input, to power the host from Channel A |
 
 | Host | SDA | SCL | VLOGIC | EN_B (suggested) |
 |---|---|---|---|---|
@@ -32,5 +33,5 @@ The host connects to the 5-pin header J3. Channel A (5.1 V, 2 A) is on the separ
 ## Powering the host from Channel A
 
 J4 provides 5.1 V (5.02–5.19 V worst case) at up to 2 A. To power a Raspberry Pi from it,
-connect J4 pin 1 to the Pi's 5V pin (pin 2 or 4) and J4 pin 2 to a Pi GND pin, with short wires of
+connect J4 pin 2 to the Pi's 5V pin (pin 2 or 4) and J4 pin 1 to a Pi GND pin, with short wires of
 22 AWG or thicker: thin or long jumper wires drop enough voltage at 2 A to trigger the Pi's under-voltage warning.

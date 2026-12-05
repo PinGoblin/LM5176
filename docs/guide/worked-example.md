@@ -36,8 +36,8 @@ Pi header, or join the wires with a small splice or breadboard.
 
 | Raspberry Pi pin | Signal | LM5176 | Motor board J3 | ADS1115 J1 |
 |---|---|---|---|---|
-| 2 (5V) | 5 V to the Pi | J4 pin 1 (5V) | — | — |
-| 6 (GND) | 5 V return | J4 pin 2 (GND) | — | — |
+| 2 (5V) | 5 V to the Pi | J4 pin 2 (5V) | — | — |
+| 6 (GND) | 5 V return | J4 pin 1 (GND) | — | — |
 | 9, 14 or 20 (GND) | Ground | J3 pin 1 (GND) | 1 (GND) | 2 (GND) |
 | 1 or 17 (3V3) | 3.3 V logic supply | J3 pin 2 (VLOGIC) | 2 (VLOGIC) | 1 (VDD) |
 | 3 (GPIO2, SDA) | I²C data | J3 pin 3 (SDA) | — | 4 (SDA) |

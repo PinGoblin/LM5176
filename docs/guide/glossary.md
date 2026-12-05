@@ -3,7 +3,7 @@
 | Term | Meaning |
 |---|---|
 | Buck-boost converter | A converter that can make an output voltage lower than, equal to or higher than its input |
-| Channel A | The fixed 5.1 V output on J4 pin 1, for the host |
+| Channel A | The fixed 5.1 V output on J4 pin 2, for the host |
 | Channel B | The host-set 6–30 V output on J2, for the motor board |
 | DAC | Digital-to-analogue converter. The MCP4725 on this board sets Channel B's voltage |
 | EEPROM | Memory that keeps its contents without power. The DAC stores Channel B's voltage in it |

@@ -2,7 +2,8 @@
 
 Wire the host and the motor board first, and connect the adapter last.
 
-1. With everything unpowered, connect J3 to the host (Raspberry Pi shown):
+1. With everything unpowered, connect J3 to the host (Raspberry Pi shown). Pin 1 (square pad) is the
+    pin nearest the bottom edge of the board:
 
     | J3 pin | Signal | Raspberry Pi |
     |---|---|---|
@@ -12,7 +13,7 @@ Wire the host and the motor board first, and connect the adapter last.
     | 4 | SCL | pin 5 (GPIO3) |
     | 5 | EN_B | pin 11 (GPIO17) |
 
-    To power the Pi from the board as well, connect J4 pin 1 (5V) to Pi pin 2 (5V) and J4 pin 2
+    To power the Pi from the board as well, connect J4 pin 2 (5V) to Pi pin 2 (5V) and J4 pin 1
     (GND) to Pi pin 9 (GND). See [Connectors](connectors.md) for the Pico and ESP32.
 
 2. Connect J2 to the motor board's XT30 input with an XT30 lead.

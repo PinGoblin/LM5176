@@ -15,7 +15,7 @@ XT30 socket. Connect it to the motor board's XT30 input with an XT30 lead.
 
 ## J3: Host header
 
-5-pin, 2.54 mm pitch.
+5-pin, 2.54 mm pitch. Pin 1 (square pad) is the pin nearest the bottom edge of the board.
 
 | J3 pin | Signal | Connection | Raspberry Pi | Pico | ESP32 DevKit |
 |---|---|---|---|---|---|
@@ -33,9 +33,10 @@ other device on the same I²C bus uses it.
 
 ## J4: Channel A output
 
-2-pin, 2.54 mm pitch. 5.1 V at up to 2 A, to power the host. See [Powering the board](power.md).
+2-pin, 2.54 mm pitch, below J3 and in the same orientation: pin 1 (square pad) is the pin nearest
+the bottom edge of the board. 5.1 V at up to 2 A, to power the host. See [Powering the board](power.md).
 
 | J4 pin | Signal | Connection | Raspberry Pi | Pico | ESP32 DevKit |
 |---|---|---|---|---|---|
-| 1 | 5V | (Optional) Channel A output | 5V (pin 2) | VSYS | 5V |
-| 2 | GND | (Optional) Return for pin 1 | GND (pin 9) | GND | GND |
+| 1 | GND | (Optional) Return for pin 2 | GND (pin 9) | GND | GND |
+| 2 | 5V | (Optional) Channel A output | 5V (pin 2) | VSYS | 5V |
