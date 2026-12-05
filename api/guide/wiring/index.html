@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python and MicroPython library for the PinGoblin LM5176 power board">
+        <meta name="description" content="Python, MicroPython and Arduino libraries for the PinGoblin LM5176 power board">
       
       
       
@@ -863,6 +863,8 @@
       
         
       
+        
+      
     
     
     
@@ -1152,6 +1154,34 @@
     
   
     MicroPython notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../arduino/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arduino
   
 
     
@@ -1584,9 +1614,10 @@ headers, pin 1 (square pad) is the pin nearest the bottom edge of the board.</p>
 </tbody>
 </table>
 <div class="admonition warning">
-<p class="admonition-title">VLOGIC must be 3.3 V</p>
+<p class="admonition-title">VLOGIC must be 3.3 V for this library</p>
 <p>Raspberry Pi, Pico and ESP32 GPIO are 3.3 V only. Connect VLOGIC to the host's 3.3 V pin, never
-to 5 V. The library refuses a <code>vlogic</code> setting outside 3.0–3.6 V.</p>
+to 5 V. The Python library refuses a <code>vlogic</code> setting outside 3.0–3.6 V. The board itself also
+works with 5 V logic: for a 5 V Arduino, see <a href="../arduino/">Arduino</a>.</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">EN_B</p>

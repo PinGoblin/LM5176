@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python and MicroPython library for the PinGoblin LM5176 power board">
+        <meta name="description" content="Python, MicroPython and Arduino libraries for the PinGoblin LM5176 power board">
       
       
       
@@ -863,6 +863,8 @@
       
         
       
+        
+      
     
     
     
@@ -1104,6 +1106,34 @@
     
   
     MicroPython notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../arduino/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arduino
   
 
     
@@ -1499,7 +1529,8 @@ shows the lowest and highest output across every combination of those tolerances
 <ul>
 <li><strong>VLOGIC.</strong> The DAC runs from the host's 3.3 V, so its accuracy scales the DAC voltage. The last
   column shows the effect of a 1 % error; it is largest at low setpoints. If you have measured your
-  host's 3.3 V pin, pass it as <code>PowerBoard(vlogic=...)</code>.</li>
+  host's 3.3 V pin, pass it as <code>PowerBoard(vlogic=...)</code>. The shift depends only on the DAC voltage,
+  so the column applies to 5 V hosts too: see <a href="../arduino/">Arduino</a> for USB and J4 supply ranges.</li>
 <li><strong>The MCP4725 DAC's own offset and gain error.</strong></li>
 <li><strong>The output ideal diode</strong> (U5), which drops a further few tens of millivolts at full load.</li>
 </ul>

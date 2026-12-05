@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python and MicroPython library for the PinGoblin LM5176 power board">
+        <meta name="description" content="Python, MicroPython and Arduino libraries for the PinGoblin LM5176 power board">
       
       
       
@@ -871,6 +871,8 @@
       
         
       
+        
+      
     
     
     
@@ -1099,6 +1101,34 @@
     
   
     MicroPython notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/guide/arduino/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arduino
   
 
     
@@ -1425,21 +1455,21 @@
 </tr>
 <tr>
 <td><code>i2cdetect -y 1</code> does not show 60</td>
-<td>J3 pin 2 (VLOGIC) at 3.3 V</td>
+<td>J3 pin 2 (VLOGIC) at the host's logic voltage (3.3 V, or 5 V on a 5 V Arduino)</td>
 <td>VLOGIC not connected, I²C disabled, or SDA/SCL swapped</td>
-<td>Connect VLOGIC to the host's 3.3 V pin, enable I²C, check J3 pins 3 and 4</td>
+<td>Connect VLOGIC to the host's logic supply pin, enable I²C, check J3 pins 3 and 4</td>
 </tr>
 <tr>
-<td>Library raises <code>DACNotFoundError</code></td>
+<td>Library raises <code>DACNotFoundError</code>, or the Arduino prints "setpoint DAC (0x60) not answering"</td>
 <td>Same as above</td>
 <td>The DAC is not answering</td>
 <td>As above. Channel B restarts automatically once the wiring is corrected</td>
 </tr>
 <tr>
 <td>Library runs, CH B LED (D3) stays off</td>
-<td>J3 pin 5 (EN_B) with a meter: 3.3 V while the program runs</td>
-<td>EN_B not wired, or the wrong GPIO in <code>en_pin</code></td>
-<td>Wire EN_B and pass its GPIO number as <code>en_pin</code></td>
+<td>J3 pin 5 (EN_B) with a meter: the host's logic voltage while the program runs</td>
+<td>EN_B not wired, or the wrong pin number in the program</td>
+<td>Wire EN_B and pass its pin number to the library (<code>en_pin</code> in Python, the first argument of <code>LM5176PowerBoard</code> on an Arduino)</td>
 </tr>
 <tr>
 <td>Library raises <code>ConfigError: No Channel B voltage has been set</code></td>

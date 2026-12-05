@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python and MicroPython library for the PinGoblin LM5176 power board">
+        <meta name="description" content="Python, MicroPython and Arduino libraries for the PinGoblin LM5176 power board">
       
       
       
@@ -952,6 +952,8 @@
       
         
       
+        
+      
     
     
     
@@ -1180,6 +1182,34 @@
     
   
     MicroPython notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/guide/arduino/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arduino
   
 
     
@@ -1572,6 +1602,7 @@
 <th>Raspberry Pi</th>
 <th>Pico</th>
 <th>ESP32 DevKit</th>
+<th>Arduino Uno / Nano</th>
 </tr>
 </thead>
 <tbody>
@@ -1582,14 +1613,16 @@
 <td>GND (pin 6)</td>
 <td>GND</td>
 <td>GND</td>
+<td>GND</td>
 </tr>
 <tr>
 <td>2</td>
 <td>VLOGIC</td>
-<td><strong>(Required)</strong> 3.3 V from the host: powers the DAC and I²C pull-ups</td>
+<td><strong>(Required)</strong> The host's logic supply, 3.3 V or 5 V: powers the DAC and I²C pull-ups</td>
 <td>3V3 (pin 1)</td>
 <td>3V3(OUT)</td>
 <td>3V3</td>
+<td>5V</td>
 </tr>
 <tr>
 <td>3</td>
@@ -1598,6 +1631,7 @@
 <td>GPIO2 (pin 3)</td>
 <td>GP4</td>
 <td>GPIO21</td>
+<td>A4</td>
 </tr>
 <tr>
 <td>4</td>
@@ -1606,6 +1640,7 @@
 <td>GPIO3 (pin 5)</td>
 <td>GP5</td>
 <td>GPIO22</td>
+<td>A5</td>
 </tr>
 <tr>
 <td>5</td>
@@ -1614,9 +1649,12 @@
 <td>GPIO17 (pin 11)</td>
 <td>GP6</td>
 <td>GPIO25</td>
+<td>D7</td>
 </tr>
 </tbody>
 </table>
+<p>VLOGIC must be the host's logic voltage: 3.3 V for a Raspberry Pi, Pico, ESP32 or 3.3 V Arduino,
+and 5 V only for a 5 V Arduino. On an Arduino Mega, SDA and SCL are pins 20 and 21.</p>
 <p>EN_B can use any free GPIO; the table shows the one the examples use. It has a 10 kΩ pull-down on
 the board, so Channel B stays off until your program drives it high.</p>
 <p>The board has 10 kΩ I²C pull-ups to VLOGIC. The MCP4725 DAC is at address <strong>0x60</strong>: make sure no
@@ -1633,6 +1671,7 @@ the bottom edge of the board. 5.1 V at up to 2 A, to power the host. See <a href
 <th>Raspberry Pi</th>
 <th>Pico</th>
 <th>ESP32 DevKit</th>
+<th>Arduino Uno / Nano</th>
 </tr>
 </thead>
 <tbody>
@@ -1643,6 +1682,7 @@ the bottom edge of the board. 5.1 V at up to 2 A, to power the host. See <a href
 <td>GND (pin 9)</td>
 <td>GND</td>
 <td>GND</td>
+<td>GND</td>
 </tr>
 <tr>
 <td>2</td>
@@ -1650,6 +1690,7 @@ the bottom edge of the board. 5.1 V at up to 2 A, to power the host. See <a href
 <td>(Optional) Channel A output</td>
 <td>5V (pin 2)</td>
 <td>VSYS</td>
+<td>5V</td>
 <td>5V</td>
 </tr>
 </tbody>

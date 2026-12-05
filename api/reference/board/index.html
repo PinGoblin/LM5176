@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python and MicroPython library for the PinGoblin LM5176 power board">
+        <meta name="description" content="Python, MicroPython and Arduino libraries for the PinGoblin LM5176 power board">
       
       
       
@@ -861,6 +861,8 @@
       
         
       
+        
+      
     
     
     
@@ -1092,6 +1094,34 @@
     
   
     MicroPython notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/arduino/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arduino
   
 
     
@@ -2364,7 +2394,9 @@ tolerances the output can be up to about 31 V at this setpoint.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Accepted <code>vlogic</code> (V). Raspberry Pi, Pico and ESP32 GPIO are 3.3 V only.</p>
+        <p>Accepted <code>vlogic</code> (V). This library runs on Raspberry Pi, Pico and ESP32, whose GPIO are 3.3 V
+only, so a higher setting is a wiring mistake. The board itself accepts 3.0–5.5 V: 5 V Arduino
+boards use the Arduino library, see <a href="../../guide/arduino/">Arduino</a>.</p>
 
     </div>
 
@@ -2720,7 +2752,7 @@ Linux; required on MicroPython.</p>
             <td>
               <div class="doc-md-description">
                 <p>The host's logic supply wired to VLOGIC (J3 pin 2), in volts. It powers the
-DAC, so it scales the setpoint. Must be 3.0–3.6 V.</p>
+DAC, so it scales the setpoint. Must be 3.0–3.6 V: this library's hosts are 3.3 V.</p>
               </div>
             </td>
             <td>
