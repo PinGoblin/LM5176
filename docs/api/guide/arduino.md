@@ -10,7 +10,7 @@ automatically.
 
 1. Download [PinGoblin_LM5176-arduino.zip](../../downloads/PinGoblin_LM5176-arduino.zip).
 2. In the Arduino IDE, choose **Sketch → Include Library → Add .ZIP Library…** and select the file.
-3. Open **File → Examples → PinGoblin LM5176 → Basic**.
+3. Open **File → Examples → PinGoblin_LM5176 → Basic**.
 
 ## Wiring
 
