@@ -1562,7 +1562,7 @@
 </tbody>
 </table>
 <h2 id="j3-host-header">J3: Host header<a class="headerlink" href="#j3-host-header" title="Permanent link">&para;</a></h2>
-<p>5-pin, 2.54 mm pitch.</p>
+<p>5-pin, 2.54 mm pitch. Pin 1 (square pad) is the pin nearest the bottom edge of the board.</p>
 <table>
 <thead>
 <tr>
@@ -1622,7 +1622,8 @@ the board, so Channel B stays off until your program drives it high.</p>
 <p>The board has 10 kΩ I²C pull-ups to VLOGIC. The MCP4725 DAC is at address <strong>0x60</strong>: make sure no
 other device on the same I²C bus uses it.</p>
 <h2 id="j4-channel-a-output">J4: Channel A output<a class="headerlink" href="#j4-channel-a-output" title="Permanent link">&para;</a></h2>
-<p>2-pin, 2.54 mm pitch. 5.1 V at up to 2 A, to power the host. See <a href="../power/">Powering the board</a>.</p>
+<p>2-pin, 2.54 mm pitch, below J3 and in the same orientation: pin 1 (square pad) is the pin nearest
+the bottom edge of the board. 5.1 V at up to 2 A, to power the host. See <a href="../power/">Powering the board</a>.</p>
 <table>
 <thead>
 <tr>
@@ -1637,19 +1638,19 @@ other device on the same I²C bus uses it.</p>
 <tbody>
 <tr>
 <td>1</td>
+<td>GND</td>
+<td>(Optional) Return for pin 2</td>
+<td>GND (pin 9)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>2</td>
 <td>5V</td>
 <td>(Optional) Channel A output</td>
 <td>5V (pin 2)</td>
 <td>VSYS</td>
 <td>5V</td>
-</tr>
-<tr>
-<td>2</td>
-<td>GND</td>
-<td>(Optional) Return for pin 1</td>
-<td>GND (pin 9)</td>
-<td>GND</td>
-<td>GND</td>
 </tr>
 </tbody>
 </table>
