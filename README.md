@@ -27,7 +27,7 @@ mpremote mip install github:PinGoblin/LM5176/micropython
 ### Arduino
 
 Download `PinGoblin_LM5176-arduino.zip` from the
-[Arduino page](https://pingoblin.github.io/LM5176/api/guide/arduino/) and add it with
+[installation page](https://pingoblin.github.io/LM5176/guide/installation/) and add it with
 **Sketch → Include Library → Add .ZIP Library**. The library source is in `arduino/PinGoblin_LM5176`;
 its desktop tests run with `make -C arduino/test`.
 

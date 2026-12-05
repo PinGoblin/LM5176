@@ -1,10 +1,15 @@
-# PinGoblin LM5176 Library
+# Programming the board
 
-The `pingoblin_lm5176` library sets and switches Channel B of the PinGoblin LM5176 power board: the
-6–30 V, 5 A supply for the motor board. The same code runs on a Raspberry Pi (Python 3.8 or later)
-and on MicroPython boards such as the Raspberry Pi Pico and ESP32. It needs no third-party packages
-apart from gpiozero on a Raspberry Pi, which Raspberry Pi OS includes. For Arduino boards, 5 V or
-3.3 V, use the [Arduino library](guide/arduino.md), which has the same functions.
+Two libraries set and switch Channel B of the PinGoblin LM5176 power board, the 6–30 V, 5 A supply
+for the motor board. They have the same functions and behave the same way:
+
+| Library | Hosts | Installation |
+|---|---|---|
+| `pingoblin_lm5176` (Python and MicroPython) | Raspberry Pi (Python 3.8 or later), Raspberry Pi Pico, ESP32 and other MicroPython boards | [Installing the software](../guide/installation.md) |
+| `PinGoblin_LM5176` (Arduino) | Arduino Uno (R3 and R4), Nano, Mega and other 5 V boards; Nano 33, ESP32 and other 3.3 V boards | [Installing the software](../guide/installation.md) |
+
+The Python library needs no third-party packages apart from gpiozero on a Raspberry Pi, which
+Raspberry Pi OS includes. The Arduino library needs only `Wire`.
 
 The board has one chip on the I²C bus:
 
@@ -15,32 +20,23 @@ The board has one chip on the I²C bus:
 The LM5176 converter itself has no I²C connection. The host switches it on and off through EN_B
 (J3 pin 5).
 
-## Quick start
-
-```python
-import time
-from pingoblin_lm5176 import PowerBoard
-
-board = PowerBoard(en_pin=17)       # Raspberry Pi: I2C bus 1, EN_B on GPIO17
-board.enable(24.0)                  # Channel B on at 24 V
-
-while True:
-    board.poll()                    # checks the DAC and recovers from faults
-    time.sleep(2)
-```
-
-When a program creates a `PowerBoard`, Channel B is restored at its last voltage if it was on when
-the previous program stopped.
-
 ## Contents
 
-- [Installation](guide/install.md): Raspberry Pi OS or MicroPython.
-- [Wiring](guide/wiring.md): The J3 and J4 headers and which host pins to use.
-- [Concepts](guide/concepts.md): Setpoint, enable, polling, restore at start-up and faults.
-- [Running as a service](guide/service.md): Keep Channel B on whenever the Pi is running.
-- [Setpoint accuracy](guide/accuracy.md): Worst-case Channel B voltage at each setpoint.
-- [Safety and limits](guide/safety.md): Limits the library enforces.
-- [MicroPython notes](guide/micropython.md)
-- [Arduino](guide/arduino.md): The Arduino library for 5 V and 3.3 V boards.
-- [Testing without hardware](guide/testing.md)
-- [API reference](reference/board.md): Every class, method and property.
+Read these in order:
+
+1. [Programming concepts](guide/concepts.md): setpoint, switching, polling, saving and faults, with
+   Python and Arduino code.
+2. Notes for your host:
+    - [Running as a service](guide/service.md): Raspberry Pi, keep Channel B on whenever the Pi runs.
+    - [MicroPython notes](guide/micropython.md): Pico and ESP32.
+    - [Arduino notes](guide/arduino.md): 5 V hosts, setpoint accuracy, custom I²C pins.
+3. [Setpoint accuracy](guide/accuracy.md): worst-case Channel B voltage at each setting.
+4. [Safety and limits](guide/safety.md): limits the libraries enforce.
+5. [Testing without hardware](guide/testing.md): the Python simulator.
+
+Reference:
+
+- **Python and MicroPython:** [PowerBoard](reference/board.md), [MCP4725 DAC](reference/mcp4725.md),
+  [EN_B pin](reference/pins.md), [I²C bus and errors](reference/bus.md),
+  [Simulator](reference/mock.md).
+- **Arduino:** [LM5176PowerBoard](reference/arduino.md).

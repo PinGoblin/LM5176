@@ -24,13 +24,21 @@ adapter voltage.
 
 See [Features](features.md) for the full list.
 
-## Getting started
+## How to use this guide
 
-1. Find your way around the board: [Board overview](board-overview.md).
-2. Read [Important safety information](safety.md).
-3. Choose an adapter: [Powering the board](power.md).
-4. Wire the board and switch Channel B on: [Quick start](quick-start.md).
-5. See the three PinGoblin boards working together: [Worked example: two 24 V fans](worked-example.md).
-6. Keep Channel B on whenever the host runs: [Running as a service](../api/guide/service.md).
+The guide follows the order you set the board up in:
 
-If something does not work, see [Troubleshooting](troubleshooting.md).
+1. **Getting started**
+    1. [Important safety information](safety.md): read before connecting power.
+    2. [Board overview](board-overview.md): where everything is.
+    3. [Connectors](connectors.md): what to wire to each pin, for each host.
+    4. [Powering the board](power.md): choosing an adapter, and powering the host from the board.
+    5. [Installing the software](installation.md): Raspberry Pi, MicroPython or Arduino.
+    6. [Quick start](quick-start.md): switch Channel B on.
+2. **Using the board**
+    1. [Worked example: two fans](worked-example.md): the three PinGoblin boards working together.
+    2. [LEDs](leds.md): what each LED shows.
+3. **Reference:** [Features](features.md) and [Specifications](specifications.md).
+4. **Help:** [Troubleshooting](troubleshooting.md) and [Glossary](glossary.md).
+
+To write your own programs, continue with [Programming the board](../api/index.md).

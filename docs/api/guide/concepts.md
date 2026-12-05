@@ -1,70 +1,96 @@
-# Concepts
+# Programming concepts
+
+Both libraries work the same way. The examples show Python first and Arduino second; MicroPython
+uses the Python code with an I²C object (see [MicroPython notes](micropython.md)).
+
+| Task | Python and MicroPython | Arduino |
+|---|---|---|
+| Create | `board = PowerBoard(en_pin=17)` | `LM5176PowerBoard board(7, 5.0);` then `board.begin();` |
+| Set the voltage | `board.set_voltage(24.0)` | `board.setVoltage(24.0);` |
+| Switch on | `board.enable()` or `board.enable(24.0)` | `board.enable();` or `board.enable(24.0);` |
+| Switch off | `board.disable()` | `board.disable();` |
+| Check and recover | `board.poll()` | `board.poll();` |
+| Store the voltage now | `board.save()` | `board.save();` |
+| Read the setpoint | `board.setpoint` | `board.setpoint()` |
+| Active fault | `board.fault` | `board.fault()` |
+| Release at exit | `board.close()` | Not needed |
 
 ## Setpoint
 
 The Channel B voltage is set by the MCP4725 DAC, which injects a current into the LM5176's feedback
-pin. [`set_voltage()`][pingoblin_lm5176.board.PowerBoard.set_voltage] converts volts to a DAC code
-using the nominal component values, writes it, and reads it back. It accepts 6.0 V to 30.0 V; anything
-else raises [`ConfigError`][pingoblin_lm5176.bus.ConfigError] and changes nothing. Each DAC step is
-about 6.7 mV.
+pin. The library converts volts to a DAC code using the nominal component values, writes it and
+reads it back. It accepts 6.0 V to 30.0 V; anything else is refused and changes nothing. Each DAC
+step is about 6.7 mV with 3.3 V logic and 10 mV with 5 V logic.
 
-The setpoint is nominal: the real voltage depends on part tolerances. See
-[Setpoint accuracy](accuracy.md).
+The DAC is powered from VLOGIC, so the setpoint scales with it: tell the library the voltage on
+VLOGIC (`vlogic`, default 3.3 V in Python; the second constructor argument in Arduino). The setpoint
+is nominal: the real voltage also depends on part tolerances. See [Setpoint accuracy](accuracy.md).
 
 Set Channel B once, to the fans' rated voltage. The motor board controls fan speed.
 
+=== "Python"
+
+    ```python
+    board.set_voltage(24.0)          # returns the nominal voltage set, 23.999 V
+    ```
+
+=== "Arduino"
+
+    ```cpp
+    if (!board.setVoltage(24.0)) Serial.println(board.lastErrorMessage());
+    ```
+
 ## Switching Channel B
 
-[`enable()`][pingoblin_lm5176.board.PowerBoard.enable] drives EN_B high after checking that the
-DAC answers and holds a valid setpoint. [`disable()`][pingoblin_lm5176.board.PowerBoard.disable]
-drives it low. The voltage can be changed while Channel B is on.
+`enable()` drives EN_B high after checking that the DAC answers and holds a setpoint between 6 V
+and 30 V. `disable()` drives it low. The voltage can be changed while Channel B is on.
+
+A new board has no stored setpoint: pass a voltage to the first `enable()`, or call `set_voltage()`
+(`setVoltage()`) first.
 
 ## Polling
 
-Call [`poll()`][pingoblin_lm5176.board.PowerBoard.poll] every 1–5 s. It:
+Call `poll()` every 1–5 s. It:
 
 1. reads the DAC and rewrites the setpoint if the DAC has lost it;
 2. switches Channel B off if the DAC stops responding, and back on when it responds again;
 3. writes the setpoint to the DAC EEPROM when due.
 
-It returns a [`Status`][pingoblin_lm5176.board.Status].
+Python returns a [`Status`][pingoblin_lm5176.board.Status]; Arduino returns the active fault.
 
-## Restore at start-up
+## Start-up
 
-When a program creates a [`PowerBoard`][pingoblin_lm5176.board.PowerBoard], Channel B is restored
-at its last voltage if it was on when the previous program stopped:
+The DAC loads its stored setpoint from EEPROM at power-up, so Channel B always comes back at its
+last stored voltage. Whether it comes back **on** depends on the host:
 
-| Event | Voltage restored from | On/off state restored from |
-|---|---|---|
-| Program restarted, board stayed powered | DAC register | State file on the host |
-| Board power-cycled | DAC EEPROM, loaded at power-up | State file on the host |
+| Host | At start-up |
+|---|---|
+| Raspberry Pi, MicroPython | Creating a [`PowerBoard`][pingoblin_lm5176.board.PowerBoard] switches Channel B back on if it was on when the previous program stopped. The on/off state is kept in a file: `~/.local/state/pingoblin-lm5176/state.json` on Linux (`/root/...` when run as root), `/pingoblin_lm5176.json` on MicroPython. Pass `state_file=None` or `restore=False` to turn this off. `disable()` records "off" |
+| Arduino | The sketch runs from `setup()` after every power-up and reset, so it calls `enable()` itself |
 
-The state file is `~/.local/state/pingoblin-lm5176/state.json` on Linux (`/root/...` when run as
-root) and `/pingoblin_lm5176.json` on MicroPython. Pass `state_file=None` or `restore=False` to turn
-this off. [`disable()`][pingoblin_lm5176.board.PowerBoard.disable] records "off", so Channel B stays
-off at the next start.
-
-Channel B is off between the program stopping and the next one starting, because EN_B is only
-driven while a program runs.
+Channel B is off while no program is running, because EN_B is only driven by a running program and
+has a pull-down on the board.
 
 ## EEPROM writes
 
-The DAC EEPROM lasts about 1 million writes. The library writes it the first time the setpoint
-changes after start-up, then at most once every 10 minutes, and on
-[`close()`][pingoblin_lm5176.board.PowerBoard.close] and program exit. At this rate, continuous setpoint
-changes use fewer than 1 million writes in 19 years.
+The DAC EEPROM lasts about 1 million writes. The libraries write it the first time the setpoint
+changes after start-up, then at most once every 10 minutes, and when `save()` is called (and, in
+Python, at `close()` and program exit). At this rate, continuous setpoint changes use fewer than
+1 million writes in 19 years.
 
 ## Faults
 
-Each fault raises an exception once, stating the cause and the corrective action. The fault clears
-automatically in `poll()` once the cause is removed, so a program that catches the exception
-continues to work.
+Each fault is reported once, stating the cause and the corrective action: Python raises an
+exception, and Arduino prints the message to the stream set with `setErrorStream()`. The fault
+clears automatically in `poll()` once the cause is removed, so the program continues to work
+without recovery code.
 
-| Fault | Exception | Cause | Channel B |
-|---|---|---|---|
-| `DAC_NOT_FOUND` | [`DACNotFoundError`][pingoblin_lm5176.bus.DACNotFoundError] | VLOGIC, SDA or SCL not connected | Switched off; restored automatically when the DAC responds |
-| `DAC_STATE` | [`DACStateError`][pingoblin_lm5176.bus.DACStateError] | The DAC does not hold the setpoint and could not be rewritten | Switched off; restored automatically once the DAC holds the setpoint |
-| `EEPROM_WRITE` | [`DACStateError`][pingoblin_lm5176.bus.DACStateError] | The setpoint could not be stored for the next power-up | Keeps running; retried every 10 minutes |
+| Fault | Python exception | Arduino value | Cause | Channel B |
+|---|---|---|---|---|
+| `DAC_NOT_FOUND` | [`DACNotFoundError`][pingoblin_lm5176.bus.DACNotFoundError] | `LM5176_DAC_NOT_FOUND` | VLOGIC, SDA or SCL not connected | Switched off; restored automatically when the DAC responds |
+| `DAC_STATE` | [`DACStateError`][pingoblin_lm5176.bus.DACStateError] | `LM5176_DAC_STATE` | The DAC does not hold the setpoint and could not be rewritten | Switched off; restored automatically once the DAC holds the setpoint |
+| `EEPROM_WRITE` | [`DACStateError`][pingoblin_lm5176.bus.DACStateError] | `LM5176_EEPROM_WRITE` | The setpoint could not be stored for the next power-up | Keeps running; retried every 10 minutes |
+| Configuration | [`ConfigError`][pingoblin_lm5176.bus.ConfigError] | `LM5176_CONFIG` | A setpoint outside 6–30 V, a `vlogic` outside its range, no EN_B pin, or no setpoint on a new board | Unchanged |
 
 Channel B is switched off when the DAC is lost because, without VLOGIC, the DAC output is 0 V,
 which sets Channel B to its highest voltage, about 30–31 V.

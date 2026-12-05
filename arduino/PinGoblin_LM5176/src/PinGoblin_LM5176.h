@@ -5,7 +5,7 @@
  * switched by EN_B. This library converts volts to DAC codes, checks every write,
  * limits EEPROM wear and recovers from faults by itself.
  *
- * Documentation: https://pingoblin.github.io/LM5176/api/guide/arduino/
+ * Documentation: https://pingoblin.github.io/LM5176/api/reference/arduino/
  * MIT licence. Copyright (c) 2026 PinGoblin.
  */
 #ifndef PINGOBLIN_LM5176_H

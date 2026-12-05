@@ -20,6 +20,7 @@ void loop() {
 }
 ```
 
-Documentation: <https://pingoblin.github.io/LM5176/api/guide/arduino/>
+Installation: <https://pingoblin.github.io/LM5176/guide/installation/>  
+Reference: <https://pingoblin.github.io/LM5176/api/reference/arduino/>
 
 MIT licence. Copyright (c) 2026 PinGoblin.

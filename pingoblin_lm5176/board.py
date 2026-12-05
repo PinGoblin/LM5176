@@ -54,7 +54,7 @@ tolerances the output can be up to about 31 V at this setpoint."""
 VLOGIC_RANGE = (3.0, 3.6)
 """Accepted `vlogic` (V). This library runs on Raspberry Pi, Pico and ESP32, whose GPIO are 3.3 V
 only, so a higher setting is a wiring mistake. The board itself accepts 3.0–5.5 V: 5 V Arduino
-boards use the Arduino library, see [Arduino](../guide/arduino.md)."""
+boards use the Arduino library, see [Arduino notes](../guide/arduino.md)."""
 EEPROM_INTERVAL_S = 600
 """Shortest time between two EEPROM writes (s). At 1 million write cycles this gives more
 than 19 years with the setpoint changing all the time."""

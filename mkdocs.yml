@@ -13,6 +13,7 @@ theme:
     - navigation.sections
     - navigation.indexes
     - navigation.top
+    - navigation.footer
     - content.code.copy
     - search.highlight
   palette:
@@ -31,35 +32,40 @@ nav:
   - Home: index.md
   - User Guide:
       - guide/index.md
-      - Features: guide/features.md
-      - Board overview: guide/board-overview.md
-      - Specifications: guide/specifications.md
-      - Important safety information: guide/safety.md
-      - Powering the board: guide/power.md
-      - Connectors: guide/connectors.md
-      - Quick start: guide/quick-start.md
-      - "Worked example: two fans": guide/worked-example.md
-      - LEDs: guide/leds.md
-      - Troubleshooting: guide/troubleshooting.md
-      - Glossary: guide/glossary.md
+      - Getting started:
+          - Important safety information: guide/safety.md
+          - Board overview: guide/board-overview.md
+          - Connectors: guide/connectors.md
+          - Powering the board: guide/power.md
+          - Installing the software: guide/installation.md
+          - Quick start: guide/quick-start.md
+      - Using the board:
+          - "Worked example: two fans": guide/worked-example.md
+          - LEDs: guide/leds.md
+      - Reference:
+          - Features: guide/features.md
+          - Specifications: guide/specifications.md
+      - Help:
+          - Troubleshooting: guide/troubleshooting.md
+          - Glossary: guide/glossary.md
   - API:
       - api/index.md
       - Guide:
-          - Installation: api/guide/install.md
-          - Wiring: api/guide/wiring.md
-          - Concepts: api/guide/concepts.md
-          - Running as a service: api/guide/service.md
+          - Programming concepts: api/guide/concepts.md
+          - Running as a service (Raspberry Pi): api/guide/service.md
+          - MicroPython notes: api/guide/micropython.md
+          - Arduino notes: api/guide/arduino.md
           - Setpoint accuracy: api/guide/accuracy.md
           - Safety and limits: api/guide/safety.md
-          - MicroPython notes: api/guide/micropython.md
-          - Arduino: api/guide/arduino.md
           - Testing without hardware: api/guide/testing.md
-      - API reference:
+      - Python and MicroPython reference:
           - PowerBoard: api/reference/board.md
           - MCP4725 DAC: api/reference/mcp4725.md
           - EN_B pin: api/reference/pins.md
           - I²C bus and errors: api/reference/bus.md
           - Simulator: api/reference/mock.md
+      - Arduino reference:
+          - LM5176PowerBoard: api/reference/arduino.md
 
 markdown_extensions:
   - admonition
