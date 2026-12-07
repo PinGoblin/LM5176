@@ -15,10 +15,10 @@ from pingoblin_lm5176.mock import MockI2C, MockMCP4725, MockPin
 
 class ConversionTests(unittest.TestCase):
     def test_endpoints_match_the_design_calculation(self):
-        # Hand calculation (reviews/2026-12-02-gates-revC-rerun.md): 30.32 V at DAC 0 V, 2.82 V at 3.3 V.
-        self.assertAlmostEqual(voltage_for_code(0), 0.8 + 100e3 * (0.8 / 3.5e3 + 0.8 / 12e3), places=6)
-        self.assertAlmostEqual(voltage_for_code(0), 30.3238, places=3)
-        self.assertAlmostEqual(voltage_for_code(4096), 2.8238, places=3)
+        # Hand calculation (H48, R14 150 ohm): 30.66 V at DAC 0 V, 3.16 V at 3.3 V.
+        self.assertAlmostEqual(voltage_for_code(0), 0.8 + 100e3 * (0.8 / 3.45e3 + 0.8 / 12e3), places=6)
+        self.assertAlmostEqual(voltage_for_code(0), 30.6551, places=3)
+        self.assertAlmostEqual(voltage_for_code(4096), 3.1551, places=3)
 
     def test_round_trip_within_one_step(self):
         step = 100e3 / 12e3 * 3.3 / 4096

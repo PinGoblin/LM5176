@@ -131,8 +131,9 @@ def scenario_calibration():
     b2.set_voltage(12.0)
     _check(abs(i2c.channel_b(en2) - 12.0) < 0.01, "12 V after restart")
     b2.close()
-    i3, en3 = MockI2C(error=lambda v: 0.985 * v), MockPin()
-    b3 = PowerBoard(i3, en_pin=en3, state_file=None, calibration=[(9.0, 0.985 * 9.0), (28.0, 0.985 * 28.0)])
+    low = lambda v: 0.985 * v - 0.25       # tops out at 29.94 V
+    i3, en3 = MockI2C(error=low), MockPin()
+    b3 = PowerBoard(i3, en_pin=en3, state_file=None, calibration=[(8.0, low(8.0)), (29.0, low(29.0))])
     try:
         b3.set_voltage(30.0)               # above this board's reach: runs at its highest voltage
     except RuntimeWarning:                 # raised instead of printed when warnings are errors

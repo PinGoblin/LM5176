@@ -25,7 +25,7 @@ import numpy as np
 
 RNG = np.random.default_rng(20261208)
 N = 20000
-VREF, RU, RD, RI, VL = 0.800, 100e3, 3500.0, 12e3, 3.3
+VREF, RU, RD, RI, VL = 0.800, 100e3, 3450.0, 12e3, 3.3    # RD: 3.3 k + 150 (H48)
 LSB = VL / 4096
 
 

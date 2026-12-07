@@ -22,11 +22,11 @@ $$
 |---|---|---|
 | \\(V_{REF}\\) | LM5176 reference | 0.800 V (0.788–0.812 V) |
 | \\(R_{UP}\\) | R12, VB_INT to FB | 100 kΩ |
-| \\(R_{DOWN}\\) | R13 + R14, FB to GND | 3.3 kΩ + 200 Ω |
+| \\(R_{DOWN}\\) | R13 + R14, FB to GND | 3.3 kΩ + 150 Ω |
 | \\(R_{INJ}\\) | R15, DAC to FB | 12 kΩ |
 | \\(V_{LOGIC}\\) | Host 3.3 V on J3 pin 2 | 3.3 V |
 
-DAC code 0 gives about 30.3 V and code 4095 about 2.8 V; each code step is about 6.7 mV.
+DAC code 0 gives about 30.7 V and code 4095 about 3.2 V; each code step is about 6.7 mV.
 The library accepts setpoints from 6.0 V to 30.0 V.
 """
 
@@ -43,8 +43,9 @@ VREF = 0.800
 """LM5176 feedback reference (V), nominal. Datasheet range 0.788–0.812 V."""
 R_UP = 100000.0
 """R12, Channel B output (VB_INT) to FB (Ω)."""
-R_DOWN = 3500.0
-"""R13 + R14, FB to GND (Ω): 3.3 kΩ + 200 Ω."""
+R_DOWN = 3450.0
+"""R13 + R14, FB to GND (Ω): 3.3 kΩ + 150 Ω (H48). The top of the range, DAC code 0, is
+30.66 V nominal so that almost every board (99.8 %) reaches 30.0 V."""
 R_INJ = 12000.0
 """R15, DAC output to FB (Ω)."""
 
@@ -52,7 +53,7 @@ V_MIN = 6.0
 """Lowest Channel B setpoint the library accepts (V)."""
 V_MAX = 30.0
 """Highest Channel B setpoint the library accepts (V), nominal. With worst-case part
-tolerances the output can be up to 31.4 V at this setpoint (see the Channel B accuracy page)."""
+tolerances the output can be up to 31.7 V if the DAC fails or loses power (see the Channel B accuracy page)."""
 VLOGIC_RANGE = (3.0, 3.6)
 """Accepted `vlogic` (V). This library runs on Raspberry Pi, Pico and ESP32, whose GPIO are 3.3 V
 only, so a higher setting is a wiring mistake. The board itself accepts 3.0–5.5 V: 5 V Arduino
@@ -89,7 +90,7 @@ def voltage_for_code(code, vlogic=3.3):
         ```python
         from pingoblin_lm5176 import voltage_for_code
 
-        print(round(voltage_for_code(48), 2))         # 30.0
+        print(round(voltage_for_code(98), 2))         # 30.0
         ```
     """
     vdac = code * vlogic / 4096.0
@@ -116,7 +117,7 @@ def code_for_voltage(volts, vlogic=3.3):
         ```python
         from pingoblin_lm5176 import code_for_voltage
 
-        print(code_for_voltage(12.0))                 # 2729
+        print(code_for_voltage(12.0))                 # 2779
         ```
     """
     volts = float(volts)
@@ -542,7 +543,7 @@ class PowerBoard:
 
         Example:
             ```python
-            print("%.3f V" % board.set_voltage(24.0))    # 23.999 V
+            print("%.3f V" % board.set_voltage(24.0))    # 24.002 V
             ```
         """
         code, limited = self._code_for(volts)

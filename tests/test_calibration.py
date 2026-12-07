@@ -142,7 +142,7 @@ class BoardCalibrationTests(BoardTestCase):
         return self.state
 
     def test_low_board_limited_to_reach_a2(self):
-        low = lambda v: 0.985 * v                                   # noqa: E731  tops out at 29.87 V
+        low = lambda v: 0.985 * v - 0.25                            # noqa: E731  tops out at 29.94 V
         b, i2c, pin = self.calibrated(error=low)
         self.assertLess(b.v_max, 30.0)
         with warnings.catch_warnings(record=True) as w:
@@ -194,7 +194,7 @@ class ScreenTests(unittest.TestCase):
 
     def test_expected_range_matches_accuracy_table(self):
         avg, lo, hi = expected_range(6.0)
-        self.assertEqual(("%.2f" % avg, "%.2f" % lo, "%.2f" % hi), ("6.03", "5.26", "6.79"))
+        self.assertEqual(("%.2f" % avg, "%.2f" % lo, "%.2f" % hi), ("6.02", "5.25", "6.79"))
 
     def test_real_boards_pass(self):
         for vl in (3.3, 5.0):

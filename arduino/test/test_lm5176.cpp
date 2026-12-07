@@ -28,15 +28,15 @@ static bool printed(Print &p, const char *fragment) {
 
 static void test_conversions() {
   /* Same results as the Python library (pingoblin_lm5176.board) */
-  CHECK(B::codeForVoltage(12.0f, 3.3f) == 2729);
-  CHECK(B::codeForVoltage(24.0f, 3.3f) == 942);
-  CHECK(B::codeForVoltage(6.0f, 3.3f) == 3622);
-  CHECK(B::codeForVoltage(30.0f, 3.3f) == 49);
-  CHECK(B::codeForVoltage(12.0f, 5.0f) == 1801);
-  CHECK(B::codeForVoltage(24.0f, 5.0f) == 622);
-  CHECK(B::codeForVoltage(6.0f, 5.0f) == 2391);
-  CHECK(B::codeForVoltage(30.0f, 5.0f) == 32);
-  NEAR(B::voltageForCode(942, 3.3f), 23.9993, 0.002);
+  CHECK(B::codeForVoltage(12.0f, 3.3f) == 2779);
+  CHECK(B::codeForVoltage(24.0f, 3.3f) == 991);
+  CHECK(B::codeForVoltage(6.0f, 3.3f) == 3672);
+  CHECK(B::codeForVoltage(30.0f, 3.3f) == 98);
+  CHECK(B::codeForVoltage(12.0f, 5.0f) == 1834);
+  CHECK(B::codeForVoltage(24.0f, 5.0f) == 654);
+  CHECK(B::codeForVoltage(6.0f, 5.0f) == 2423);   /* rounded inwards, to stay within 6-30 V */
+  CHECK(B::codeForVoltage(30.0f, 5.0f) == 65);
+  NEAR(B::voltageForCode(991, 3.3f), 24.0016, 0.002);
   /* Every 0.1 V from 6 to 30 V lands within half a code step, and never outside 6-30 V */
   const float vls[] = {3.0f, 3.3f, 5.0f, 5.5f};
   for (float vl : vls) {
@@ -78,10 +78,10 @@ static void test_set_enable_disable() {
   CHECK(board.enable(12.0f));
   CHECK(mock::pinLevel[EN] == HIGH);
   CHECK(board.outputOn() && board.enabled());
-  CHECK(Wire.dac.code == 1801);
+  CHECK(Wire.dac.code == 1834);
   NEAR(board.setpoint(), 12.0, 0.006);
   /* First change is stored straight away */
-  CHECK(Wire.dac.eepromCode == 1801);
+  CHECK(Wire.dac.eepromCode == 1834);
   CHECK(!board.eepromPending());
   board.disable();
   CHECK(mock::pinLevel[EN] == LOW);
@@ -181,7 +181,7 @@ static void test_dac_lost_and_recovered() {
   Wire.dac.code = Wire.dac.eepromCode;
   CHECK(board.poll() == LM5176_OK);
   CHECK(mock::pinLevel[EN] == HIGH);
-  CHECK(Wire.dac.code == 622);
+  CHECK(Wire.dac.code == 654);
   /* A second loss is reported again */
   Wire.dac.present = false;
   board.poll();
@@ -251,19 +251,19 @@ static void test_power_down_repaired() {
   mock::reset();
   Wire.dac.pd = 1;
   Wire.dac.eepromPd = 1;
-  Wire.dac.eepromCode = 1801;
+  Wire.dac.eepromCode = 1834;
   B board(EN, 5.0f);
   CHECK(board.begin());
   CHECK(board.repaired());
   CHECK(Wire.dac.pd == 0 && Wire.dac.eepromPd == 0);
-  CHECK(Wire.dac.code == 1801);
+  CHECK(Wire.dac.code == 1834);
   CHECK(board.enable());
 }
 
 static void test_dac_missing_at_begin_then_found() {
   mock::reset();
   Wire.dac.present = false;
-  Wire.dac.code = Wire.dac.eepromCode = 1801;
+  Wire.dac.code = Wire.dac.eepromCode = 1834;
   B board(EN, 5.0f);
   CHECK(!board.begin());
   CHECK(board.lastError() == LM5176_DAC_NOT_FOUND);
@@ -272,7 +272,7 @@ static void test_dac_missing_at_begin_then_found() {
   Wire.dac.present = true;
   CHECK(board.poll() == LM5176_OK);
   /* The stored setpoint is kept, not overwritten */
-  CHECK(Wire.dac.eepromCode == 1801 && Wire.dac.eepromWrites == 0);
+  CHECK(Wire.dac.eepromCode == 1834 && Wire.dac.eepromWrites == 0);
   NEAR(board.setpoint(), 12.0, 0.01);
   CHECK(board.enable());
 }
@@ -475,7 +475,7 @@ static void test_calibration() {
   NEAR(actual(bowed, 3.3f), before, 1e-6);
 }
 
-static float low(float v) { return 0.985f * v; }
+static float low(float v) { return 0.985f * v - 0.25f; }  /* tops out at 29.94 V */
 
 static void test_calibration_limit_a2() {
   mock::reset();
@@ -542,10 +542,10 @@ static void test_calibration_screening() {
   B board(EN, 3.3f);
   CHECK(board.begin());
   float a, lo, hi;
-  board.expectedRange(6.0f, &a, &lo, &hi);   /* the accuracy table: 6.03, 5.26-6.79 V */
-  NEAR(a, 6.025, 0.005);
-  NEAR(lo, 5.264, 0.005);
-  NEAR(hi, 6.786, 0.005);
+  board.expectedRange(6.0f, &a, &lo, &hi);   /* the accuracy table: 6.02, 5.25-6.79 V */
+  NEAR(a, 6.021, 0.005);
+  NEAR(lo, 5.250, 0.005);
+  NEAR(hi, 6.791, 0.005);
   const float s4[4] = {8.0f, 29.0f, 20.0f, 13.0f};
   float r4[4];
   for (int i = 0; i < 4; i++) r4[i] = bowed(nominalOf(s4[i]));

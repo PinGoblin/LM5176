@@ -378,7 +378,7 @@ class MockI2C:
 
         Returns:
             0 V when EN_B is low; otherwise the voltage the DAC sets. A missing or
-            powered-down DAC gives about 30.3 V, as on the real board.
+            powered-down DAC gives about 30.7 V, as on the real board.
 
         Example:
             ```python

@@ -145,6 +145,7 @@ To remove the calibration:
 
 ## The highest setting after calibration
 
-Some boards reach slightly less than 30 V. On a calibrated board set above its highest voltage,
+A very few boards (fewer than 2 in 1,000) reach slightly less than 30 V. On a calibrated board set
+above its highest voltage,
 Channel B runs at its highest voltage and the display alternates **A2** with the setting. Set a
 lower voltage, for example 29.5 V, to clear it. See [Fault codes](leds.md#fault-codes).

@@ -61,7 +61,7 @@ class LM5176PowerBoard {
  public:
   static constexpr float VREF = 0.800f;      /* LM5176 feedback reference (V), nominal */
   static constexpr float R_UP = 100000.0f;   /* R12, Channel B to FB (ohm) */
-  static constexpr float R_DOWN = 3500.0f;   /* R13 + R14, FB to GND (ohm) */
+  static constexpr float R_DOWN = 3450.0f;   /* R13 + R14, FB to GND (ohm): 3.3 k + 150 (H48) */
   static constexpr float R_INJ = 12000.0f;   /* R15, DAC to FB (ohm) */
   static constexpr float V_MIN = 6.0f;       /* lowest setpoint accepted (V) */
   static constexpr float V_MAX = 30.0f;      /* highest setpoint accepted (V), nominal */

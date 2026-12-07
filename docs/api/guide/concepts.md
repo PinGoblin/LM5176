@@ -91,7 +91,7 @@ Set Channel B to the voltage your load needs. It can be changed at any time, wit
 === "Python"
 
     ```python
-    board.set_voltage(24.0)          # returns the nominal voltage set, 23.999 V
+    board.set_voltage(24.0)          # returns the nominal voltage set, 24.002 V
     ```
 
 === "Arduino"

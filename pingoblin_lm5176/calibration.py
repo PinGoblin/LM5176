@@ -103,7 +103,7 @@ def expected_range(setting, vlogic=3.3):
         ```python
         from pingoblin_lm5176.calibration import expected_range
 
-        print("%.2f %.2f %.2f" % expected_range(6.0))    # 6.03 5.25 6.81
+        print("%.2f %.2f %.2f" % expected_range(6.0))    # 6.02 5.25 6.79
         ```
     """
     from .board import code_for_voltage
