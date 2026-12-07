@@ -127,13 +127,19 @@ def _in_range(code, vlogic):
     return V_MIN - 0.01 <= v <= V_MAX + 0.01
 
 
-def default_state_file():
+def default_state_file(address=ADDRESS):
     """Where the library stores whether Channel B was on, so it can restore it at start-up.
+
+    Each board address has its own file, so two boards on one host keep separate states.
+
+    Args:
+        address: The board's DAC address, 0x60 or 0x61.
 
     Returns:
         On Linux, `$XDG_STATE_HOME/pingoblin-lm5176/state.json` (normally
-        `~/.local/state/pingoblin-lm5176/state.json`). On MicroPython,
-        `/pingoblin_lm5176.json` in flash.
+        `~/.local/state/pingoblin-lm5176/state.json`) for 0x60, and `state-0x61.json` in the
+        same folder for 0x61. On MicroPython, `/pingoblin_lm5176.json` in flash for 0x60 and
+        `/pingoblin_lm5176-0x61.json` for 0x61.
 
     Example:
         ```python
@@ -142,11 +148,12 @@ def default_state_file():
         print(default_state_file())
         ```
     """
+    suffix = "" if address == ADDRESS else "-0x%02x" % address
     if MICROPYTHON:
-        return "/pingoblin_lm5176.json"
+        return "/pingoblin_lm5176%s.json" % suffix
     import os
     base = os.environ.get("XDG_STATE_HOME") or os.path.join(os.path.expanduser("~"), ".local", "state")
-    return os.path.join(base, "pingoblin-lm5176", "state.json")
+    return os.path.join(base, "pingoblin-lm5176", "state%s.json" % suffix)
 
 
 def _read_state(path):
@@ -250,7 +257,8 @@ class PowerBoard:
             (see [EN_B pin](pins.md)). Without it Channel B cannot be switched on.
         vlogic: The host's logic supply wired to VLOGIC (J3 pin 2), in volts. It powers the
             DAC, so it scales the setpoint. Must be 3.0–3.6 V: this library's hosts are 3.3 V.
-        address: DAC I²C address.
+        address: DAC I²C address: 0x60 with the ADDR jumper open (as supplied), 0x61 with it
+            bridged for a second board on the same bus.
         state_file: File that records whether Channel B is on. `"auto"` uses
             [`default_state_file()`][pingoblin_lm5176.board.default_state_file]; `None`
             disables it, and with it the restore at start-up.
@@ -292,7 +300,7 @@ class PowerBoard:
                               % vlogic)
         self.vlogic = vlogic
         self.eeprom_interval_s = eeprom_interval_s
-        self.state_file = default_state_file() if state_file == "auto" else state_file
+        self.state_file = default_state_file(address) if state_file == "auto" else state_file
         self.restored = False
         self.repaired = False
         self._own_bus = i2c is None

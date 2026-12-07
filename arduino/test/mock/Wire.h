@@ -16,7 +16,9 @@ struct SimMCP4725 {
 
 class TwoWire {
  public:
-  SimMCP4725 dac;
+  SimMCP4725 dac;    /* at 0x60 */
+  SimMCP4725 dac2;   /* at 0x61; absent unless a test sets dac2.present */
+  TwoWire() { dac2.present = false; }
   int begins = 0;
   void begin() { begins++; }
   void beginTransmission(uint8_t a) { addr_ = a; buf_.clear(); }
@@ -27,6 +29,7 @@ class TwoWire {
   int read() { return pos_ < rx_.size() ? rx_[pos_++] : -1; }
  private:
   uint8_t addr_ = 0;
+  SimMCP4725 *sim(uint8_t a) { return a == 0x60 ? &dac : (a == 0x61 ? &dac2 : nullptr); }
   std::vector<uint8_t> buf_, rx_;
   size_t pos_ = 0;
 };

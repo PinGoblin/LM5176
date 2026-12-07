@@ -36,6 +36,7 @@
 - **5-pin 2.54 mm header** for the host: GND, logic supply (3.3 V or 5 V), I²C and EN_B.
 - **2-pin 2.54 mm header** for Channel A: 5.1 V and GND to power the host.
 - **Four M2.5 mounting holes.**
+- **Two boards per host.** A solder jumper sets the second board's I²C address.
 
 ## Software
 

@@ -31,8 +31,13 @@ and 5 V only for a 5 V Arduino. On an Arduino Mega, SDA and SCL are pins 20 and 
 EN_B can use any free GPIO; the table shows the one the examples use. It has a 10 kΩ pull-down on
 the board, so Channel B stays off until your program drives it high.
 
-The board has 10 kΩ I²C pull-ups to VLOGIC. The MCP4725 DAC is at address **0x60**: make sure no
-other device on the same I²C bus uses it.
+The board has 10 kΩ I²C pull-ups to VLOGIC. The MCP4725 DAC is at address **0x60**, or **0x61**
+with the ADDR jumper bridged: make sure no other device on the same I²C bus uses it.
+
+## ADDR: I²C address jumper
+
+Solder jumper on the back of the board, below J3. Open (as supplied): address 0x60. Bridged with
+solder: address 0x61, for a second board on the same bus. See [Using two boards](two-boards.md).
 
 ## J4: Channel A output
 

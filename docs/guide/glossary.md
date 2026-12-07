@@ -2,6 +2,7 @@
 
 | Term | Meaning |
 |---|---|
+| ADDR jumper | Solder jumper on the back of the board that sets the DAC's I²C address: 0x60 open, 0x61 bridged |
 | Buck-boost converter | A converter that can make an output voltage lower than, equal to or higher than its input |
 | Channel A | The fixed 5.1 V output on J4 pin 2, for the host |
 | Channel B | The host-set 6–30 V output on J2, for the motor board |

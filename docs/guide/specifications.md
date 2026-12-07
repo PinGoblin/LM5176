@@ -16,7 +16,8 @@
 | Standby input power | About 32 mW (Channel B off, no load) |
 | Input protection | Reverse polarity protection (ideal diode), SMBJ24CA surge suppressor, 15 A very-fast fuse (not user-serviceable) |
 | Output protection | Ideal diodes on both outputs (back-feed prevention) |
-| Host interface | I²C (MCP4725 DAC at address 0x60) and one GPIO (EN_B, active high) |
+| Host interface | I²C (MCP4725 DAC at address 0x60, or 0x61 with the ADDR jumper bridged) and one GPIO (EN_B, active high) |
+| Boards per I²C bus | 2 |
 | Logic supply (VLOGIC) | Equal to the host's logic voltage: 3.3 V (Raspberry Pi, Pico, ESP32) or 5 V (5 V Arduino). Range 3.0–5.5 V |
 | Compatible hosts | Raspberry Pi, Raspberry Pi Pico, ESP32, Arduino (5 V and 3.3 V), and other hosts with I²C |
 | Connectors | DC jack (input), XT30 socket (Channel B), 2.54 mm 5-pin header (host), 2.54 mm 2-pin header (Channel A) |

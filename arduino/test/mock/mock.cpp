@@ -22,7 +22,9 @@ void delay(uint32_t ms) { mock::now += ms; }
 TwoWire Wire;
 
 uint8_t TwoWire::endTransmission() {
-  if (addr_ != 0x60 || !dac.present) return 2;  /* NACK on address */
+  SimMCP4725 *d = sim(addr_);
+  if (!d || !d->present) return 2;  /* NACK on address */
+  SimMCP4725 &dac = *d;
   if (buf_.size() != 3) return 4;
   bool busy = mock::now < dac.busyUntil;
   uint8_t cmd = buf_[0] & 0xE0;
@@ -43,7 +45,9 @@ uint8_t TwoWire::endTransmission() {
 
 uint8_t TwoWire::requestFrom(uint8_t a, uint8_t n) {
   rx_.clear(); pos_ = 0;
-  if (a != 0x60 || !dac.present || n != 5) return 0;
+  SimMCP4725 *d = sim(a);
+  if (!d || !d->present || n != 5) return 0;
+  SimMCP4725 &dac = *d;
   if (dac.failReads > 0) { dac.failReads--; return 0; }
   bool ready = mock::now >= dac.busyUntil;
   rx_.push_back((uint8_t)((ready ? 0x80 : 0) | 0x40 | (dac.pd << 1)));

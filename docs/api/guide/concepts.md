@@ -65,7 +65,7 @@ last stored voltage. Whether it comes back **on** depends on the host:
 
 | Host | At start-up |
 |---|---|
-| Raspberry Pi, MicroPython | Creating a [`PowerBoard`][pingoblin_lm5176.board.PowerBoard] switches Channel B back on if it was on when the previous program stopped. The on/off state is kept in a file: `~/.local/state/pingoblin-lm5176/state.json` on Linux (`/root/...` when run as root), `/pingoblin_lm5176.json` on MicroPython. Pass `state_file=None` or `restore=False` to turn this off. `disable()` records "off" |
+| Raspberry Pi, MicroPython | Creating a [`PowerBoard`][pingoblin_lm5176.board.PowerBoard] switches Channel B back on if it was on when the previous program stopped. The on/off state is kept in a file, one per board address: `~/.local/state/pingoblin-lm5176/state.json` on Linux (`/root/...` when run as root; `state-0x61.json` for a board at 0x61), `/pingoblin_lm5176.json` on MicroPython (`/pingoblin_lm5176-0x61.json` for 0x61). Pass `state_file=None` or `restore=False` to turn this off. `disable()` records "off" |
 | Arduino | The sketch runs from `setup()` after every power-up and reset, so it calls `enable()` itself |
 
 Channel B is off while no program is running, because EN_B is only driven by a running program and

@@ -26,7 +26,10 @@ from .bus import BusError, DACNotFoundError, DACStateError
 from ._compat import sleep_ms
 
 ADDRESS = 0x60
-"""I²C address of the MCP4725A0 on this board (its A0 pin is tied to GND)."""
+"""I²C address of the MCP4725A0 with the board's ADDR jumper open (as supplied)."""
+
+ADDRESS_ALT = 0x61
+"""I²C address with the ADDR jumper bridged, for a second board on the same bus."""
 
 CODE_MAX = 4095
 """Highest 12-bit DAC code."""
@@ -143,7 +146,7 @@ class MCP4725:
 
     Args:
         i2c: Bus object with `writeto()` and `readfrom()`.
-        address: 7-bit address. 0x60 on this board.
+        address: 7-bit address: 0x60 with the ADDR jumper open, 0x61 with it bridged.
 
     Example:
         ```python
@@ -158,7 +161,23 @@ class MCP4725:
         self.i2c = i2c
         self.address = address
 
+    def _other_answers(self):
+        """True if a DAC answers at this board's other address (0x60 or 0x61)."""
+        if self.address not in (ADDRESS, ADDRESS_ALT):
+            return False
+        try:
+            self.i2c.readfrom(self.address ^ 1, 5)
+            return True
+        except OSError:
+            return False
+
     def _fail(self, what, e):
+        if self._other_answers():
+            raise DACNotFoundError(
+                "MCP4725 setpoint DAC did not answer at 0x%02X during %s, but a DAC answers at 0x%02X: the "
+                "board's ADDR jumper does not match the address in the program. Leave the ADDR jumper (on the "
+                "back of the board) open for 0x60 or bridge it for 0x61, or pass address=0x%02X"
+                % (self.address, what, self.address ^ 1, self.address ^ 1))
         raise DACNotFoundError(
             "MCP4725 setpoint DAC (0x%02X) did not answer during %s (%s): check that VLOGIC (J3 pin 2) is "
             "connected to the host's 3.3 V and that SDA and SCL (J3 pins 3 and 4) are wired"

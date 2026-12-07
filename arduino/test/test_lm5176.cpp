@@ -292,7 +292,55 @@ static void test_begin_without_wire() {
   CHECK(Wire.begins == 0);
 }
 
+static void test_two_boards_on_one_bus() {
+  mock::reset();
+  Wire.dac2.present = true;
+  B one(7, 5.0f);
+  B two(8, 5.0f, Wire, B::ADDRESS_ALT);
+  CHECK(one.begin() && two.begin());
+  CHECK(one.enable(24.0f));
+  CHECK(two.enable(12.0f));
+  CHECK(Wire.dac.code == B::codeForVoltage(24.0f, 5.0f));
+  CHECK(Wire.dac2.code == B::codeForVoltage(12.0f, 5.0f));
+  CHECK(mock::pinLevel[7] == HIGH && mock::pinLevel[8] == HIGH);
+  two.disable();
+  CHECK(mock::pinLevel[7] == HIGH && mock::pinLevel[8] == LOW);
+  CHECK(one.poll() == LM5176_OK && two.poll() == LM5176_OK);
+}
+
+static void test_jumper_mismatch_message() {
+  /* Jumper open (DAC at 0x60) but the program asks for 0x61 */
+  mock::reset();
+  Print log;
+  B board(EN, 5.0f, Wire, B::ADDRESS_ALT);
+  board.setErrorStream(&log);
+  CHECK(!board.begin());
+  CHECK(board.lastError() == LM5176_DAC_NOT_FOUND);
+  CHECK(printed(log, "ADDR"));
+  CHECK(!board.enable(12.0f));
+  CHECK(mock::pinLevel[EN] == LOW);
+  /* Jumper bridged (DAC at 0x61) but the program uses 0x60 */
+  mock::reset();
+  Wire.dac.present = false;
+  Wire.dac2.present = true;
+  Print log2;
+  B b2(EN, 5.0f);
+  b2.setErrorStream(&log2);
+  CHECK(!b2.begin());
+  CHECK(printed(log2, "ADDR"));
+  /* No DAC anywhere: the wiring message */
+  mock::reset();
+  Wire.dac.present = false;
+  Print log3;
+  B b3(EN, 5.0f);
+  b3.setErrorStream(&log3);
+  CHECK(!b3.begin());
+  CHECK(printed(log3, "not answering") && !printed(log3, "ADDR"));
+}
+
 int main() {
+  test_two_boards_on_one_bus();
+  test_jumper_mismatch_message();
   test_conversions();
   test_begin_new_board();
   test_set_enable_disable();

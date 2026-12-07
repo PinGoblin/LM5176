@@ -11,7 +11,7 @@ together, see [Programming concepts](../guide/concepts.md); for installation, se
 | `enPin` | The pin wired to EN_B (J3 pin 5). `-1` if not wired: Channel B then cannot be switched on |
 | `vlogic` | The voltage on VLOGIC (J3 pin 2), 3.0–5.5 V: `5.0` on a 5 V Arduino, `3.3` on a 3.3 V board |
 | `wire` | The I²C bus. Default `Wire` |
-| `address` | DAC address. `0x60` on this board |
+| `address` | DAC address: `0x60` with the ADDR jumper open (as supplied), `0x61` with it bridged |
 
 ## Functions
 

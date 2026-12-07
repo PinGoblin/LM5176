@@ -68,7 +68,8 @@ class LM5176PowerBoard {
   static constexpr float VLOGIC_MAX = 5.5f;  /* MCP4725 supply maximum */
 #endif
   static constexpr uint16_t CODE_MAX = 4095;
-  static constexpr uint8_t ADDRESS = 0x60;
+  static constexpr uint8_t ADDRESS = 0x60;      /* ADDR jumper open (as supplied) */
+  static constexpr uint8_t ADDRESS_ALT = 0x61;  /* ADDR jumper bridged: a second board on the same bus */
   static constexpr uint32_t EEPROM_INTERVAL_MS = 600000UL;  /* shortest time between EEPROM writes */
 
   /**
@@ -76,6 +77,7 @@ class LM5176PowerBoard {
    * vlogic:  the voltage on VLOGIC (J3 pin 2): the host's logic supply, 5.0 on a 5 V Arduino or 3.3 on a 3.3 V board.
    *          It powers the DAC, so it scales the setpoint. Pass a measured value for best accuracy.
    * wire:    the I2C bus (default Wire).
+   * address: 0x60 with the board's ADDR jumper open (as supplied), 0x61 with it bridged.
    */
   LM5176PowerBoard(int enPin, float vlogic, TwoWire &wire = Wire, uint8_t address = ADDRESS);
 
@@ -131,6 +133,7 @@ class LM5176PowerBoard {
   bool start();
   bool adopt();
   bool readRetry(LM5176DacStatus &s);
+  const __FlashStringHelper *notFoundMessage();
   bool readStatus(LM5176DacStatus &s);
   bool writeCommand(uint8_t command, uint16_t code);
   bool waitReady(LM5176DacStatus &s);

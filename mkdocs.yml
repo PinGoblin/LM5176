@@ -41,6 +41,7 @@ nav:
           - Quick start: guide/quick-start.md
       - Using the board:
           - "Worked example: two fans": guide/worked-example.md
+          - Using two boards: guide/two-boards.md
           - LEDs: guide/leds.md
       - Reference:
           - Features: guide/features.md

@@ -15,7 +15,7 @@ The board has one chip on the I²C bus:
 
 | Chip | Function | Address |
 |---|---|---|
-| MCP4725 | 12-bit DAC that sets the Channel B voltage, with EEPROM for the power-up value | 0x60 |
+| MCP4725 | 12-bit DAC that sets the Channel B voltage, with EEPROM for the power-up value | 0x60, or 0x61 with the ADDR jumper bridged |
 
 The LM5176 converter itself has no I²C connection. The host switches it on and off through EN_B
 (J3 pin 5).

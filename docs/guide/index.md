@@ -37,7 +37,8 @@ The guide follows the order you set the board up in:
     6. [Quick start](quick-start.md): switch Channel B on.
 2. **Using the board**
     1. [Worked example: two fans](worked-example.md): the three PinGoblin boards working together.
-    2. [LEDs](leds.md): what each LED shows.
+    2. [Using two boards](two-boards.md): two boards on one host.
+    3. [LEDs](leds.md): what each LED shows.
 3. **Reference:** [Features](features.md) and [Specifications](specifications.md).
 4. **Help:** [Troubleshooting](troubleshooting.md) and [Glossary](glossary.md).
 

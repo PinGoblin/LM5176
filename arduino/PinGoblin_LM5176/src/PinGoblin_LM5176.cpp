@@ -17,6 +17,7 @@ constexpr float LM5176PowerBoard::VLOGIC_MIN;
 constexpr float LM5176PowerBoard::VLOGIC_MAX;
 constexpr uint16_t LM5176PowerBoard::CODE_MAX;
 constexpr uint8_t LM5176PowerBoard::ADDRESS;
+constexpr uint8_t LM5176PowerBoard::ADDRESS_ALT;
 constexpr uint32_t LM5176PowerBoard::EEPROM_INTERVAL_MS;
 #endif
 
@@ -42,6 +43,10 @@ const char MSG_NO_SETPOINT[] PROGMEM =
 const char MSG_NOT_FOUND[] PROGMEM =
     "LM5176: setpoint DAC (0x60) not answering: check VLOGIC (J3 pin 2) and SDA/SCL (J3 pins 3 and 4). "
     "Channel B is off and restarts automatically when the DAC answers";
+const char MSG_OTHER_ADDRESS[] PROGMEM =
+    "LM5176: no DAC at this board's address, but one answers at the other address (0x60/0x61): the ADDR "
+    "jumper on the back does not match the program. Leave it open for 0x60 or bridge it for 0x61, or change "
+    "the address passed to LM5176PowerBoard. Channel B stays off";
 const char MSG_STATE[] PROGMEM =
     "LM5176: the DAC does not hold the setpoint. Channel B is off and restarts automatically once it does";
 const char MSG_STUCK[] PROGMEM =
@@ -166,13 +171,13 @@ LM5176Fault LM5176PowerBoard::poll() {
   }
   LM5176DacStatus s;
   if (!readRetry(s)) {
-    holdOff(LM5176_DAC_NOT_FOUND, fs(MSG_NOT_FOUND));
+    holdOff(LM5176_DAC_NOT_FOUND, notFoundMessage());
     return fault_;
   }
   if (s.code != code_ || s.pd != 0) {
     if (!writeCode(code_)) return fault_;
     if (!readStatus(s)) {
-      holdOff(LM5176_DAC_NOT_FOUND, fs(MSG_NOT_FOUND));
+      holdOff(LM5176_DAC_NOT_FOUND, notFoundMessage());
       return fault_;
     }
   }
@@ -209,13 +214,13 @@ bool LM5176PowerBoard::start() {
 bool LM5176PowerBoard::adopt() {
   LM5176DacStatus s;
   if (!readRetry(s)) {
-    holdOff(LM5176_DAC_NOT_FOUND, fs(MSG_NOT_FOUND));
+    holdOff(LM5176_DAC_NOT_FOUND, notFoundMessage());
     return false;
   }
   if (s.poweredDown()) {
     uint16_t safe = inRange(s.eepromCode) ? s.eepromCode : CODE_MAX;
     if (!writeCommand(CMD_WRITE_DAC_EEPROM, safe)) {
-      holdOff(LM5176_DAC_NOT_FOUND, fs(MSG_NOT_FOUND));
+      holdOff(LM5176_DAC_NOT_FOUND, notFoundMessage());
       return false;
     }
     bool ok = waitReady(s);
@@ -252,6 +257,17 @@ bool LM5176PowerBoard::readStatus(LM5176DacStatus &s) {
   return true;
 }
 
+/* The wiring message, or the ADDR-jumper message when a DAC answers at the board's other address. */
+const __FlashStringHelper *LM5176PowerBoard::notFoundMessage() {
+  if (address_ == ADDRESS || address_ == ADDRESS_ALT) {
+    uint8_t other = address_ ^ 1;
+    uint8_t n = wire_.requestFrom(other, (uint8_t)5);
+    while (wire_.available()) wire_.read();
+    if (n == 5) return fs(MSG_OTHER_ADDRESS);
+  }
+  return fs(MSG_NOT_FOUND);
+}
+
 bool LM5176PowerBoard::readRetry(LM5176DacStatus &s) {
   if (readStatus(s)) return true;
   return readStatus(s);  /* one retry: ignore a single disturbed transfer */
@@ -279,7 +295,7 @@ bool LM5176PowerBoard::waitReady(LM5176DacStatus &s) {
 bool LM5176PowerBoard::writeCode(uint16_t code) {
   LM5176DacStatus s;
   if (!writeCommand(CMD_WRITE_DAC, code) || !readStatus(s)) {
-    holdOff(LM5176_DAC_NOT_FOUND, fs(MSG_NOT_FOUND));
+    holdOff(LM5176_DAC_NOT_FOUND, notFoundMessage());
     return false;
   }
   if (s.code != code || s.pd != 0) {
@@ -295,7 +311,7 @@ bool LM5176PowerBoard::writeCode(uint16_t code) {
 bool LM5176PowerBoard::verify() {
   LM5176DacStatus s;
   if (!readRetry(s)) {
-    holdOff(LM5176_DAC_NOT_FOUND, fs(MSG_NOT_FOUND));
+    holdOff(LM5176_DAC_NOT_FOUND, notFoundMessage());
     return false;
   }
   if (s.poweredDown() || s.code != code_) {
@@ -315,7 +331,7 @@ int8_t LM5176PowerBoard::maybeSave() {
 int8_t LM5176PowerBoard::doSave() {
   if (code_ == savedCode_) return 0;
   if (!writeCommand(CMD_WRITE_DAC_EEPROM, code_)) {
-    holdOff(LM5176_DAC_NOT_FOUND, fs(MSG_NOT_FOUND));
+    holdOff(LM5176_DAC_NOT_FOUND, notFoundMessage());
     return -1;
   }
   LM5176DacStatus s;
