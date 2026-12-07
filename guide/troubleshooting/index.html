@@ -1921,6 +1921,12 @@ explained in <a href="../leds/#fault-codes">Fault codes</a>.</p>
 <td>As above. Channel B restarts automatically once the wiring is corrected</td>
 </tr>
 <tr>
+<td>Fault E2: library raises <code>DACStateError</code>, or the Arduino prints "LM5176 E2: the DAC does not hold the setpoint"</td>
+<td>1. With the board's J3 lead unplugged, scan the I²C bus (<code>i2cdetect -y 1</code> on a Raspberry Pi): nothing should appear at 60 or 61. 2. The I²C wires to J3. 3. VLOGIC (J3 pin 2) while the load starts</td>
+<td>Another device on the bus uses the board's address; long or noisy I²C wires; or VLOGIC dips when the load starts</td>
+<td>Bridge ADDR (JP1) to move the board to 0x61, or move the other device. Keep the I²C wires under 30 cm, twisted with GND, and away from the Channel B leads. Power VLOGIC from the host's 3.3 V pin. Channel B restarts automatically. If E2 persists, contact PinGoblin support by email with the full message and the scan result</td>
+</tr>
+<tr>
 <td>The library reports that a DAC answers at the other address (0x60/0x61)</td>
 <td>The ADDR jumper (JP1, beside J3)</td>
 <td>The jumper does not match the address in the program</td>
@@ -1942,7 +1948,7 @@ explained in <a href="../leds/#fault-codes">Fault codes</a>.</p>
 <td>Display alternates A1 and the setting</td>
 <td>—</td>
 <td>The setting could not be stored for the next power-up (fault A1)</td>
-<td>None needed: Channel B keeps running and the library retries every 10 minutes. If it persists for more than an hour, contact PinGoblin support</td>
+<td>None needed: Channel B keeps running and the library retries every 10 minutes. If it persists for more than an hour, contact PinGoblin support by email</td>
 </tr>
 <tr>
 <td>Display alternates A2 and the setting</td>
