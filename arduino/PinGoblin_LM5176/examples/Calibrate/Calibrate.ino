@@ -57,26 +57,66 @@ void setup() {
     delay(2000);
     readings[i] = askReading(SETTINGS[i]);
   }
+  // Readings that do not fit are set and read again. A reading that comes back the same is
+  // confirmed; one that comes back different replaces the first.
+  uint8_t confirmed = 0, impossible = 0;
+  for (uint8_t pass = 0; pass < 3; pass++) {
+    uint8_t flags = board.screenCalibration(SETTINGS, readings, POINTS, confirmed, &impossible);
+    if (flags == 0 || (flags & ~(confirmed & impossible)) == 0) break;
+    for (uint8_t i = 0; i < POINTS; i++) {
+      if (!(flags & (1 << i))) continue;
+      Serial.print(F("Check: the "));
+      Serial.print(SETTINGS[i], 0);
+      Serial.print(F(" V reading, "));
+      Serial.print(readings[i], 3);
+      Serial.println(F(" V, does not fit. Reading it again."));
+      if (!board.enable(SETTINGS[i])) return;
+      delay(2000);
+      float again = askReading(SETTINGS[i]);
+      if (fabs(again - readings[i]) <= 0.03 + 0.001 * fabs(again)) {
+        confirmed |= (uint8_t)(1 << i);
+      } else {
+        readings[i] = again;
+        confirmed &= (uint8_t)~(1 << i);
+      }
+    }
+  }
   board.disable();
-  if (!board.setCalibration(SETTINGS, readings, POINTS)) {
-    Serial.println(F("Readings rejected: reset the Arduino to try again"));
+  if (!board.setCalibration(SETTINGS, readings, POINTS, confirmed)) {
+    Serial.println(F("Readings rejected: check that no load is connected and the meter is on DC volts at J2,"));
+    Serial.println(F("then reset the Arduino to try again"));
     return;
+  }
+  if (board.calibrationFlags()) {
+    for (uint8_t i = 0; i < POINTS; i++) {
+      if (board.calibrationFlags() & (1 << i)) {
+        Serial.print(F("The "));
+        Serial.print(SETTINGS[i], 0);
+        Serial.println(F(" V reading is not possible on this board and was not used."));
+        readings[i] = NAN;
+      }
+    }
   }
   Serial.println(F("Done. Channel B is off. Paste these lines into your sketch, after board.begin():"));
   Serial.println();
+  uint8_t used = 0;
+  for (uint8_t i = 0; i < POINTS; i++)
+    if (!isnan(readings[i])) used++;
   Serial.print(F("  const float CAL_SETTINGS[] = {"));
-  for (uint8_t i = 0; i < POINTS; i++) {
+  for (uint8_t i = 0, k = 0; i < POINTS; i++) {
+    if (isnan(readings[i])) continue;
     Serial.print(SETTINGS[i], 1);
-    Serial.print(i + 1 < POINTS ? F(", ") : F("};\n"));
+    Serial.print(++k < used ? F(", ") : F("};\n"));
   }
   Serial.print(F("  const float CAL_READINGS[] = {"));
-  for (uint8_t i = 0; i < POINTS; i++) {
+  for (uint8_t i = 0, k = 0; i < POINTS; i++) {
+    if (isnan(readings[i])) continue;
     Serial.print(readings[i], 3);
-    Serial.print(i + 1 < POINTS ? F(", ") : F("};\n"));
+    Serial.print(++k < used ? F(", ") : F("};\n"));
   }
   Serial.print(F("  board.setCalibration(CAL_SETTINGS, CAL_READINGS, "));
-  Serial.print(POINTS);
-  Serial.println(F(");"));
+  Serial.print(used);
+  Serial.println(F(", 0xFF);   // 0xFF: these readings were checked when they were taken"));
 }
 
 void loop() {

@@ -65,7 +65,10 @@ load. The settings shown give the best accuracy for each number of points.
         **Newline** line endings and type each reading when asked. At the end the sketch prints
         three lines: paste them into your own sketch's `setup()`, after `board.begin()`.
 
-5. When the calibration finishes, Channel B returns to its previous setting and on/off state.
+5. If a reading does not fit, the calibration says so, sets that voltage again and asks for the
+    reading again. Check the meter and type what it shows. A reading that comes back the same is
+    used; a reading no board can produce is never used.
+6. When the calibration finishes, Channel B returns to its previous setting and on/off state.
     Reconnect the load, and restart the service if you stopped it.
 
 On a Raspberry Pi or Pico, the calibration is stored with the board's other settings and is used
@@ -77,11 +80,25 @@ own calibration.
 Set Channel B to a voltage your load uses, with the meter still on J2 and no load. The meter shows
 the setting within the figure in the table above.
 
+## How readings are checked
+
+Every reading is checked before it is used, against limits worked out from the worst-case values
+of the board's parts:
+
+- **Possible:** the reading is within the range any board can produce at that setting.
+- **Consistent:** the readings rise with the setting at a rate a board can have, and each lies
+  close to a straight line through the others (3 and 4 readings).
+- **Same as before:** when the board is calibrated again, each reading agrees with the calibration
+  it replaces, allowing for a different meter.
+
+A reading that fails is not used until it has been read again. The checks catch a mistyped
+reading or a slipped probe; the more readings, the smaller the mistake they catch, so take care
+with a 2-point calibration.
+
 ## Repeating or removing the calibration
 
 Run the calibration again at any time: the new readings replace the old ones. If the readings are
-rejected, for example after a mistyped value, the calibration in use is kept and the calibration
-can be repeated straight away.
+rejected, the calibration in use is kept and the calibration can be repeated straight away.
 
 To remove the calibration:
 

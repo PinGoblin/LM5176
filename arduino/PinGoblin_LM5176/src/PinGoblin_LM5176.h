@@ -119,7 +119,16 @@ class LM5176PowerBoard {
    *  clearCalibration(): 9 and 28 V; 7, 20 and 29 V (recommended); or 6, 14, 24 and 30 V. The
    *  Calibrate example takes the readings and prints the line to paste into setup(), after begin().
    *  Returns false (LM5176_CONFIG) if the readings are rejected; the previous calibration stays. */
-  bool setCalibration(const float settings[], const float readings[], uint8_t n);
+  bool setCalibration(const float settings[], const float readings[], uint8_t n, uint8_t confirmed = 0);
+  /** Check readings for anomalies without applying them, as setCalibration() does. Returns a bit
+   *  for each flagged reading (bit 0 = settings[0]). Readings whose bit is set in `confirmed`
+   *  (read twice with the same result) are flagged only if no board can produce them; those
+   *  bits are also set in *impossible. A flagged reading is not used: setCalibration() drops a
+   *  single identified reading if the others still span 10 V, otherwise it changes nothing. */
+  uint8_t screenCalibration(const float settings[], const float readings[], uint8_t n, uint8_t confirmed = 0,
+                            uint8_t *impossible = nullptr) const;
+  /** The readings flagged by the last setCalibration(), one bit each. */
+  uint8_t calibrationFlags() const { return calFlags_; }
   /** Remove the calibration: Channel B uses nominal part values. The output does not change. */
   void clearCalibration();
   bool calibrated() const { return calN_ > 0; }
@@ -174,6 +183,8 @@ class LM5176PowerBoard {
   float volts(uint16_t code) const;
   uint16_t codeFor(float volts, bool &limited) const;
   uint8_t alertCodes(const char *out[2]) const;
+  bool applyCalibration(const float settings[], const float readings[], uint8_t n);
+  void cornerRange(const float *xs, uint8_t n, float *lo, float *hi, float *slo, float *shi) const;
   void switchOutput(bool on);
   void holdOff(LM5176Fault f, const __FlashStringHelper *msg);
   void setError(LM5176Fault f, const __FlashStringHelper *msg);
@@ -207,6 +218,7 @@ class LM5176PowerBoard {
   uint8_t frame_ = 0;            /* even: a non-fatal fault code, odd: the setpoint, while they alternate */
   float calX_[4] = {0, 0, 0, 0};  /* calibration: nominal voltage of each reading (V) */
   float calY_[4] = {0, 0, 0, 0};  /* calibration: meter reading (V) */
+  uint8_t calFlags_ = 0;         /* readings flagged by the last setCalibration() */
   uint8_t calN_ = 0;             /* number of calibration points, 0 when not calibrated */
   bool limited_ = false;         /* set above maxVoltage(): running at it (A2) */
   uint32_t frameMs_ = 0;

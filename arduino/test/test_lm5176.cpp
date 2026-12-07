@@ -535,6 +535,47 @@ static void test_calibration_high_board_reaches_6v() {
   CHECK(board.outputOn());
 }
 
+static void test_calibration_screening() {
+  mock::reset();
+  B board(EN, 3.3f);
+  CHECK(board.begin());
+  const float s3[3] = {7.0f, 20.0f, 29.0f};
+  float r3[3];
+  for (int i = 0; i < 3; i++) r3[i] = bowed(B::voltageForCode(B::codeForVoltage(s3[i], 3.3f), 3.3f));
+  CHECK(board.screenCalibration(s3, r3, 3) == 0);
+  /* a typo in one of three: the set is flagged, nothing changes */
+  float t3[3] = {r3[0], r3[1] + 0.36f, r3[2]};
+  CHECK(board.screenCalibration(s3, t3, 3) == 0x07);
+  CHECK(!board.setCalibration(s3, t3, 3));
+  CHECK(board.calibrationFlags() == 0x07);
+  CHECK(!board.calibrated());
+  /* an impossible reading is left out when the others still span 10 V */
+  float i3[3] = {r3[0], 23.0f, r3[2]};
+  uint8_t imp = 0;
+  CHECK(board.screenCalibration(s3, i3, 3, 0x02, &imp) == 0x02);
+  CHECK(imp == 0x02);                        /* confirming does not make it usable */
+  CHECK(board.setCalibration(s3, i3, 3));
+  CHECK(board.calibrationFlags() == 0x02);
+  CHECK(board.calibrated());
+  /* a typo in an inner reading of four is identified and left out */
+  const float s4[4] = {6.0f, 14.0f, 24.0f, 30.0f};
+  float r4[4];
+  for (int i = 0; i < 4; i++) r4[i] = bowed(B::voltageForCode(B::codeForVoltage(s4[i], 3.3f), 3.3f));
+  r4[1] += 0.5f;
+  CHECK(board.screenCalibration(s4, r4, 4) == 0x02);
+  CHECK(board.setCalibration(s4, r4, 4));
+  CHECK(board.calibrationFlags() == 0x02);
+  /* a gain no board can have */
+  const float s2[2] = {9.0f, 28.0f}, g2[2] = {9.9f, 27.2f};
+  CHECK(board.screenCalibration(s2, g2, 2) == 0x03);
+  /* the order of the arrays does not matter */
+  const float sr[3] = {29.0f, 7.0f, 20.0f};
+  float tr[3] = {r3[2], r3[0], r3[1] + 0.36f};
+  CHECK(board.screenCalibration(sr, tr, 3) == 0x07);
+  float ir[3] = {r3[2], r3[0], 23.0f};
+  CHECK(board.screenCalibration(sr, ir, 3) == 0x04);
+}
+
 int main() {
   test_two_boards_on_one_bus();
   test_jumper_mismatch_message();
@@ -560,6 +601,7 @@ int main() {
   test_calibration();
   test_calibration_limit_a2();
   test_calibration_high_board_reaches_6v();
+  test_calibration_screening();
   printf("%d checks, %d failures\n", checks, failures);
   return failures ? 1 : 0;
 }

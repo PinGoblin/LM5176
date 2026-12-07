@@ -18,6 +18,8 @@ mean and the 99.7th percentile across boards. Settings above a board's reach (co
 out of the score; the library runs those boards at their highest voltage and reports A2.
 
     python3 tools/calibration_study.py --search   also scans alternative calibration voltages
+    python3 tools/calibration_study.py --screen   tests the library's anomaly screening: false flags on
+                                                  real boards, and detection of one wrong reading
 """
 import numpy as np
 
@@ -157,6 +159,40 @@ def search(sub, meter_kind):
         for p, m, pts in sorted(scored)[:5]:
             print('    %-18s %.3f / %.3f V' % (pts, m, p))
 
+def screen_study(n_boards=3000, n_errors=600):
+    """False flags on real boards, and how often one wrong reading of each size is detected and
+    identified by pingoblin_lm5176.calibration.screen()."""
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from pingoblin_lm5176.calibration import screen, ROUTINES
+    rng = np.random.default_rng(1)
+    b = boards(n_boards)
+    for mk in ('good (0.1 % + 2 x 10 mV)', 'typical (0.5 % + 2 x 10 mV)'):
+        print('Screening, meter', mk)
+        for n in (2, 3, 4):
+            codes = nominal_code(np.array(ROUTINES[n]))
+            x = nominal_v(codes)
+            y = meter(true_v(b, codes[None, :].repeat(n_boards, 0)), mk)
+            false = sum(1 for k in range(n_boards) if screen(list(zip(x, y[k]))))
+            line = '  %d points: false flags %.2f %%;' % (n, 100.0 * false / n_boards)
+            for e in (0.1, 0.2, 0.3, 0.5, 1.0):
+                det = ident = wrong = 0
+                for k in range(n_errors):
+                    i = rng.integers(n)
+                    yy = y[k].copy()
+                    yy[i] += e * rng.choice([-1, 1])
+                    f = screen(list(zip(x, yy)))
+                    det += bool(f)
+                    if len(f) == 1:
+                        ok = abs(f[0].setting - x[i]) < 1e-6
+                        ident += ok
+                        wrong += not ok
+                line += ' %.1f V: detected %d %%, identified %d %%, wrong %d %%;' % (
+                    e, 100 * det // n_errors, 100 * ident // n_errors, 100 * wrong // n_errors)
+            print(line)
+
+
 if __name__ == '__main__':
     b = boards(N)
     w, e = uncal(b)
@@ -188,6 +224,8 @@ if __name__ == '__main__':
             print('  %-14s %2d V: average %.3f V, +/-%.3f V' % (pts, v, v + x.mean(),
                   max(-np.percentile(x, 0.15), np.percentile(x, 99.85))))
     import sys
+    if '--screen' in sys.argv:
+        screen_study()
     if '--search' in sys.argv:
         print('Search, meter "good" (slow)')
         search({k: v[:600] for k, v in b.items()}, 'good (0.1 % + 2 x 10 mV)')

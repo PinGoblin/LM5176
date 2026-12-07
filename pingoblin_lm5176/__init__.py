@@ -26,7 +26,7 @@ from .board import (PowerBoard, Status, voltage_for_code, code_for_voltage, defa
                     FAULT_CODES)
 from .mcp4725 import MCP4725, DacStatus
 from .display import Display
-from .calibration import Calibration
+from .calibration import Calibration, CalibrationError
 from .pins import OutputPin
 from .bus import (LM5176Error, ConfigError, BusError, DACNotFoundError, DACStateError, NotSupported,
                   LinuxI2C, open_bus)

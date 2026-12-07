@@ -46,9 +46,37 @@ reports that calibrated voltage. The customer procedure is
 | Remove | `board.clear_calibration()` | `board.clearCalibration();` |
 | Highest voltage | `board.v_max` | `board.maxVoltage()` |
 
-Readings are rejected, and the previous calibration kept, if there are fewer than 2 or more than
-4, if the settings are closer than 3 V or span less than 10 V, if a reading differs from its setting
-by more than 2 V, or if the readings do not rise with the setting. A calibrated board whose output
+Readings are screened before use by
+[`screen()`][pingoblin_lm5176.calibration.screen] (Arduino: `screenCalibration()`), against limits
+from the worst-case datasheet values:
+
+| Check | Flags a reading when | With |
+|---|---|---|
+| Plausible | It is outside the range any board can produce at its setting, widened for a ±0.5 % meter | Any number of readings |
+| Gain | The slope between the end readings is one no board can have | 2–4 readings |
+| Consistent | It departs from a straight line through the others by more than 0.10 V (3.3 V logic; more at 5 V) | 3–4 readings |
+| Previous | It differs from the calibration being replaced by more than 0.15 V, after removing a meter gain difference | Python, when recalibrating |
+
+A flagged reading is not used. With 4 readings, and with the previous calibration, a single wrong
+reading is identified; with 3 the set is flagged as a whole. The interactive routine and the
+Arduino Calibrate example set each flagged voltage again and ask for the reading again: a
+reading that comes back the same (within 0.03 V + 0.1 %) is confirmed and used, unless no board
+can produce it. `calibrate()` (Arduino: `setCalibration()`) leaves out flagged readings and
+calibrates from the rest if they still span 10 V, with a warning; otherwise it raises
+`CalibrationError` (Arduino: returns `false`) and nothing changes.
+
+Simulated on 3,000 boards (`tools/calibration_study.py --screen`), no real board was flagged.
+One wrong reading is caught as follows:
+
+| Wrong by | 2 readings | 3 readings | 4 readings (identified) |
+|---|---|---|---|
+| 0.2 V | 0 % | 34 % | 58 % (34 %) |
+| 0.3 V | 0 % | 68 % | 96 % (76 %) |
+| 0.5 V | 0 % | 97 % | 100 % (96 %) |
+| 1.0 V | 24 % | 100 % | 100 % (97 %) |
+
+Smaller errors cannot be told apart from the board's own tolerance with so few readings. No
+reading was ever wrongly identified. A calibrated board whose output
 tops out below 30 V runs at its highest voltage when set above it and reports `A2`.
 
 Set Channel B to the voltage your load needs. It can be changed at any time, with Channel B on or off.

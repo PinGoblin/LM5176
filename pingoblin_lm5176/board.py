@@ -35,7 +35,7 @@ import json
 from .bus import ConfigError, DACNotFoundError, DACStateError, open_bus
 from .mcp4725 import ADDRESS, CODE_MAX, MCP4725
 from .display import BRIGHTNESS_MA, Display, address_for
-from .calibration import Calibration
+from .calibration import Calibration, CalibrationError, screen
 from .pins import OutputPin
 from ._compat import MICROPYTHON, clamp, now_s, warn as _warn
 
@@ -561,23 +561,32 @@ class PowerBoard:
                   "at %.2f V. Set %.2f V or less to clear this" % (float(volts), self.v_max, self.v_max, self.v_max))
         return self._volts(code)
 
-    def calibrate(self, readings):
+    def calibrate(self, readings, check=True):
         """Apply and save a calibration from meter readings of Channel B.
 
         Take the readings at J2, with no load, at the settings in
         [`ROUTINES`][pingoblin_lm5176.calibration.ROUTINES] (3 points recommended: 7, 20
         and 29 V), after [`clear_calibration()`][pingoblin_lm5176.board.PowerBoard.clear_calibration].
-        The interactive [`calibration.run()`][pingoblin_lm5176.calibration.run] does all of this.
-        The present setting is re-applied with the new calibration.
+        The interactive [`calibration.run()`][pingoblin_lm5176.calibration.run] does all of this
+        and asks again for any reading that is flagged.
+
+        The readings are screened first (see [`screen()`][pingoblin_lm5176.calibration.screen]),
+        against the board's worst-case limits and against the calibration being replaced. A
+        flagged reading is not used: if the other readings still span at least 10 V and pass,
+        the calibration is made from them and a warning names the reading left out; otherwise
+        nothing changes and `CalibrationError` is raised. The present setting is re-applied
+        with the new calibration.
 
         Args:
             readings: 2 to 4 pairs `(setting, reading)` in volts.
+            check: `False` to skip the screening (for readings already screened and confirmed).
 
         Returns:
             The [`Calibration`][pingoblin_lm5176.calibration.Calibration].
 
         Raises:
-            ConfigError: The readings were rejected; the previous calibration stays in use.
+            CalibrationError: The readings were rejected; the previous calibration stays in
+                use. Its `flags` say which readings and why.
 
         Example:
             ```python
@@ -586,7 +595,26 @@ class PowerBoard:
             board.calibrate([(9.0, 8.81), (28.0, 27.61)])
             ```
         """
-        cal = Calibration([(voltage_for_code(code_for_voltage(x, self.vlogic), self.vlogic), y) for x, y in readings])
+        pts = [(voltage_for_code(code_for_voltage(x, self.vlogic), self.vlogic), float(y)) for x, y in readings]
+        if check:
+            flags = screen(pts, self.vlogic, self._cal)
+            if flags:
+                left_out = set(round(f.setting, 3) for f in flags)
+                rest = [p for p in pts if round(p[0], 3) not in left_out]
+                ok = len(rest) >= 2 and rest[-1][0] - rest[0][0] >= 10.0 - _TOL if rest else False
+                if ok:
+                    rest.sort()
+                    ok = rest[-1][0] - rest[0][0] >= 10.0 - _TOL and not screen(rest, self.vlogic, self._cal)
+                if not ok:
+                    raise CalibrationError("calibration rejected, nothing changed: %s. Check that no load is "
+                                           "connected and the meter is on DC volts at J2, then repeat"
+                                           % "; ".join("%.2f V reading %.3f V %s" % (f.setting, f.reading, f.reason)
+                                                       for f in flags), flags)
+                _warn("Calibration readings not used: %s. Calibrated from the other %d"
+                      % ("; ".join("%.2f V reading %.3f V %s" % (f.setting, f.reading, f.reason) for f in flags),
+                         len(rest)))
+                pts = rest
+        cal = Calibration(pts)
         target = self.setpoint
         self._cal = cal
         self._save_state(calibration=cal.to_list())
