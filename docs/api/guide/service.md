@@ -1,10 +1,10 @@
 # Running as a service
 
-To keep the motor board powered whenever the Pi is running, run a small program as a systemd
+To keep Channel B on whenever the Pi is running, run a small program as a systemd
 service. The program restores Channel B at start-up and polls the board; systemd restarts it if it
 stops.
 
-1. Save this as `/usr/local/bin/lm5176-supply.py` (set the voltage your fans need):
+1. Save this as `/usr/local/bin/lm5176-supply.py` (set the voltage your load needs):
 
     ```python
     import time

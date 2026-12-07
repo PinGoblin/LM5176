@@ -4,8 +4,8 @@
 the Channel B voltage through the MCP4725 DAC, switches Channel B with EN_B, and brings
 Channel B back at its last voltage when your program restarts.
 
-Channel B is the supply for the motor board, which controls the fans itself. Set the
-voltage once for your fans, switch Channel B on, and call
+Channel B is a general-purpose 6–30 V, 5 A supply. Set the voltage your load needs,
+switch Channel B on, and call
 [`poll()`][pingoblin_lm5176.board.PowerBoard.poll] every few seconds.
 
 ## How the setpoint works
@@ -47,7 +47,7 @@ R_INJ = 12000.0
 """R15, DAC output to FB (Ω)."""
 
 V_MIN = 6.0
-"""Lowest Channel B setpoint the library accepts (V). The motor board runs from 6 V."""
+"""Lowest Channel B setpoint the library accepts (V)."""
 V_MAX = 30.0
 """Highest Channel B setpoint the library accepts (V), nominal. With worst-case part
 tolerances the output can be up to about 31 V at this setpoint."""
@@ -239,7 +239,7 @@ class Status:
 
 
 class PowerBoard:
-    """Channel B of the PinGoblin LM5176 power board: the motor board's 6–30 V, 5 A supply, set by the host.
+    """Channel B of the PinGoblin LM5176 power board: a 6–30 V, 5 A supply set by the host.
 
     Creating the object checks that the DAC answers. With `restore=True`, if Channel B was
     on when your program last stopped, it is switched back on at its last voltage. Call

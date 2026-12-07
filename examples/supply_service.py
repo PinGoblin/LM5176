@@ -1,9 +1,8 @@
-"""Keep Channel B on as the motor board's supply, and recover from faults (Raspberry Pi).
+"""Keep Channel B on as a fixed supply, and recover from faults (Raspberry Pi).
 
 Run it as a service (see the Installation page). It sets Channel B once, switches it on
 and calls poll() every 2 s. If VLOGIC or the I2C wires come loose, Channel B is switched
-off at once and comes back on by itself when they are reconnected. The motor board
-controls the fans; this program only provides their supply.
+off at once and comes back on by itself when they are reconnected.
 
     python3 supply_service.py --volts 24
     python3 supply_service.py --mock

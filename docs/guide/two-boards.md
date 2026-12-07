@@ -1,6 +1,6 @@
 # Using two boards
 
-Two power boards can share one host and one I²C bus, for example to supply two motor boards. Each
+Two power boards can share one host and one I²C bus, for example to supply two loads at different voltages. Each
 board needs its own adapter and its own EN_B pin.
 
 ## Setting the second board's address
@@ -26,11 +26,11 @@ of solder. To return a board to 0x60, remove the solder with desoldering braid.
 | J3 pin 4 SCL | Host SCL | Host SCL (same pin) |
 | J3 pin 5 EN_B | A free GPIO, for example GPIO17 | A different free GPIO, for example GPIO27 |
 | J1 | Its own adapter | Its own adapter |
-| J2 | Its own motor board | Its own motor board |
+| J2 | Its own load | Its own load |
 | J4 | Optional: powers the host | Leave unconnected |
 
 - Power the host from one board's J4 only.
-- Connect each Channel B output to its own motor board. Two Channel B outputs cannot be joined to
+- Connect each Channel B output to its own load. Two Channel B outputs cannot be joined to
   share a load: the ideal diode on each output lets only the higher setting supply it.
 - Both boards may share one EN_B GPIO if both Channel B outputs are always switched together.
 

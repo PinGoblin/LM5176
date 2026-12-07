@@ -26,7 +26,7 @@ The DAC is powered from VLOGIC, so the setpoint scales with it: tell the library
 VLOGIC (`vlogic`, default 3.3 V in Python; the second constructor argument in Arduino). The setpoint
 is nominal: the real voltage also depends on part tolerances. See [Setpoint accuracy](accuracy.md).
 
-Set Channel B once, to the fans' rated voltage. The motor board controls fan speed.
+Set Channel B to the voltage your load needs. It can be changed at any time, with Channel B on or off.
 
 === "Python"
 

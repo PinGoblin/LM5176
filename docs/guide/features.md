@@ -20,7 +20,7 @@
   a power cycle.
 - **Over-voltage and over-temperature shutdown** in the LM5176, with automatic recovery.
 - **Ideal diodes on both outputs**, which prevent back-feed from the host's own USB supply into
-  Channel A and from the motor board into Channel B.
+  Channel A and from the load into Channel B.
 - **Reverse polarity protection** on the input, using an ideal diode with almost no voltage loss.
 - **Surge suppressor (TVS) and 15 A fuse** on the input.
 - **Off by default.** Channel B has a pull-down on its enable line, so it remains off until a
@@ -32,7 +32,7 @@
 ## Connections
 
 - **5.5 × 2.1 mm DC jack** (10 A) for a 12 V or 24 V adapter.
-- **XT30 socket** for Channel B, connected to the motor board with an XT30 lead.
+- **XT30 socket** for Channel B, connected to the load with an XT30 lead.
 - **5-pin 2.54 mm header** for the host: GND, logic supply (3.3 V or 5 V), I²C and EN_B.
 - **2-pin 2.54 mm header** for Channel A: 5.1 V and GND to power the host.
 - **Four M2.5 mounting holes.**

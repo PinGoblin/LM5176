@@ -1,7 +1,7 @@
 # pingoblin_lm5176: PinGoblin LM5176 power board library for Python, MicroPython and Arduino
 
 `pingoblin_lm5176` sets and switches Channel B of the PinGoblin LM5176 power board: the 6–30 V, 5 A
-supply for the motor board. The same code runs on a Raspberry Pi (Python 3.8 or later) and on
+general-purpose supply for motors, motor driver boards, LED lighting and other DC loads. The same code runs on a Raspberry Pi (Python 3.8 or later) and on
 MicroPython boards such as the Raspberry Pi Pico and ESP32.
 
 **Documentation:** <https://pingoblin.github.io/LM5176/>

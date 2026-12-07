@@ -4,9 +4,9 @@ The PinGoblin LM5176 power board converts one 12 V or 24 V DC adapter into two s
 
 - **Channel A: 5.1 V at 2 A** for the host (Raspberry Pi, Pico, ESP32 or Arduino). On whenever the
   adapter is connected.
-- **Channel B: 6–30 V at 5 A** for the PinGoblin motor board, set by the host over I²C and switched
-  on and off by one GPIO. The motor board drives the fans and controls their speed; this board
-  supplies its power.
+- **Channel B: 6–30 V at 5 A** for your load, set by the host over I²C and switched on and off by
+  one GPIO. Typical loads are motors and motor driver boards such as the PinGoblin DRV8874, LED
+  lighting, pumps and solenoids.
 
 A 24 V 10 A adapter gives full performance.
 
@@ -18,7 +18,7 @@ adapter voltage.
 - Channel B restored at its last voltage when the program restarts, including after a power
   interruption, and restarted automatically after a short circuit
 - Current limit, short-circuit protection with automatic restart, and over-voltage protection
-- Ideal diodes on both outputs to prevent back-feed from the host and the motor board
+- Ideal diodes on both outputs to prevent back-feed from the host and the load
 - Reverse polarity protection, surge suppressor and 15 A fuse on the input
 - Python and MicroPython library with the same interface on both, and an Arduino library
 
@@ -36,7 +36,7 @@ The guide follows the order you set the board up in:
     5. [Installing the software](installation.md): Raspberry Pi, MicroPython or Arduino.
     6. [Quick start](quick-start.md): switch Channel B on.
 2. **Using the board**
-    1. [Worked example: two fans](worked-example.md): the three PinGoblin boards working together.
+    1. [Worked example: two motors](worked-example.md): the three PinGoblin boards working together.
     2. [Using two boards](two-boards.md): two boards on one host.
     3. [LEDs](leds.md): what each LED shows.
 3. **Reference:** [Features](features.md) and [Specifications](specifications.md).

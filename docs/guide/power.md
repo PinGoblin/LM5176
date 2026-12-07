@@ -35,7 +35,7 @@ current limit.
 - **Rows marked \*:** the board limits Channel B and restarts it automatically. Channel A and the host
   keep running.
 
-Choose an adapter whose row covers the motor board's current at the Channel B voltage.
+Choose an adapter whose row covers your load's current at the Channel B voltage.
 
 !!! warning "Do not use"
     - An adapter or power supply set above 25 V, such as a 3D-printer supply that has been adjusted

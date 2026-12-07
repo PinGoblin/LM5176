@@ -6,7 +6,8 @@
 
 ## J2: Channel B output
 
-XT30 socket. Connect it to the motor board's XT30 input with an XT30 lead.
+XT30 socket, 6–30 V at 5 A. Connect your load with an XT30 lead, or to another PinGoblin board's
+XT30 input (for example the DRV8874 motor board).
 
 | Contact | Signal |
 |---|---|

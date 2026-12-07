@@ -1,6 +1,6 @@
 # Quick start
 
-Wire the host and the motor board first, and connect the adapter last.
+Wire the host and the load first, and connect the adapter last.
 
 1. With everything unpowered, connect J3 to the host. Pin 1 (square pad) is the pin nearest the
     bottom edge of the board:
@@ -17,10 +17,10 @@ Wire the host and the motor board first, and connect the adapter last.
     (GND) to GND: see [Powering the host from the board](power.md#powering-the-host-from-the-board).
     Other hosts are listed in [Connectors](connectors.md).
 
-2. Connect J2 to the motor board's XT30 input with an XT30 lead.
+2. Connect J2 to your load with an XT30 lead: the "+" contact is positive.
 3. Plug the 12 V or 24 V adapter into J1 and switch it on. The 5V LED (D2) lights. Channel B stays off.
 4. Install the library: see [Installing the software](installation.md).
-5. Switch Channel B on at the voltage your fans need, for example 24 V. The CH B LED (D3) lights.
+5. Switch Channel B on at the voltage your load needs, for example 24 V. The CH B LED (D3) lights.
 
     === "Raspberry Pi"
 
@@ -71,7 +71,7 @@ Wire the host and the motor board first, and connect the adapter last.
 
 Channel B stays on while the program runs. The board remembers the voltage for the next power-up.
 
-- **Raspberry Pi:** Channel B goes off when the program stops. To keep the motor board powered
+- **Raspberry Pi:** Channel B goes off when the program stops. To keep Channel B on
   whenever the Pi is running, set the program up as a service: see
   [Running as a service](../api/guide/service.md). The library switches Channel B back on at its
   last voltage when the program starts again.

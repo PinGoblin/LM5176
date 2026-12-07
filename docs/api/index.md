@@ -1,7 +1,7 @@
 # Programming the board
 
-Two libraries set and switch Channel B of the PinGoblin LM5176 power board, the 6–30 V, 5 A supply
-for the motor board. They have the same functions and behave the same way:
+Two libraries set and switch Channel B of the PinGoblin LM5176 power board, the 6–30 V, 5 A general-purpose
+supply. They have the same functions and behave the same way:
 
 | Library | Hosts | Installation |
 |---|---|---|
