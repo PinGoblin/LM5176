@@ -814,7 +814,7 @@
   <span class="md-ellipsis">
     
   
-    LEDs
+    LEDs and display
   
 
     
@@ -1469,6 +1469,8 @@
       
         
       
+        
+      
     
     
     
@@ -1557,6 +1559,34 @@
     
   
     MCP4725 DAC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reference/display/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setpoint display
   
 
     
@@ -1818,7 +1848,7 @@
 <td>Use a working 12 V or 24 V centre-positive adapter. If D2 stays off with a known-good adapter, the fuse may have opened (supply above 26 V): return the board for repair</td>
 </tr>
 <tr>
-<td><code>i2cdetect -y 1</code> does not show 60</td>
+<td><code>i2cdetect -y 1</code> does not show 60 (5a also appears while Channel B is on)</td>
 <td>J3 pin 2 (VLOGIC) at the host's logic voltage (3.3 V, or 5 V on a 5 V Arduino)</td>
 <td>VLOGIC not connected, I²C disabled, or SDA/SCL swapped</td>
 <td>Connect VLOGIC to the host's logic supply pin, enable I²C, check J3 pins 3 and 4</td>
@@ -1840,6 +1870,18 @@
 <td>Both ADDR jumpers</td>
 <td>Both boards have the same address</td>
 <td>Bridge ADDR on one board only</td>
+</tr>
+<tr>
+<td>Display shows a number, CH B LED (D3) is off</td>
+<td>The adapter, and J2 for a short circuit</td>
+<td>Channel B is switched on but has no output: the adapter is off or overloaded, or the load is shorted</td>
+<td>Check the adapter and the load. The display shows the setting, D3 shows that the voltage is present</td>
+</tr>
+<tr>
+<td>CH B LED (D3) on, display dark</td>
+<td>That the program switches Channel B with the PinGoblin library</td>
+<td>The program drives EN_B directly, or uses an old library version</td>
+<td>Switch Channel B with the library's <code>enable()</code>, and install the current library (see <a href="../installation/">Installing the software</a>)</td>
 </tr>
 <tr>
 <td>Library runs, CH B LED (D3) stays off</td>

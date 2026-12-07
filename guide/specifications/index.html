@@ -814,7 +814,7 @@
   <span class="md-ellipsis">
     
   
-    LEDs
+    LEDs and display
   
 
     
@@ -1469,6 +1469,8 @@
       
         
       
+        
+      
     
     
     
@@ -1557,6 +1559,34 @@
     
   
     MCP4725 DAC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reference/display/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setpoint display
   
 
     
@@ -1866,7 +1896,15 @@
 </tr>
 <tr>
 <td>Host interface</td>
-<td>I²C (MCP4725 DAC at address 0x60, or 0x61 with the ADDR jumper bridged) and one GPIO (EN_B, active high)</td>
+<td>I²C and one GPIO (EN_B, active high)</td>
+</tr>
+<tr>
+<td>I²C addresses</td>
+<td>Setpoint DAC 0x60 and display 0x5A; 0x61 and 0x5B with the ADDR jumper bridged. The display answers only while Channel B is on</td>
+</tr>
+<tr>
+<td>Display</td>
+<td>Two digits, 0.28 in, red: the Channel B setting rounded to 1 V while Channel B is on. 0.5–5.0 mA per segment, set by the library (default 1.5 mA)</td>
 </tr>
 <tr>
 <td>Boards per I²C bus</td>
@@ -1874,7 +1912,7 @@
 </tr>
 <tr>
 <td>Logic supply (VLOGIC)</td>
-<td>Equal to the host's logic voltage: 3.3 V (Raspberry Pi, Pico, ESP32) or 5 V (5 V Arduino). Range 3.0–5.5 V</td>
+<td>Equal to the host's logic voltage: 3.3 V (Raspberry Pi, Pico, ESP32) or 5 V (5 V Arduino). Range 3.0–5.5 V. Current up to 25 mA with Channel B on (display at the default brightness)</td>
 </tr>
 <tr>
 <td>Compatible hosts</td>

@@ -803,7 +803,7 @@
   <span class="md-ellipsis">
     
   
-    LEDs
+    LEDs and display
   
 
     
@@ -1450,6 +1450,8 @@
       
         
       
+        
+      
     
     
     
@@ -1759,6 +1761,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#pingoblin_lm5176.board.PowerBoard.display_ok" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;display_ok
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#pingoblin_lm5176.board.PowerBoard.fault" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1919,6 +1932,34 @@
     
   
     MCP4725 DAC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../display/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setpoint display
   
 
     
@@ -2340,6 +2381,17 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;output_on
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pingoblin_lm5176.board.PowerBoard.display_ok" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;display_ok
       
     </span>
   </a>
@@ -2815,7 +2867,7 @@ than 19 years with the setpoint changing all the time.</p>
 
 
 <a href="#pingoblin_lm5176.board.Status" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">Status</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">dac_ok</span><span class="p">,</span> <span class="n">fault</span><span class="p">,</span> <span class="n">enabled</span><span class="p">,</span> <span class="n">output_on</span><span class="p">,</span> <span class="n">setpoint</span><span class="p">,</span> <span class="n">saved_setpoint</span><span class="p">,</span> <span class="n">eeprom_pending</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">Status</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">dac_ok</span><span class="p">,</span> <span class="n">fault</span><span class="p">,</span> <span class="n">enabled</span><span class="p">,</span> <span class="n">output_on</span><span class="p">,</span> <span class="n">setpoint</span><span class="p">,</span> <span class="n">saved_setpoint</span><span class="p">,</span> <span class="n">eeprom_pending</span><span class="p">,</span> <span class="n">display_ok</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2931,6 +2983,18 @@ is written when the 10-minute limit allows, or by
               </div>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="pingoblin_lm5176.board.Status.display_ok">display_ok</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The setpoint display answered at its last update. <code>None</code>
+until Channel B has been switched on once, or if the board has no display.</p>
+              </div>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -3037,7 +3101,12 @@ is written when the 10-minute limit allows, or by
 
   
       module-attribute
-   (pingoblin_lm5176.board.EEPROM_INTERVAL_S)" href="#pingoblin_lm5176.board.EEPROM_INTERVAL_S">EEPROM_INTERVAL_S</a></span><span class="p">,</span> <span class="n">bus</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+   (pingoblin_lm5176.board.EEPROM_INTERVAL_S)" href="#pingoblin_lm5176.board.EEPROM_INTERVAL_S">EEPROM_INTERVAL_S</a></span><span class="p">,</span> <span class="n">bus</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">display_brightness</span><span class="o">=</span><span class="n"><a class="autorefs autorefs-internal" title="            BRIGHTNESS_MA
+
+
+  
+      module-attribute
+   (pingoblin_lm5176.display.BRIGHTNESS_MA)" href="../display/#pingoblin_lm5176.display.BRIGHTNESS_MA">BRIGHTNESS_MA</a></span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -3050,6 +3119,10 @@ on when your program last stopped, it is switched back on at its last voltage. C
 <a class="autorefs autorefs-internal" title="            poll" href="#pingoblin_lm5176.board.PowerBoard.poll"><code>poll()</code></a> every 1–5 s: it checks the DAC,
 recovers from faults and writes the EEPROM when due.</p>
 <p>Channel A (5.1 V) has no control: it is on whenever the 24 V supply is connected.</p>
+<p>The board's two-digit display shows the Channel B setpoint, rounded to the nearest volt,
+while Channel B is on, and is dark while it is off. The library finds the display the
+first time Channel B is switched on and updates it on every change; nothing else is
+needed. A board without a display works the same way.</p>
 <p>The object is not thread-safe: use it from one thread.</p>
 
 
@@ -3201,6 +3274,26 @@ stopped.</p>
                   <code>1</code>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>display_brightness</code>
+            </td>
+            <td>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Display segment current (mA), 0.5 to 5.0.</p>
+              </div>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            BRIGHTNESS_MA
+
+
+  
+      module-attribute
+   (pingoblin_lm5176.display.BRIGHTNESS_MA)" href="../display/#pingoblin_lm5176.display.BRIGHTNESS_MA">BRIGHTNESS_MA</a></code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -3220,7 +3313,8 @@ stopped.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>vlogic</code> is outside 3.0–3.6 V, or <code>en_pin</code> is invalid.</p>
+                <p><code>vlogic</code> is outside 3.0–3.6 V, <code>en_pin</code> is invalid, or
+<code>display_brightness</code> is out of range.</p>
               </div>
             </td>
           </tr>
@@ -3266,6 +3360,17 @@ stopped.</p>
             <td>
               <div class="doc-md-description">
                 <p>The low-level DAC driver.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="pingoblin_lm5176.board.PowerBoard.display">display</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            Display (pingoblin_lm5176.display.Display)" href="../display/#pingoblin_lm5176.display.Display">Display</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The low-level display driver.</p>
               </div>
             </td>
           </tr>
@@ -3464,6 +3569,39 @@ on a new board, whose DAC is shipped at its lowest output.</p>
 <details class="example" open>
   <summary>Example</summary>
   <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">board</span><span class="o">.</span><span class="n">output_on</span><span class="p">)</span>
+</code></pre></div>
+</details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="pingoblin_lm5176.board.PowerBoard.display_ok" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">display_ok</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#pingoblin_lm5176.board.PowerBoard.display_ok" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">display_ok</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p><code>True</code> if the setpoint display answered at its last update, <code>False</code> if it did not,
+<code>None</code> until Channel B has been switched on once or if the board has no display.</p>
+<p>A display that stops answering is retried by
+<a class="autorefs autorefs-internal" title="            poll" href="#pingoblin_lm5176.board.PowerBoard.poll"><code>poll()</code></a>; Channel B is not affected.</p>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">board</span><span class="o">.</span><span class="n">display_ok</span><span class="p">)</span>                    <span class="c1"># True</span>
 </code></pre></div>
 </details>
     </div>

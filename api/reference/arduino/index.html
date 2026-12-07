@@ -801,7 +801,7 @@
   <span class="md-ellipsis">
     
   
-    LEDs
+    LEDs and display
   
 
     
@@ -1446,6 +1446,8 @@
       
         
       
+        
+      
     
     
     
@@ -1537,6 +1539,34 @@
     
   
     MCP4725 DAC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../display/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setpoint display
   
 
     
@@ -1954,7 +1984,7 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 </tr>
 <tr>
 <td><code>address</code></td>
-<td>DAC address: <code>0x60</code> with the ADDR jumper open (as supplied), <code>0x61</code> with it bridged</td>
+<td>DAC address: <code>0x60</code> with the ADDR jumper open (as supplied), <code>0x61</code> with it bridged. The display is at <code>0x5A</code> or <code>0x5B</code> to match</td>
 </tr>
 </tbody>
 </table>
@@ -2049,6 +2079,16 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <td>Prints each new fault once, with its cause and action, to <code>out</code> (for example <code>&amp;Serial</code>)</td>
 </tr>
 <tr>
+<td><code>setDisplayBrightness(float mA)</code></td>
+<td><code>bool</code></td>
+<td>Display segment current, 0.5–5.0 mA (default 1.5). <code>false</code> (<code>LM5176_CONFIG</code>) if out of range</td>
+</tr>
+<tr>
+<td><code>displayOk()</code></td>
+<td><code>bool</code></td>
+<td>The setpoint display answered at its last update. <code>false</code> while Channel B is off, before it is first switched on, or on a board without a display</td>
+</tr>
+<tr>
 <td><code>codeForVoltage(volts, vlogic)</code> / <code>voltageForCode(code, vlogic)</code></td>
 <td></td>
 <td>Conversions between volts and DAC codes (static)</td>
@@ -2110,7 +2150,7 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 </tr>
 <tr>
 <td><code>LM5176_CONFIG</code></td>
-<td>A value the library cannot use: a setpoint outside 6–30 V, <code>vlogic</code> outside its range, no EN_B pin, or no setpoint on a new board</td>
+<td>A value the library cannot use: a setpoint outside 6–30 V, <code>vlogic</code> outside its range, a display brightness outside 0.5–5.0 mA, no EN_B pin, or no setpoint on a new board</td>
 <td>Unchanged</td>
 </tr>
 </tbody>

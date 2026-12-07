@@ -907,7 +907,7 @@
   <span class="md-ellipsis">
     
   
-    LEDs
+    LEDs and display
   
 
     
@@ -1550,6 +1550,8 @@
       
         
       
+        
+      
     
     
     
@@ -1638,6 +1640,34 @@
     
   
     MCP4725 DAC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reference/display/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setpoint display
   
 
     
@@ -1936,26 +1966,31 @@
 <p>Two power boards can share one host and one I²C bus, for example to supply two loads at different voltages. Each
 board needs its own adapter and its own EN_B pin.</p>
 <h2 id="setting-the-second-boards-address">Setting the second board's address<a class="headerlink" href="#setting-the-second-boards-address" title="Permanent link">&para;</a></h2>
-<p>Each board's setpoint DAC answers at one of two I²C addresses, chosen by the <strong>ADDR</strong> solder
-jumper (JP1, on the front of the board beside the J3 header):</p>
+<p>Each board's setpoint DAC and display answer at I²C addresses chosen by the <strong>ADDR</strong> solder
+jumper (JP1, on the front of the board beside the J3 header). The addresses are printed on the
+back of the board.</p>
 <table>
 <thead>
 <tr>
 <th>ADDR jumper</th>
-<th>Address</th>
+<th>Setpoint DAC</th>
+<th>Display</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Open (as supplied)</td>
 <td>0x60</td>
+<td>0x5A</td>
 </tr>
 <tr>
 <td>Bridged with solder</td>
 <td>0x61</td>
+<td>0x5B</td>
 </tr>
 </tbody>
 </table>
+<p>The library uses the display address that matches the <code>address</code> you give it.</p>
 <p>Leave the first board as supplied. On the second board, bridge the two JP1 pads with a small blob
 of solder. To return a board to 0x60, remove the solder with desoldering braid.</p>
 <h2 id="wiring">Wiring<a class="headerlink" href="#wiring" title="Permanent link">&para;</a></h2>
@@ -2122,13 +2157,13 @@ DAC answers at the other address and names the ADDR jumper. That board's Channel
         
         
           
-          <a href="../leds/" class="md-footer__link md-footer__link--next" aria-label="Next: LEDs">
+          <a href="../leds/" class="md-footer__link md-footer__link--next" aria-label="Next: LEDs and display">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                LEDs
+                LEDs and display
               </div>
             </div>
             <div class="md-footer__button md-icon">

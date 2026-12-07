@@ -918,7 +918,7 @@
   <span class="md-ellipsis">
     
   
-    LEDs
+    LEDs and display
   
 
     
@@ -1561,6 +1561,8 @@
       
         
       
+        
+      
     
     
     
@@ -1649,6 +1651,34 @@
     
   
     MCP4725 DAC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reference/display/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setpoint display
   
 
     
@@ -2047,8 +2077,8 @@ the board, so Channel B stays off until your program drives it high.</p>
 <p>The board has 10 kΩ I²C pull-ups to VLOGIC. The MCP4725 DAC is at address <strong>0x60</strong>, or <strong>0x61</strong>
 with the ADDR jumper bridged: make sure no other device on the same I²C bus uses it.</p>
 <h2 id="addr-i2c-address-jumper">ADDR: I²C address jumper<a class="headerlink" href="#addr-i2c-address-jumper" title="Permanent link">&para;</a></h2>
-<p>Solder jumper on the front of the board, beside the J3 header, marked JP1. The addresses are printed on the back of the board. Open (as supplied): address 0x60. Bridged with
-solder: address 0x61, for a second board on the same bus. See <a href="../two-boards/">Using two boards</a>.</p>
+<p>Solder jumper on the front of the board, beside the J3 header, marked JP1. The addresses are printed on the back of the board. Open (as supplied): addresses 0x60 (setpoint DAC) and
+0x5A (display). Bridged with solder: 0x61 and 0x5B, for a second board on the same bus. See <a href="../two-boards/">Using two boards</a>.</p>
 <h2 id="j4-channel-a-output">J4: Channel A output<a class="headerlink" href="#j4-channel-a-output" title="Permanent link">&para;</a></h2>
 <p>2-pin, 2.54 mm pitch, below J3 and in the same orientation: pin 1 (square pad) is the pin nearest
 the bottom edge of the board. 5.1 V at up to 2 A, to power the host. See <a href="../power/">Powering the board</a>.</p>

@@ -803,7 +803,7 @@
   <span class="md-ellipsis">
     
   
-    LEDs
+    LEDs and display
   
 
     
@@ -1450,6 +1450,8 @@
       
         
       
+        
+      
     
     
     
@@ -1541,6 +1543,34 @@
     
   
     MCP4725 DAC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../display/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setpoint display
   
 
     
@@ -2498,7 +2528,8 @@ permission: run as root or join the <code>i2c</code> group).</p>
   <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pingoblin_lm5176</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinuxI2C</span>
 
 <span class="k">with</span> <span class="n">LinuxI2C</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="k">as</span> <span class="n">i2c</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">([</span><span class="nb">hex</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">i2c</span><span class="o">.</span><span class="n">scan</span><span class="p">()])</span>     <span class="c1"># ['0x60']</span>
+    <span class="c1"># 0x5a is the setpoint display, which answers only while Channel B is on</span>
+    <span class="nb">print</span><span class="p">([</span><span class="nb">hex</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">i2c</span><span class="o">.</span><span class="n">scan</span><span class="p">()])</span>     <span class="c1"># ['0x5a', '0x60']</span>
 </code></pre></div>
 </details>
 
@@ -2794,7 +2825,8 @@ permission: run as root or join the <code>i2c</code> group).</p>
 
 <details class="example" open>
   <summary>Example</summary>
-  <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">([</span><span class="nb">hex</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">i2c</span><span class="o">.</span><span class="n">scan</span><span class="p">()])</span>       <span class="c1"># ['0x60']</span>
+  <div class="highlight"><pre><span></span><code><span class="c1"># 0x5a is the setpoint display, which answers only while Channel B is on</span>
+<span class="nb">print</span><span class="p">([</span><span class="nb">hex</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">i2c</span><span class="o">.</span><span class="n">scan</span><span class="p">()])</span>       <span class="c1"># ['0x5a', '0x60']</span>
 </code></pre></div>
 </details>
 

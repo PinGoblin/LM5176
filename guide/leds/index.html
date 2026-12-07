@@ -27,7 +27,7 @@
     
     
       
-        <title>LEDs - PinGoblin LM5176</title>
+        <title>LEDs and display - PinGoblin LM5176</title>
       
     
     
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#leds" class="md-skip">
+        <a href="#leds-and-display" class="md-skip">
           Skip to content
         </a>
       
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              LEDs
+              LEDs and display
             
           </span>
         </div>
@@ -818,6 +818,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LEDs and display
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -825,7 +843,7 @@
   <span class="md-ellipsis">
     
   
-    LEDs
+    LEDs and display
   
 
     
@@ -834,6 +852,36 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#setpoint-display" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setpoint display
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -1469,6 +1517,8 @@
       
         
       
+        
+      
     
     
     
@@ -1557,6 +1607,34 @@
     
   
     MCP4725 DAC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reference/display/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setpoint display
   
 
     
@@ -1781,6 +1859,25 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#setpoint-display" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setpoint display
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -1799,7 +1896,7 @@
   
 
 
-<h1 id="leds">LEDs<a class="headerlink" href="#leds" title="Permanent link">&para;</a></h1>
+<h1 id="leds-and-display">LEDs and display<a class="headerlink" href="#leds-and-display" title="Permanent link">&para;</a></h1>
 <table>
 <thead>
 <tr>
@@ -1827,6 +1924,33 @@
 <p>D3 is lit by the output voltage itself, so it is dim at 6 V and bright at 30 V. If D3 flashes repeatedly
 with a load connected, Channel B is restarting after a short circuit or overload: see
 <a href="../troubleshooting/">Troubleshooting</a>.</p>
+<h2 id="setpoint-display">Setpoint display<a class="headerlink" href="#setpoint-display" title="Permanent link">&para;</a></h2>
+<p>The two-digit display, marked "ChB Voltage Setpoint", shows the voltage Channel B is set to,
+rounded to the nearest volt: for example <code>24</code> for 23.7 V, or <code>6</code> for 6.0 V.</p>
+<table>
+<thead>
+<tr>
+<th>Display</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shows a number</td>
+<td>Channel B is switched on at that setting</td>
+</tr>
+<tr>
+<td>Dark</td>
+<td>Channel B is off</td>
+</tr>
+</tbody>
+</table>
+<p>The display shows the setting, and D3 shows that the voltage is present. If the display shows a
+number but D3 is off, Channel B is switched on but has no output: check the adapter and the load
+(see <a href="../troubleshooting/">Troubleshooting</a>).</p>
+<p>The display is controlled by the libraries; it needs no code in your program. To change its
+brightness, pass <code>display_brightness</code> (Python, MicroPython) or call <code>setDisplayBrightness()</code>
+(Arduino), from 0.5 to 5.0 mA per segment. The default is 1.5 mA.</p>
 
 
 

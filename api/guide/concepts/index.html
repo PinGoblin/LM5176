@@ -803,7 +803,7 @@
   <span class="md-ellipsis">
     
   
-    LEDs
+    LEDs and display
   
 
     
@@ -1344,6 +1344,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#setpoint-display" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setpoint display
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#polling" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1563,6 +1574,8 @@
       
         
       
+        
+      
     
     
     
@@ -1654,6 +1667,34 @@
     
   
     MCP4725 DAC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/display/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setpoint display
   
 
     
@@ -1910,6 +1951,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#setpoint-display" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setpoint display
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#polling" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2026,6 +2078,16 @@ uses the Python code with an I²C object (see <a href="../micropython/">MicroPyt
 <td><code>board.fault()</code></td>
 </tr>
 <tr>
+<td>Display brightness</td>
+<td><code>PowerBoard(..., display_brightness=1.5)</code></td>
+<td><code>board.setDisplayBrightness(1.5);</code></td>
+</tr>
+<tr>
+<td>Display answering</td>
+<td><code>board.display_ok</code></td>
+<td><code>board.displayOk()</code></td>
+</tr>
+<tr>
 <td>Release at exit</td>
 <td><code>board.close()</code></td>
 <td>Not needed</td>
@@ -2058,11 +2120,23 @@ is nominal: the real voltage also depends on part tolerances. See <a href="../..
 and 30 V. <code>disable()</code> drives it low. The voltage can be changed while Channel B is on.</p>
 <p>A new board has no stored setpoint: pass a voltage to the first <code>enable()</code>, or call <code>set_voltage()</code>
 (<code>setVoltage()</code>) first.</p>
+<h2 id="setpoint-display">Setpoint display<a class="headerlink" href="#setpoint-display" title="Permanent link">&para;</a></h2>
+<p>The libraries keep the board's two-digit display showing the setpoint, rounded to the nearest volt,
+whenever Channel B is on; your program needs no display code. The display driver is held in reset
+while EN_B is low, so the display is dark whenever Channel B is off, including when the program
+stops. Each time Channel B is switched on, the library sets the driver up again and shows the
+setpoint, and it updates the display on every change of setpoint.</p>
+<p>A display that stops answering never affects Channel B: <code>display_ok</code> (<code>displayOk()</code>) becomes
+false, and <code>poll()</code> sets the display up again when it answers. A board without a display works
+the same way.</p>
+<p>Brightness is 0.5–5.0 mA per segment (default 1.5 mA). The display draws its current from VLOGIC:
+up to 22 mA at the default with <code>88</code> shown.</p>
 <h2 id="polling">Polling<a class="headerlink" href="#polling" title="Permanent link">&para;</a></h2>
 <p>Call <code>poll()</code> every 1–5 s. It:</p>
 <ol>
 <li>reads the DAC and rewrites the setpoint if the DAC has lost it;</li>
 <li>switches Channel B off if the DAC stops responding, and back on when it responds again;</li>
+<li>sets the display up again if it stopped answering;</li>
 <li>writes the setpoint to the DAC EEPROM when due.</li>
 </ol>
 <p>Python returns a <a class="autorefs autorefs-internal" title="            Status" href="../../reference/board/#pingoblin_lm5176.board.Status"><code>Status</code></a>; Arduino returns the active fault.</p>

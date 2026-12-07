@@ -814,7 +814,7 @@
   <span class="md-ellipsis">
     
   
-    LEDs
+    LEDs and display
   
 
     
@@ -1469,6 +1469,8 @@
       
         
       
+        
+      
     
     
     
@@ -1557,6 +1559,34 @@
     
   
     MCP4725 DAC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reference/display/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setpoint display
   
 
     
@@ -1810,7 +1840,7 @@
 <tbody>
 <tr>
 <td>ADDR jumper</td>
-<td>Solder jumper (JP1) on the front of the board that sets the DAC's I²C address: 0x60 open, 0x61 bridged</td>
+<td>Solder jumper (JP1) on the front of the board that sets the I²C addresses: 0x60 and 0x5A open, 0x61 and 0x5B bridged</td>
 </tr>
 <tr>
 <td>Buck-boost converter</td>
@@ -1847,6 +1877,10 @@
 <tr>
 <td>Setpoint</td>
 <td>The Channel B voltage the host asks for</td>
+</tr>
+<tr>
+<td>Setpoint display</td>
+<td>The two-digit display that shows the setpoint while Channel B is on</td>
 </tr>
 <tr>
 <td>TVS</td>
