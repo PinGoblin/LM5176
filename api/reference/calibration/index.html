@@ -3086,8 +3086,9 @@ replaced, or <code>None</code>.</p>
     <div class="doc doc-contents ">
 
         <p>Calibrate Channel B interactively, with a meter on J2.</p>
-<p>Switches Channel B on at each calibration setting in turn and asks for the meter reading.
-The readings are then screened (see <a class="autorefs autorefs-internal" title="            screen" href="#pingoblin_lm5176.calibration.screen"><code>screen()</code></a>):
+<p>Switches Channel B on at each calibration setting in turn and asks for the meter reading,
+twice: a reading is used once two entries in a row agree (within 0.03 V + 0.1 %), which
+catches typing mistakes of any size. The readings are then screened (see <a class="autorefs autorefs-internal" title="            screen" href="#pingoblin_lm5176.calibration.screen"><code>screen()</code></a>):
 each flagged reading is set again and asked for again. A reading that comes back the same
 is confirmed and used; one that comes back different replaces the first and is screened
 again. Readings no board can produce are never used. Channel B is left at its previous

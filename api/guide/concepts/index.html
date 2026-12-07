@@ -2270,7 +2270,9 @@ from the worst-case datasheet values:</p>
 </tr>
 </tbody>
 </table>
-<p>A flagged reading is not used. With 4 readings, and with the previous calibration, a single wrong
+<p>The interactive routine and the Arduino Calibrate example ask for each reading twice and use it
+once two entries in a row agree, which catches typing mistakes of any size. A flagged reading is
+not used. With 4 readings, and with the previous calibration, a single wrong
 reading is identified; with 3 the set is flagged as a whole. The interactive routine and the
 Arduino Calibrate example set each flagged voltage again and ask for the reading again: a
 reading that comes back the same (within 0.03 V + 0.1 %) is confirmed and used, unless no board
@@ -2315,8 +2317,9 @@ One wrong reading is caught as follows:</p>
 </tr>
 </tbody>
 </table>
-<p>Smaller errors cannot be told apart from the board's own tolerance with so few readings. No
-reading was ever wrongly identified. A calibrated board whose output
+<p>Smaller errors cannot be told apart from the board's own tolerance with so few readings; typing
+mistakes of that size are caught by the double entry instead. No reading was ever wrongly
+identified. A calibrated board whose output
 tops out below 30 V runs at its highest voltage when set above it and reports <code>A2</code>.</p>
 <p>Set Channel B to the voltage your load needs. It can be changed at any time, with Channel B on or off.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Python</label><label for="__tabbed_1_2">Arduino</label></div>
