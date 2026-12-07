@@ -2816,7 +2816,7 @@ V_B = V_{REF} + R_{UP}\left(\frac{V_{REF}}{R_{DOWN}} + \frac{V_{REF} - V_{DAC}}{
 <tr>
 <td><span class="arithmatex">\(R_{DOWN}\)</span></td>
 <td>R13 + R14, FB to GND</td>
-<td>3.3 kΩ + 200 Ω</td>
+<td>3.3 kΩ + 150 Ω</td>
 </tr>
 <tr>
 <td><span class="arithmatex">\(R_{INJ}\)</span></td>
@@ -2830,7 +2830,7 @@ V_B = V_{REF} + R_{UP}\left(\frac{V_{REF}}{R_{DOWN}} + \frac{V_{REF} - V_{DAC}}{
 </tr>
 </tbody>
 </table>
-<p>DAC code 0 gives about 30.3 V and code 4095 about 2.8 V; each code step is about 6.7 mV.
+<p>DAC code 0 gives about 30.7 V and code 4095 about 3.2 V; each code step is about 6.7 mV.
 The library accepts setpoints from 6.0 V to 30.0 V.</p>
 
 
@@ -2911,12 +2911,13 @@ The library accepts setpoints from 6.0 V to 30.0 V.</p>
   </span>
 
 <a href="#pingoblin_lm5176.board.R_DOWN" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="doc-signature highlight"><pre><span></span><code><span class="n">R_DOWN</span> <span class="o">=</span> <span class="mf">3500.0</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">R_DOWN</span> <span class="o">=</span> <span class="mf">3450.0</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>R13 + R14, FB to GND (Ω): 3.3 kΩ + 200 Ω.</p>
+        <p>R13 + R14, FB to GND (Ω): 3.3 kΩ + 150 Ω (H48). The top of the range, DAC code 0, is
+30.66 V nominal so that almost every board (99.8 %) reaches 30.0 V.</p>
 
     </div>
 
@@ -2989,7 +2990,7 @@ The library accepts setpoints from 6.0 V to 30.0 V.</p>
     <div class="doc doc-contents ">
 
         <p>Highest Channel B setpoint the library accepts (V), nominal. With worst-case part
-tolerances the output can be up to 31.4 V at this setpoint (see the Channel B accuracy page).</p>
+tolerances the output can be up to 31.7 V if the DAC fails or loses power (see the Channel B accuracy page).</p>
 
     </div>
 
@@ -4276,7 +4277,7 @@ leave it for later, <code>None</code> for the interval rule.</p>
 
 <details class="example" open>
   <summary>Example</summary>
-  <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%.3f</span><span class="s2"> V"</span> <span class="o">%</span> <span class="n">board</span><span class="o">.</span><span class="n">set_voltage</span><span class="p">(</span><span class="mf">24.0</span><span class="p">))</span>    <span class="c1"># 23.999 V</span>
+  <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%.3f</span><span class="s2"> V"</span> <span class="o">%</span> <span class="n">board</span><span class="o">.</span><span class="n">set_voltage</span><span class="p">(</span><span class="mf">24.0</span><span class="p">))</span>    <span class="c1"># 24.002 V</span>
 </code></pre></div>
 </details>
 
@@ -5032,7 +5033,7 @@ released.</p>
   <summary>Example</summary>
   <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pingoblin_lm5176</span><span class="w"> </span><span class="kn">import</span> <span class="n">voltage_for_code</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">voltage_for_code</span><span class="p">(</span><span class="mi">48</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span>         <span class="c1"># 30.0</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">voltage_for_code</span><span class="p">(</span><span class="mi">98</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span>         <span class="c1"># 30.0</span>
 </code></pre></div>
 </details>
 
@@ -5152,7 +5153,7 @@ the ends so that it never gives a nominal voltage outside 6.0–30.0 V.</p>
   <summary>Example</summary>
   <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pingoblin_lm5176</span><span class="w"> </span><span class="kn">import</span> <span class="n">code_for_voltage</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">code_for_voltage</span><span class="p">(</span><span class="mf">12.0</span><span class="p">))</span>                 <span class="c1"># 2729</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">code_for_voltage</span><span class="p">(</span><span class="mf">12.0</span><span class="p">))</span>                 <span class="c1"># 2779</span>
 </code></pre></div>
 </details>
 
