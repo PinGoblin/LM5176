@@ -18,6 +18,7 @@ Example:
     ```
 """
 
+from .display import DIGITS, LETTERS
 from .board import voltage_for_code
 
 
@@ -200,8 +201,8 @@ class MockAW9523:
 
     _TENS = (0x20, 0x21, 0x22, 0x23, 0x2C, 0x2D, 0x2E)
     _UNITS = (0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A)
-    _GLYPHS = {0x3F: "0", 0x06: "1", 0x5B: "2", 0x4F: "3", 0x66: "4", 0x6D: "5", 0x7D: "6", 0x07: "7",
-               0x7F: "8", 0x6F: "9", 0x40: "-", 0x00: " "}
+    _GLYPHS = dict([(p, str(i)) for i, p in enumerate(DIGITS)] + [(p, ch) for ch, p in LETTERS.items()]
+                   + [(0x40, "-"), (0x00, " ")])
 
     def __init__(self, rst=None):
         self.rst = rst

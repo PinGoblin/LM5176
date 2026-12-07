@@ -21,7 +21,7 @@ together, see [Programming concepts](../guide/concepts.md); for installation, se
 | `setVoltage(float volts, LM5176Save save = LM5176_SAVE_AUTO)` | `bool` | Sets Channel B to 6.0–30.0 V, with Channel B on or off. `false` if the value is out of range (nothing changes) or on a fault |
 | `enable()` / `enable(float volts)` | `bool` | Switches Channel B on, optionally setting the voltage first. Channel B is switched on only if the DAC answers and holds a setpoint of 6–30 V |
 | `disable()` | — | Switches Channel B off |
-| `poll()` | `LM5176Fault` | Checks the DAC, recovers from faults and writes the EEPROM when due. Call every 1–5 s |
+| `poll()` | `LM5176Fault` | Checks the DAC, recovers from faults, updates the display and writes the EEPROM when due. Call about once a second |
 | `save()` | `bool` | Stores the setpoint in the DAC's EEPROM now, if it has changed. `true` if a write was made |
 | `readDac(LM5176DacStatus &out)` | `bool` | Reads the DAC directly |
 | `setpoint()` | `float` | Setpoint (V), nominal, as last written to the DAC |
@@ -30,6 +30,7 @@ together, see [Programming concepts](../guide/concepts.md); for installation, se
 | `outputOn()` | `bool` | `true` while EN_B is high. A fault holds it low even while `enabled()` is `true` |
 | `eepromPending()` | `bool` | The setpoint has changed since the last EEPROM write |
 | `fault()` | `LM5176Fault` | The active fault |
+| `faultCode()` | text | The active fault's code (`"E1"`, `"E2"`, `"A1"`), or `nullptr` when there is none. `faultCodeOf(fault)` (static) gives the code of any fault |
 | `lastError()` | `LM5176Fault` | The result of the last call that failed, including `LM5176_CONFIG` |
 | `lastErrorMessage()` | text | The cause and action for the last error, for `Serial.println()` |
 | `setErrorStream(Print *out)` | — | Prints each new fault once, with its cause and action, to `out` (for example `&Serial`) |
@@ -47,13 +48,13 @@ together, see [Programming concepts](../guide/concepts.md); for installation, se
 
 ## Faults
 
-| Fault | Cause | Channel B |
-|---|---|---|
-| `LM5176_OK` | No fault | — |
-| `LM5176_DAC_NOT_FOUND` | The DAC does not answer: VLOGIC, SDA or SCL not connected | Held off; restored automatically when the DAC answers |
-| `LM5176_DAC_STATE` | The DAC does not hold the setpoint and rewriting it failed | Held off; restored automatically |
-| `LM5176_EEPROM_WRITE` | The setpoint could not be stored for the next power-up | Keeps running; the write is retried after 10 minutes |
-| `LM5176_CONFIG` | A value the library cannot use: a setpoint outside 6–30 V, `vlogic` outside its range, a display brightness outside 0.5–5.0 mA, no EN_B pin, or no setpoint on a new board | Unchanged |
+| Fault | Code | Cause | Channel B |
+|---|---|---|---|
+| `LM5176_OK` | — | No fault | — |
+| `LM5176_DAC_NOT_FOUND` | `E1` | The DAC does not answer: VLOGIC, SDA or SCL not connected | Held off; restored automatically when the DAC answers |
+| `LM5176_DAC_STATE` | `E2` | The DAC does not hold the setpoint and rewriting it failed | Held off; restored automatically |
+| `LM5176_EEPROM_WRITE` | `A1` | The setpoint could not be stored for the next power-up | Keeps running; the write is retried after 10 minutes. The display alternates `A1` and the setpoint |
+| `LM5176_CONFIG` | — | A value the library cannot use: a setpoint outside 6–30 V, `vlogic` outside its range, a display brightness outside 0.5–5.0 mA, no EN_B pin, or no setpoint on a new board | Unchanged |
 
 Each fault is printed once to the error stream. When the cause has gone, `poll()` restores the
 setpoint and switches Channel B back on if it was enabled; the sketch needs no recovery code.

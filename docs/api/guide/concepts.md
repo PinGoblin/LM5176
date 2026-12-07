@@ -13,6 +13,7 @@ uses the Python code with an I²C object (see [MicroPython notes](micropython.md
 | Store the voltage now | `board.save()` | `board.save();` |
 | Read the setpoint | `board.setpoint` | `board.setpoint()` |
 | Active fault | `board.fault` | `board.fault()` |
+| Fault code (`E1`, `A1` …) | `board.fault_code` | `board.faultCode()` |
 | Display brightness | `PowerBoard(..., display_brightness=1.5)` | `board.setDisplayBrightness(1.5);` |
 | Display answering | `board.display_ok` | `board.displayOk()` |
 | Release at exit | `board.close()` | Not needed |
@@ -67,11 +68,12 @@ up to 22 mA at the default with `88` shown.
 
 ## Polling
 
-Call `poll()` every 1–5 s. It:
+Call `poll()` about once a second. It:
 
 1. reads the DAC and rewrites the setpoint if the DAC has lost it;
 2. switches Channel B off if the DAC stops responding, and back on when it responds again;
-3. sets the display up again if it stopped answering;
+3. updates the display: alternates a non-fatal fault code with the setpoint, one second each, and
+   sets the display up again if it stopped answering;
 4. writes the setpoint to the DAC EEPROM when due.
 
 Python returns a [`Status`][pingoblin_lm5176.board.Status]; Arduino returns the active fault.
@@ -103,12 +105,18 @@ exception, and Arduino prints the message to the stream set with `setErrorStream
 clears automatically in `poll()` once the cause is removed, so the program continues to work
 without recovery code.
 
-| Fault | Python exception | Arduino value | Cause | Channel B |
-|---|---|---|---|---|
-| `DAC_NOT_FOUND` | [`DACNotFoundError`][pingoblin_lm5176.bus.DACNotFoundError] | `LM5176_DAC_NOT_FOUND` | VLOGIC, SDA or SCL not connected | Switched off; restored automatically when the DAC responds |
-| `DAC_STATE` | [`DACStateError`][pingoblin_lm5176.bus.DACStateError] | `LM5176_DAC_STATE` | The DAC does not hold the setpoint and could not be rewritten | Switched off; restored automatically once the DAC holds the setpoint |
-| `EEPROM_WRITE` | [`DACStateError`][pingoblin_lm5176.bus.DACStateError] | `LM5176_EEPROM_WRITE` | The setpoint could not be stored for the next power-up | Keeps running; retried every 10 minutes |
-| Configuration | [`ConfigError`][pingoblin_lm5176.bus.ConfigError] | `LM5176_CONFIG` | A setpoint outside 6–30 V, a `vlogic` outside its range, no EN_B pin, or no setpoint on a new board | Unchanged |
+| Code | Fault | Python exception | Arduino value | Cause | Channel B |
+|---|---|---|---|---|---|
+| `E1` | `DAC_NOT_FOUND` | [`DACNotFoundError`][pingoblin_lm5176.bus.DACNotFoundError] | `LM5176_DAC_NOT_FOUND` | VLOGIC, SDA or SCL not connected | Switched off; restored automatically when the DAC responds |
+| `E2` | `DAC_STATE` | [`DACStateError`][pingoblin_lm5176.bus.DACStateError] | `LM5176_DAC_STATE` | The DAC does not hold the setpoint and could not be rewritten | Switched off; restored automatically once the DAC holds the setpoint |
+| `A1` | `EEPROM_WRITE` | [`DACStateError`][pingoblin_lm5176.bus.DACStateError] | `LM5176_EEPROM_WRITE` | The setpoint could not be stored for the next power-up | Keeps running; retried every 10 minutes |
+| — | Configuration | [`ConfigError`][pingoblin_lm5176.bus.ConfigError] | `LM5176_CONFIG` | A setpoint outside 6–30 V, a `vlogic` outside its range, a display brightness outside 0.5–5.0 mA, no EN_B pin, or no setpoint on a new board | Unchanged |
+
+Codes are a letter and a digit. Codes starting with **E** switch Channel B off; the display is then
+dark, because it is switched off with Channel B. Codes starting with **A** leave Channel B running,
+and the display alternates the code with the setpoint, one second each. Several **A** faults are
+shown in turn, each followed by the setpoint. See [Fault codes](../../guide/leds.md#fault-codes) in
+the user guide.
 
 Channel B is switched off when the DAC is lost because, without VLOGIC, the DAC output is 0 V,
 which sets Channel B to its highest voltage, about 30–31 V.

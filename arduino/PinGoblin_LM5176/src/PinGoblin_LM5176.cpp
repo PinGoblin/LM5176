@@ -42,18 +42,18 @@ const char MSG_NO_EN[] PROGMEM =
 const char MSG_NO_SETPOINT[] PROGMEM =
     "LM5176: no Channel B voltage has been set on this board yet: call setVoltage() first, or enable(volts)";
 const char MSG_NOT_FOUND[] PROGMEM =
-    "LM5176: setpoint DAC (0x60) not answering: check VLOGIC (J3 pin 2) and SDA/SCL (J3 pins 3 and 4). "
+    "LM5176 E1: setpoint DAC (0x60) not answering: check VLOGIC (J3 pin 2) and SDA/SCL (J3 pins 3 and 4). "
     "Channel B is off and restarts automatically when the DAC answers";
 const char MSG_OTHER_ADDRESS[] PROGMEM =
     "LM5176: no DAC at this board's address, but one answers at the other address (0x60/0x61): the ADDR "
-    "jumper on the back does not match the program. Leave it open for 0x60 or bridge it for 0x61, or change "
+    "jumper (JP1) does not match the program. Leave it open for 0x60 or bridge it for 0x61, or change "
     "the address passed to LM5176PowerBoard. Channel B stays off";
 const char MSG_STATE[] PROGMEM =
-    "LM5176: the DAC does not hold the setpoint. Channel B is off and restarts automatically once it does";
+    "LM5176 E2: the DAC does not hold the setpoint. Channel B is off and restarts automatically once it does";
 const char MSG_STUCK[] PROGMEM =
     "LM5176: the DAC is stuck in a power-down mode. Channel B stays off: contact PinGoblin support";
 const char MSG_EEPROM[] PROGMEM =
-    "LM5176: the setpoint could not be stored for the next power-up. Channel B keeps running; "
+    "LM5176 A1: the setpoint could not be stored for the next power-up. Channel B keeps running; "
     "the write is retried in 10 minutes";
 
 const char MSG_BRIGHTNESS[] PROGMEM = "LM5176: display brightness must be 0.5-5.0 mA. Nothing was changed";
@@ -63,6 +63,8 @@ const char MSG_BRIGHTNESS[] PROGMEM = "LM5176: display brightness must be 0.5-5.
 const uint8_t DISP_TENS[7] = {0x20, 0x21, 0x22, 0x23, 0x2C, 0x2D, 0x2E};
 const uint8_t DISP_UNITS[7] = {0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A};
 const uint8_t DISP_DIGITS[10] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
+const uint8_t DISP_A = 0x77, DISP_E = 0x79;   /* letters for the fault codes */
+const uint32_t DISPLAY_FRAME_MS = 1000;       /* fault code and setpoint alternate, 1 s each */
 
 inline const __FlashStringHelper *fs(const char *p) { return reinterpret_cast<const __FlashStringHelper *>(p); }
 
@@ -198,6 +200,7 @@ LM5176Fault LM5176PowerBoard::poll() {
   int8_t r = maybeSave();
   if (r > 0) fault_ = LM5176_OK;
   if (fault_ == LM5176_OK) reported_ = nullptr;
+  tickDisplay(prev);
   return fault_;
 }
 
@@ -406,17 +409,51 @@ void LM5176PowerBoard::startDisplay() {
   if (ok) displayFound_ = 1;
   else if (displayFound_ < 0) displayFound_ = 0;  /* no display: checked again at the next switch-on */
   displayOk_ = ok;
+  frame_ = 0;
+  frameMs_ = millis();
   if (ok) showDisplay();
 }
 
-void LM5176PowerBoard::showDisplay() {
-  long n = (long)(setpoint() + 0.5f);
-  uint8_t tens = 0, units = 0x40;
-  if (n >= 0 && n <= 99) {
-    tens = (n >= 10) ? DISP_DIGITS[n / 10] : 0;
-    units = DISP_DIGITS[n % 10];
+const char *LM5176PowerBoard::faultCodeOf(LM5176Fault f) {
+  switch (f) {
+    case LM5176_DAC_NOT_FOUND: return "E1";
+    case LM5176_DAC_STATE: return "E2";
+    case LM5176_EEPROM_WRITE: return "A1";
+    default: return nullptr;
+  }
+}
+
+/* Called by poll(): restart the cycle when the fault changes, otherwise advance it once a second
+ * while a non-fatal fault code alternates with the setpoint. */
+void LM5176PowerBoard::tickDisplay(LM5176Fault prev) {
+  uint32_t now = millis();
+  if (fault_ != prev) {
+    frame_ = 0;
+  } else if (fault_ == LM5176_EEPROM_WRITE && (uint32_t)(now - frameMs_) >= DISPLAY_FRAME_MS * 95 / 100) {
+    frame_ ^= 1;
   } else {
-    tens = 0x40;
+    return;
+  }
+  frameMs_ = now;
+  if (enLevel_ && displayFound_ == 1) showDisplay();
+}
+
+/* Show the current item: the fault code on odd frames of a non-fatal fault (frame 0 is the code),
+ * otherwise the setpoint rounded to 1 V. Fatal faults switch Channel B off, which blanks the display. */
+void LM5176PowerBoard::showDisplay() {
+  uint8_t tens = 0, units = 0x40;
+  const char *code = faultCodeOf(fault_);
+  if (code != nullptr && frame_ == 0) {
+    tens = code[0] == 'E' ? DISP_E : DISP_A;
+    units = DISP_DIGITS[code[1] - '0'];
+  } else {
+    long n = (long)(setpoint() + 0.5f);
+    if (n >= 0 && n <= 99) {
+      tens = (n >= 10) ? DISP_DIGITS[n / 10] : 0;
+      units = DISP_DIGITS[n % 10];
+    } else {
+      tens = 0x40;
+    }
   }
   bool ok = true;
   for (uint8_t i = 0; i < 7; i++) {

@@ -121,7 +121,7 @@ try:
                 print(f"{motor.name}: {e}", flush=True)
         currents = ", ".join(f"{m.name} {m.current or 0:.2f} A" for m in motors)
         print(currents, flush=True)
-        time.sleep(5)
+        time.sleep(1)
 except KeyboardInterrupt:
     pass
 finally:
@@ -137,7 +137,7 @@ finally:
     ```
 
     Both motors ramp up to 80 % over about 2 seconds, and the program prints their currents every
-    5 seconds. Press **Ctrl+C** to stop.
+    second. Press **Ctrl+C** to stop.
 
 ## Fault behaviour
 

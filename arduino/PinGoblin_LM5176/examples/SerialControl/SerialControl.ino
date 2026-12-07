@@ -25,7 +25,7 @@ void printStatus() {
   Serial.print(F(" V, stored for power-up "));
   Serial.print(board.savedSetpoint(), 2);
   Serial.print(F(" V, fault "));
-  Serial.println((int)board.fault());
+  Serial.println(board.fault() == LM5176_OK ? "none" : board.faultCode());
 }
 
 void setup() {
@@ -38,7 +38,7 @@ void setup() {
 
 void loop() {
   static unsigned long last = 0;
-  if (millis() - last >= 2000) {
+  if (millis() - last >= 1000) {   // poll about once a second
     last = millis();
     board.poll();
   }

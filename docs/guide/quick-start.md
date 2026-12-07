@@ -32,7 +32,7 @@ Wire the host and the load first, and connect the adapter last.
         board.enable(24.0)              # Channel B on at 24 V
         while True:
             board.poll()                # checks the setpoint DAC and recovers from faults
-            time.sleep(2)
+            time.sleep(1)
         ```
 
     === "MicroPython (Pico)"
@@ -46,7 +46,7 @@ Wire the host and the load first, and connect the adapter last.
         board.enable(24.0)              # Channel B on at 24 V
         while True:
             board.poll()                # checks the setpoint DAC and recovers from faults
-            time.sleep(2)
+            time.sleep(1)
         ```
 
     === "Arduino"
@@ -65,7 +65,7 @@ Wire the host and the load first, and connect the adapter last.
 
         void loop() {
           board.poll();                   // checks the setpoint DAC and recovers from faults
-          delay(2000);
+          delay(1000);
         }
         ```
 

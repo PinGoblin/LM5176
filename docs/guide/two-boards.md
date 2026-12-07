@@ -52,7 +52,7 @@ of solder. To return a board to 0x60, remove the solder with desoldering braid.
     while True:
         front.poll()
         rear.poll()
-        time.sleep(2)
+        time.sleep(1)
     ```
 
     Each board keeps its own on/off record, so each is restored separately when the program
@@ -79,7 +79,7 @@ of solder. To return a board to 0x60, remove the solder with desoldering braid.
     void loop() {
       front.poll();
       rear.poll();
-      delay(2000);
+      delay(1000);
     }
     ```
 

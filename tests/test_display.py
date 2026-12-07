@@ -5,9 +5,9 @@ import unittest
 
 import helpers  # noqa: F401  (sets sys.path)
 from helpers import BoardTestCase
-from pingoblin_lm5176 import ConfigError
-from pingoblin_lm5176.display import (Display, address_for, segments_for, DIGITS, ADDRESS, ADDRESS_ALT,
-                                      BRIGHTNESS_MA)
+from pingoblin_lm5176 import ConfigError, DACStateError, FAULT_CODES
+from pingoblin_lm5176.display import (Display, address_for, segments_for, segments_for_code, DIGITS, LETTERS,
+                                      ADDRESS, ADDRESS_ALT, BRIGHTNESS_MA)
 from pingoblin_lm5176.mcp4725 import ADDRESS_ALT as DAC_ALT
 from pingoblin_lm5176.mock import MockAW9523, MockI2C, MockMCP4725, MockPin
 
@@ -24,6 +24,15 @@ class SegmentTests(unittest.TestCase):
     def test_blank_and_out_of_range(self):
         self.assertEqual(segments_for(None), (0, 0))
         self.assertEqual(segments_for(120.0), (0x40, 0x40))
+
+    def test_codes(self):
+        self.assertEqual(segments_for_code("A1"), (LETTERS["A"], DIGITS[1]))
+        self.assertEqual(segments_for_code("e9"), (LETTERS["E"], DIGITS[9]))
+        for bad in ("1A", "A", "A12", "S1", "AB"):
+            with self.assertRaises(ConfigError):
+                segments_for_code(bad)
+        for code in FAULT_CODES.values():
+            segments_for_code(code)                      # every library code can be shown
 
     def test_addresses(self):
         self.assertEqual(address_for(0x60), ADDRESS)
@@ -129,6 +138,70 @@ class BoardDisplayTests(BoardTestCase):
         s = b.poll()
         self.assertTrue(s.display_ok)
         self.assertEqual(chip.text(), "13")
+
+    def eeprom_fault(self, b):
+        chip = b._i2c.dac
+        real = chip.write
+
+        def bad_eeprom(buf):
+            real(buf)
+            if buf[0] >> 5 == 3:
+                chip.eeprom_code ^= 1
+        chip.write = bad_eeprom
+        return lambda: setattr(chip, "write", real)
+
+    def test_non_fatal_fault_alternates_with_setpoint(self):
+        b, chip, _ = self.board_with_display()
+        b.enable(12.0)
+        self.clock.advance(5)
+        b.set_voltage(14.0)                              # EEPROM write pending
+        repair = self.eeprom_fault(b)
+        self.clock.advance(600)
+        with self.assertRaises(DACStateError):
+            b.poll()
+        self.assertEqual(b.fault_code, "A1")
+        self.assertEqual(chip.text(), "A1")              # the cycle starts with the code
+        seen = []
+        for _ in range(4):
+            self.clock.advance(1)
+            b.poll()
+            seen.append(chip.text())
+        self.assertEqual(seen, ["14", "A1", "14", "A1"])
+        self.assertEqual(b.poll().fault_code, "A1")
+        repair()
+        self.clock.advance(600)
+        s = b.poll()
+        self.assertIsNone(s.fault_code)
+        self.assertEqual(chip.text(), "14")
+        self.clock.advance(1)
+        b.poll()
+        self.assertEqual(chip.text(), "14")              # no more alternation
+
+    def test_setpoint_change_during_fault(self):
+        b, chip, _ = self.board_with_display()
+        b.enable(12.0)
+        self.clock.advance(5)
+        b.set_voltage(14.0)
+        self.eeprom_fault(b)
+        self.clock.advance(600)
+        with self.assertRaises(DACStateError):
+            b.poll()
+        self.clock.advance(1)
+        b.poll()                                         # showing the setpoint
+        b.set_voltage(20.0)
+        self.assertEqual(chip.text(), "20")
+        self.clock.advance(1)
+        b.poll()
+        self.assertEqual(chip.text(), "A1")
+
+    def test_fatal_fault_display_dark(self):
+        b, chip, _ = self.board_with_display()
+        b.enable(15.0)
+        b._i2c.dac.disconnect()
+        with self.assertRaises(Exception):
+            b.poll()
+        self.assertEqual(b.fault_code, "E1")
+        self.assertEqual(chip.text(), "  ")              # Channel B off: driver in reset
 
     def test_two_boards(self):
         i2c = MockI2C()

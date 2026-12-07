@@ -42,6 +42,8 @@ std::string SimAW9523::text() {
     char ch = '?';
     if (p == 0) ch = ' ';
     for (int k = 0; k < 11; k++) if (pat[k] == p) ch = k < 10 ? (char)('0' + k) : '-';
+    if (p == 0x77) ch = 'A';
+    if (p == 0x79) ch = 'E';
     out += ch;
   }
   return out;

@@ -20,4 +20,4 @@ while True:
         print(board.poll())
     except LM5176Error as e:
         print("Fault:", e)
-    time.sleep(2)
+    time.sleep(1)

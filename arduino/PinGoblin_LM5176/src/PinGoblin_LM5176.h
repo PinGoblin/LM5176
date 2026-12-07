@@ -98,7 +98,8 @@ class LM5176PowerBoard {
   /** Switch Channel B off. */
   void disable();
 
-  /** Check the DAC, recover from faults and write the EEPROM when due. Call every 1-5 s.
+  /** Check the DAC, recover from faults, update the display and write the EEPROM when due.
+   *  Call about once a second.
    *  Returns the active fault (LM5176_OK when none). A fault switches Channel B off at once; it is
    *  reported once to the error stream and clears by itself when the cause has gone, and Channel B
    *  then switches back on if it was enabled. */
@@ -117,6 +118,10 @@ class LM5176PowerBoard {
   bool eepromPending() const { return code_ != savedCode_; }
   bool repaired() const { return repaired_; }
   LM5176Fault fault() const { return fault_; }
+  /** The active fault's two-character code ("E1", "E2" or "A1"), or nullptr when there is none.
+   *  E codes switch Channel B off; A codes leave it running and alternate with the setpoint on the display. */
+  const char *faultCode() const { return faultCodeOf(fault_); }
+  static const char *faultCodeOf(LM5176Fault f);
   LM5176Fault lastError() const { return lastError_; }
   float vlogic() const { return vlogic_; }
 
@@ -159,6 +164,7 @@ class LM5176PowerBoard {
   bool displayWrite(uint8_t reg, uint8_t value);
   void startDisplay();
   void showDisplay();
+  void tickDisplay(LM5176Fault prev);
 
   TwoWire &wire_;
   int enPin_;
@@ -182,6 +188,8 @@ class LM5176PowerBoard {
   int8_t displayFound_ = -1;     /* -1 not yet known, 0 no display, 1 found */
   bool displayOk_ = false;
   uint8_t displayStep_ = 41;     /* dimming step: 1.5 mA of 9.25 mA full scale */
+  uint8_t frame_ = 0;            /* 0: fault code, 1: setpoint, while a non-fatal fault alternates */
+  uint32_t frameMs_ = 0;
 };
 
 #endif

@@ -45,7 +45,7 @@ def main():
                 print(board.poll())
             except LM5176Error as e:
                 print("Fault:", e)
-            time.sleep(min(2.0, args.seconds))
+            time.sleep(min(1.0, args.seconds))
     print("Program ended: Channel B is off until a program creates PowerBoard again")
 
 

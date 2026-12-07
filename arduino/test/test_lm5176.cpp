@@ -388,6 +388,37 @@ static void test_display_fault_and_retry() {
   CHECK(Wire.disp.text() == "13");
 }
 
+static void test_display_fault_codes() {
+  mock::reset();
+  Wire.disp.fitted = true;
+  Wire.disp.rstPin = EN;
+  B board(EN, 5.0f);
+  CHECK(board.begin());
+  CHECK(board.faultCode() == nullptr);
+  Wire.dac.eepromBroken = true;
+  CHECK(board.enable(12.0f));               /* non-fatal A1: Channel B on, code shown first */
+  CHECK(std::string(board.faultCode()) == "A1");
+  CHECK(Wire.disp.text() == "A1");
+  const char *expect[4] = {"12", "A1", "12", "A1"};
+  for (int i = 0; i < 4; i++) {
+    mock::now += 1000;
+    board.poll();
+    CHECK(Wire.disp.text() == expect[i]);
+  }
+  Wire.dac.eepromBroken = false;
+  mock::now += B::EEPROM_INTERVAL_MS;
+  CHECK(board.poll() == LM5176_OK);
+  CHECK(Wire.disp.text() == "12");
+  mock::now += 1000;
+  board.poll();
+  CHECK(Wire.disp.text() == "12");          /* no more alternation */
+  Wire.dac.present = false;                 /* fatal E1: Channel B off, display dark */
+  board.poll();
+  CHECK(std::string(board.faultCode()) == "E1");
+  CHECK(Wire.disp.text() == "  ");
+  CHECK(std::string(B::faultCodeOf(LM5176_DAC_STATE)) == "E2");
+}
+
 static void test_board_without_display() {
   mock::reset();
   B board(EN, 5.0f);
@@ -419,6 +450,7 @@ int main() {
   test_display_follows_channel_b();
   test_display_fault_and_retry();
   test_board_without_display();
+  test_display_fault_codes();
   printf("%d checks, %d failures\n", checks, failures);
   return failures ? 1 : 0;
 }

@@ -16,8 +16,8 @@ void setup() {
 }
 
 void loop() {
-  board.poll();                   // call every 1-5 s
-  delay(2000);
+  board.poll();                   // call about once a second
+  delay(1000);
 }
 ```
 

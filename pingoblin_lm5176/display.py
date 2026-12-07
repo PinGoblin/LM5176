@@ -2,7 +2,9 @@
 
 Most programs never use this module directly:
 [`PowerBoard`][pingoblin_lm5176.board.PowerBoard] finds the display and keeps it showing
-the setpoint, rounded to the nearest volt, whenever Channel B is on.
+the setpoint, rounded to the nearest volt, whenever Channel B is on. While a fault that
+leaves Channel B running is active, the display alternates its two-character fault code
+(a letter then a digit, for example `A1`) with the setpoint, one second each.
 
 The display is driven by an AW9523B LED driver (Awinic). Each segment has its own
 constant-current output, so there is no multiplexing and no flicker. The driver is held
@@ -51,6 +53,38 @@ _UNITS = (0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A)    # segments a-g, outputs P
 
 DIGITS = (0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F)
 """Segments lit for 0–9: bit 0 = a … bit 6 = g."""
+
+LETTERS = {"A": 0x77, "B": 0x7C, "C": 0x39, "D": 0x5E, "E": 0x79, "F": 0x71, "G": 0x3D, "H": 0x76,
+           "J": 0x1E, "L": 0x38, "N": 0x54, "O": 0x5C, "P": 0x73, "R": 0x50, "T": 0x78, "U": 0x3E,
+           "Y": 0x6E}
+"""Segments lit for the letters a 7-segment digit can show (as A b C d E F G H J L n o P r t U y).
+I, K, M, Q, S, V, W, X and Z cannot be told apart from digits or are not shown."""
+
+
+def segments_for_code(code):
+    """The segment patterns for a two-character fault code: a letter then a digit.
+
+    Args:
+        code: For example `"A1"`.
+
+    Returns:
+        `(first, second)`, each a 7-bit pattern (bit 0 = segment a).
+
+    Raises:
+        ConfigError: `code` is not a showable letter followed by a digit.
+
+    Example:
+        ```python
+        from pingoblin_lm5176.display import segments_for_code
+
+        print(segments_for_code("A1"))               # (119, 6)
+        ```
+    """
+    code = str(code).upper()
+    if len(code) != 2 or code[0] not in LETTERS or not code[1].isdigit():
+        raise ConfigError("fault code %r must be a letter (%s) followed by a digit"
+                          % (code, " ".join(sorted(LETTERS))))
+    return LETTERS[code[0]], DIGITS[int(code[1])]
 
 
 def address_for(dac_address):
@@ -194,7 +228,23 @@ class Display:
         Returns:
             `True` if the driver answered.
         """
-        tens, units = segments_for(volts)
+        return self._show(*segments_for(volts))
+
+    def show_code(self, code):
+        """Show a two-character fault code, for example `"A1"`.
+
+        Args:
+            code: A letter followed by a digit.
+
+        Returns:
+            `True` if the driver answered.
+
+        Raises:
+            ConfigError: `code` cannot be shown.
+        """
+        return self._show(*segments_for_code(code))
+
+    def _show(self, tens, units):
         try:
             for i in range(7):
                 self._write(_TENS[i], self._step if tens & (1 << i) else 0)

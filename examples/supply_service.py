@@ -18,7 +18,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--volts", type=float, default=24.0, help="Channel B voltage, 6-30 V (default 24)")
     ap.add_argument("--en-pin", type=int, default=17, help="GPIO wired to EN_B, J3 pin 5 (default 17)")
-    ap.add_argument("--interval", type=float, default=2.0, help="seconds between checks (default 2)")
+    ap.add_argument("--interval", type=float, default=1.0, help="seconds between checks (default 1)")
     ap.add_argument("--mock", action="store_true", help="use the simulated board and stop after a few checks")
     args = ap.parse_args()
 

@@ -34,13 +34,13 @@ void setup() {
 
 void loop() {
   static unsigned long last = 0;
-  if (millis() - last >= 2000) {
+  if (millis() - last >= 1000) {   // poll about once a second
     last = millis();
     LM5176Fault f = board.poll();  // restores Channel B by itself once a fault has cleared
     Serial.print(F("Channel B "));
     Serial.print(board.outputOn() ? F("on, ") : F("off, "));
     Serial.print(board.setpoint(), 2);
     Serial.print(F(" V, fault "));
-    Serial.println((int)f);
+    Serial.println(f == LM5176_OK ? "none" : board.faultCode());
   }
 }

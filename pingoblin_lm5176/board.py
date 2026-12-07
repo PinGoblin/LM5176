@@ -6,7 +6,7 @@ Channel B back at its last voltage when your program restarts.
 
 Channel B is a general-purpose 6–30 V, 5 A supply. Set the voltage your load needs,
 switch Channel B on, and call
-[`poll()`][pingoblin_lm5176.board.PowerBoard.poll] every few seconds.
+[`poll()`][pingoblin_lm5176.board.PowerBoard.poll] about once a second.
 
 ## How the setpoint works
 
@@ -61,6 +61,13 @@ EEPROM_INTERVAL_S = 600
 than 19 years with the setpoint changing all the time."""
 CURRENT_LIMIT = (5.32, 7.20)
 """Channel B output current limit (A), worst-case minimum and maximum. Rated 5 A continuous."""
+
+FAULT_CODES = {"DAC_NOT_FOUND": "E1", "DAC_STATE": "E2", "EEPROM_WRITE": "A1"}
+"""Two-character code of each fault, as listed in the user manual. Codes starting with E switch
+Channel B off; codes starting with A leave it running and are shown on the display, alternating
+with the setpoint."""
+DISPLAY_FRAME_S = 1.0
+"""How long the display shows each item when it alternates a fault code and the setpoint (s)."""
 
 _TOL = 1e-6
 _OFF_FAULTS = ("DAC_NOT_FOUND", "DAC_STATE")
@@ -202,6 +209,8 @@ class Status:
             is written when the 10-minute limit allows, or by
             [`save()`][pingoblin_lm5176.board.PowerBoard.save] or
             [`close()`][pingoblin_lm5176.board.PowerBoard.close].
+        fault_code (str | None): The fault's two-character code (see
+            [`FAULT_CODES`][pingoblin_lm5176.board.FAULT_CODES]), otherwise `None`.
         display_ok (bool | None): The setpoint display answered at its last update. `None`
             until Channel B has been switched on once, or if the board has no display.
 
@@ -213,7 +222,7 @@ class Status:
     """
 
     def __init__(self, time, dac_ok, fault, enabled, output_on, setpoint, saved_setpoint, eeprom_pending,
-                 display_ok=None):
+                 display_ok=None, fault_code=None):
         self.time = time
         self.dac_ok = dac_ok
         self.fault = fault
@@ -223,6 +232,7 @@ class Status:
         self.saved_setpoint = saved_setpoint
         self.eeprom_pending = eeprom_pending
         self.display_ok = display_ok
+        self.fault_code = fault_code
 
     def to_dict(self):
         """Convert to a JSON-serialisable dictionary.
@@ -238,7 +248,7 @@ class Status:
         return {"time": self.time, "dac_ok": self.dac_ok, "fault": self.fault, "enabled": self.enabled,
                 "output_on": self.output_on, "setpoint": self.setpoint,
                 "saved_setpoint": self.saved_setpoint, "eeprom_pending": self.eeprom_pending,
-                "display_ok": self.display_ok}
+                "display_ok": self.display_ok, "fault_code": self.fault_code}
 
     def __repr__(self):
         return "Status(output_on=%s, setpoint=%.2f V, fault=%s)" % (self.output_on, self.setpoint, self.fault)
@@ -249,15 +259,17 @@ class PowerBoard:
 
     Creating the object checks that the DAC answers. With `restore=True`, if Channel B was
     on when your program last stopped, it is switched back on at its last voltage. Call
-    [`poll()`][pingoblin_lm5176.board.PowerBoard.poll] every 1–5 s: it checks the DAC,
+    [`poll()`][pingoblin_lm5176.board.PowerBoard.poll] about once a second: it checks the DAC,
     recovers from faults and writes the EEPROM when due.
 
     Channel A (5.1 V) has no control: it is on whenever the 24 V supply is connected.
 
     The board's two-digit display shows the Channel B setpoint, rounded to the nearest volt,
-    while Channel B is on, and is dark while it is off. The library finds the display the
-    first time Channel B is switched on and updates it on every change; nothing else is
-    needed. A board without a display works the same way.
+    while Channel B is on, and is dark while it is off. While a fault that leaves Channel B
+    running is active, the display alternates the fault code and the setpoint, one second
+    each; call `poll()` about once a second for this. The library finds the display the first
+    time Channel B is switched on and updates it on every change; nothing else is needed. A
+    board without a display works the same way.
 
     The object is not thread-safe: use it from one thread.
 
@@ -322,6 +334,8 @@ class PowerBoard:
         self._en = OutputPin(en_pin) if en_pin is not None else None
         self._display_found = None
         self._display_ok = False
+        self._frame = 0
+        self._frame_t = 0.0
         try:
             if i2c is None:
                 i2c = open_bus(bus)
@@ -419,6 +433,23 @@ class PowerBoard:
         return self._display_ok if self._display_found else None
 
     @property
+    def fault_code(self):
+        """The active fault's two-character code, or `None`.
+
+        | Code | Fault | Channel B | Display |
+        |---|---|---|---|
+        | `E1` | `"DAC_NOT_FOUND"` | Off | Dark |
+        | `E2` | `"DAC_STATE"` | Off | Dark |
+        | `A1` | `"EEPROM_WRITE"` | Keeps running | `A1` and the setpoint, alternately |
+
+        Example:
+            ```python
+            print(board.fault_code)                  # None
+            ```
+        """
+        return FAULT_CODES.get(self._fault)
+
+    @property
     def fault(self):
         """The active fault, or `None`.
 
@@ -469,8 +500,7 @@ class PowerBoard:
         """
         code = code_for_voltage(volts, self.vlogic)
         self._write_code(code)
-        if self.output_on and self._display_found:
-            self._display_ok = self.display.show(self.setpoint)
+        self._refresh_display()
         if save is True:
             self.save()
         elif save is None:
@@ -527,7 +557,8 @@ class PowerBoard:
         self._store_enabled(False)
 
     def poll(self):
-        """Check the DAC, recover from faults and write the EEPROM when due. Call every 1–5 s.
+        """Check the DAC, recover from faults, update the display and write the EEPROM when due.
+        Call about once a second.
 
         If the DAC stops answering (for example VLOGIC is disconnected) or no longer holds
         the setpoint, Channel B is switched off at once and the fault is raised **once**.
@@ -560,13 +591,14 @@ class PowerBoard:
         except DACNotFoundError as e:
             self._hold_off("DAC_NOT_FOUND")
             if prev != "DAC_NOT_FOUND":
-                raise DACNotFoundError("%s. Channel B is switched off and restarts automatically when the DAC "
+                raise DACNotFoundError("E1: %s. Channel B is switched off and restarts automatically when the DAC "
                                        "responds again" % e)
             return self.status()
         except DACStateError as e:
             self._hold_off("DAC_STATE")
             if prev != "DAC_STATE":
-                raise DACStateError("%s. Channel B restarts automatically when the DAC holds the setpoint again" % e)
+                raise DACStateError("E2: %s. Channel B restarts automatically when the DAC holds the setpoint again"
+                                    % e)
             return self.status()
         if self._want_on and self._en is not None and not self._en.level:
             self._switch(True)
@@ -581,9 +613,11 @@ class PowerBoard:
             self._last_save = now_s()           # retry after the interval, not on every poll
             self._fault = "EEPROM_WRITE"
             if prev != "EEPROM_WRITE":
-                raise DACStateError("%s. Channel B keeps running at the setpoint, but may start at an older "
+                raise DACStateError("A1: %s. Channel B keeps running at the setpoint, but may start at an older "
                                     "voltage after the next power-up; the write is retried in %d s"
                                     % (e, self.eeprom_interval_s))
+        finally:
+            self._tick_display(prev)
         return self.status()
 
     def status(self):
@@ -598,7 +632,8 @@ class PowerBoard:
             ```
         """
         return Status(now_s(), self._fault not in _OFF_FAULTS, self._fault, self._want_on, self.output_on,
-                      self.setpoint, self.saved_setpoint, self._code != self._saved_code, self.display_ok)
+                      self.setpoint, self.saved_setpoint, self._code != self._saved_code, self.display_ok,
+                      self.fault_code)
 
     def read_dac(self):
         """Read the DAC directly.
@@ -695,12 +730,51 @@ class PowerBoard:
         elif not was_on:
             self._start_display()
 
+    def _active_faults(self):
+        return [self._fault] if self._fault else []
+
+    def _display_frames(self):
+        """What the display cycles through: fault codes (str) and the setpoint (None).
+
+        Fatal faults (Channel B off) are shown on their own, in turn. Otherwise each non-fatal
+        code is followed by the setpoint: A1, setpoint, A2, setpoint, ...
+        """
+        faults = self._active_faults()
+        fatal = [FAULT_CODES[f] for f in faults if f in _OFF_FAULTS]
+        if fatal:
+            return fatal
+        frames = []
+        for f in faults:
+            frames += [FAULT_CODES[f], None]
+        return frames or [None]
+
+    def _refresh_display(self):
+        if not (self.output_on and self._display_found):
+            return
+        frames = self._display_frames()
+        item = frames[self._frame % len(frames)]
+        self._display_ok = self.display.show(self.setpoint) if item is None else self.display.show_code(item)
+
+    def _tick_display(self, prev_fault):
+        """Called by poll(): restart the cycle when the fault changes, otherwise advance it once a second."""
+        t = now_s()
+        if self._fault != prev_fault:
+            self._frame, self._frame_t = 0, t
+        elif len(self._display_frames()) > 1 and t - self._frame_t >= DISPLAY_FRAME_S * 0.95:
+            self._frame, self._frame_t = self._frame + 1, t
+        else:
+            return
+        self._refresh_display()
+
     def _start_display(self):
-        """Set the display up after EN_B rises (the driver leaves reset) and show the setpoint."""
-        ok = self.display.start() and self.display.show(self.setpoint)
+        """Set the display up after EN_B rises (the driver leaves reset) and show the first item."""
+        self._frame, self._frame_t = 0, now_s()
+        ok = self.display.start()
         if ok:
             self._display_found = True
-        elif self._display_found is None:
+            self._refresh_display()
+            ok = self._display_ok
+        if not ok and self._display_found is None:
             self._display_found = False         # no display on this board: checked again at the next switch-on
         self._display_ok = ok
 

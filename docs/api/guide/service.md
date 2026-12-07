@@ -17,7 +17,7 @@ stops.
             board.poll()
         except LM5176Error as e:
             print("Fault:", e, flush=True)
-        time.sleep(2)
+        time.sleep(1)
     ```
 
 2. Save this as `/etc/systemd/system/lm5176-supply.service`:

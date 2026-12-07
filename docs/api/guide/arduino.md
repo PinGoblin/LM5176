@@ -70,7 +70,7 @@ To use a second bus, pass it to the constructor: `LM5176PowerBoard board(7, 3.3,
 
 | Example | What it does |
 |---|---|
-| Basic | Switches Channel B on at 12 V and prints its state every 2 s |
+| Basic | Switches Channel B on at 12 V and prints its state, including any fault code, every second |
 | SerialControl | Sets the voltage and switches Channel B from the Serial Monitor |
 
 Open them from **File → Examples → PinGoblin_LM5176**. On an Uno, Basic uses about 10 kB of flash
