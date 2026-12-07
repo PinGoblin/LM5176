@@ -167,7 +167,8 @@ class LeaveOneOut:
     """
 
     def __init__(self, **kw):
-        self.__dict__.update(kw)
+        for k, v in kw.items():                  # MicroPython has no __dict__.update
+            setattr(self, k, v)
 
     def __repr__(self):
         return ("LeaveOneOut(%.2f V: error %+.3f %% (limit %.3f %%), R² %.6f, slope %.4f (%+.2f %%))"
