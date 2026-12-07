@@ -145,8 +145,31 @@ def scenario_calibration():
     b3.close()
 
 
+def scenario_diagnose():
+    """The diagnostic report runs and finds a conflict found by unplugging the board."""
+    from pingoblin_lm5176.diagnose import run
+    i2c = MockI2C()
+    board = i2c.dac
+
+    class Other:
+        present = True
+
+        def write(self, buf):
+            pass
+
+        def read(self, n):
+            return bytes([0x11] * n)
+
+    def read(prompt):
+        i2c.devices[0x60] = Other() if prompt.startswith("Unplug") else board
+        return ""
+    rep = run(i2c, read=read, write=lambda line: None, duration_s=0.2, host_checks=False, sleep=lambda s: None)
+    _check(not rep.ok and "0x60" in rep.findings[0][0], "conflict found")
+    _check(board.code == 4095, "DAC unchanged")
+
+
 SCENARIOS = (scenario_first_use, scenario_restart_and_power_cycle, scenario_vlogic_unplugged,
-             scenario_eeprom_rate_limit, scenario_calibration)
+             scenario_eeprom_rate_limit, scenario_calibration, scenario_diagnose)
 
 
 def main():

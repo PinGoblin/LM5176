@@ -65,6 +65,7 @@ nav:
           - MCP4725 DAC: api/reference/mcp4725.md
           - Setpoint display: api/reference/display.md
           - Calibration: api/reference/calibration.md
+          - Diagnostic report: api/reference/diagnose.md
           - EN_B pin: api/reference/pins.md
           - I²C bus and errors: api/reference/bus.md
           - Simulator: api/reference/mock.md

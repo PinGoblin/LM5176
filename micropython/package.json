@@ -17,6 +17,10 @@
       "github:PinGoblin/LM5176/pingoblin_lm5176/calibration.py"
     ],
     [
+      "pingoblin_lm5176/diagnose.py",
+      "github:PinGoblin/LM5176/pingoblin_lm5176/diagnose.py"
+    ],
+    [
       "pingoblin_lm5176/bus.py",
       "github:PinGoblin/LM5176/pingoblin_lm5176/bus.py"
     ],
