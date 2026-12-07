@@ -129,17 +129,19 @@ def summary(w):
 
 ROWS = [
     ('2 pt 6, 30', [6, 30], 'linear'),
-    ('2 pt 8, 28', [8, 28], 'linear'),
-    ('2 pt 9, 28 (chosen)', [9, 28], 'linear'),
+    ('2 pt 9, 28', [9, 28], 'linear'),
+    ('2 pt 8, 29 (chosen: first two)', [8, 29], 'linear'),
     ('3 pt 6, 18, 30 quadratic', [6, 18, 30], 'quad'),
-    ('3 pt 6, 18, 30 piecewise', [6, 18, 30], 'pwl'),
-    ('3 pt 7, 18, 29 quadratic', [7, 18, 29], 'quad'),
-    ('3 pt 7, 20, 29 quadratic (chosen)', [7, 20, 29], 'quad'),
+    ('3 pt 7, 20, 29 quadratic', [7, 20, 29], 'quad'),
+    ('3 pt 8, 20, 29 quadratic (chosen: + 20)', [8, 20, 29], 'quad'),
     ('4 pt 6, 12, 24, 30 cubic', [6, 12, 24, 30], 'cubic'),
-    ('4 pt 6, 14, 22, 30 cubic', [6, 14, 22, 30], 'cubic'),
-    ('4 pt 6, 14, 24, 30 cubic (chosen)', [6, 14, 24, 30], 'cubic'),
+    ('4 pt 6, 14, 24, 30 cubic', [6, 14, 24, 30], 'cubic'),
+    ('4 pt 8, 13, 20, 29 cubic', [8, 13, 20, 29], 'cubic'),
+    ('4 pt 8, 13, 20, 29 least-squares quadratic (chosen: + 13)', [8, 13, 20, 29], 'quad'),
 ]
-CHOSEN = [([9, 28], 'linear'), ([7, 20, 29], 'quad'), ([6, 14, 24, 30], 'cubic')]
+# The library takes readings in order 8, 29, 20, 13 V and fits a line through 2, a least-squares
+# quadratic through 3 or more; each step must be at least as good as the last.
+CHOSEN = [([8, 29], 'linear'), ([8, 20, 29], 'quad'), ([8, 13, 20, 29], 'quad')]
 SETTINGS = (6, 9, 12, 15, 18, 21, 24, 27, 30)
 
 
@@ -160,35 +162,39 @@ def search(sub, meter_kind):
             print('    %-18s %.3f / %.3f V' % (pts, m, p))
 
 def screen_study(n_boards=3000, n_errors=600):
-    """False flags on real boards, and how often one wrong reading of each size is detected and
-    identified by pingoblin_lm5176.calibration.screen()."""
+    """False flags on real boards, and how often one wrong reading of each size is flagged and
+    identified by pingoblin_lm5176.calibration.screen(), for 2 to 5 readings taken in the
+    library's order (8, 29, 20, 13, then 24 V)."""
     import os
     import sys
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    from pingoblin_lm5176.calibration import screen, ROUTINES
+    from pingoblin_lm5176.calibration import screen
     rng = np.random.default_rng(1)
     b = boards(n_boards)
+    order = [8, 29, 20, 13, 24]
     for mk in ('good (0.1 % + 2 x 10 mV)', 'typical (0.5 % + 2 x 10 mV)'):
         print('Screening, meter', mk)
-        for n in (2, 3, 4):
-            codes = nominal_code(np.array(ROUTINES[n]))
+        for n in (2, 3, 4, 5):
+            codes = nominal_code(np.array(order[:n], float))
             x = nominal_v(codes)
             y = meter(true_v(b, codes[None, :].repeat(n_boards, 0)), mk)
-            false = sum(1 for k in range(n_boards) if screen(list(zip(x, y[k]))))
-            line = '  %d points: false flags %.2f %%;' % (n, 100.0 * false / n_boards)
+            false = sum(1 for k in range(n_boards) if screen(list(zip(x, y[k])), VL))
+            line = '  %d readings: false flags %.2f %%;' % (n, 100.0 * false / n_boards)
             for e in (0.1, 0.2, 0.3, 0.5, 1.0):
                 det = ident = wrong = 0
                 for k in range(n_errors):
                     i = rng.integers(n)
                     yy = y[k].copy()
                     yy[i] += e * rng.choice([-1, 1])
-                    f = screen(list(zip(x, yy)))
-                    det += bool(f)
+                    f = screen(list(zip(x, yy)), VL)
+                    hit = [g for g in f if abs(g.setting - x[i]) < 1e-6]
+                    det += bool(hit)
                     if len(f) == 1:
-                        ok = abs(f[0].setting - x[i]) < 1e-6
-                        ident += ok
-                        wrong += not ok
-                line += ' %.1f V: detected %d %%, identified %d %%, wrong %d %%;' % (
+                        ident += bool(hit)
+                        wrong += not hit
+                    elif f and not hit:
+                        wrong += 1
+                line += ' %.1f V: flagged %d %%, alone %d %%, wrong %d %%;' % (
                     e, 100 * det // n_errors, 100 * ident // n_errors, 100 * wrong // n_errors)
             print(line)
 

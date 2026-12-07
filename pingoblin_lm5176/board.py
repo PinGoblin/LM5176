@@ -564,21 +564,21 @@ class PowerBoard:
     def calibrate(self, readings, check=True):
         """Apply and save a calibration from meter readings of Channel B.
 
-        Take the readings at J2, with no load, at the settings in
-        [`ROUTINES`][pingoblin_lm5176.calibration.ROUTINES] (3 points recommended: 7, 20
-        and 29 V), after [`clear_calibration()`][pingoblin_lm5176.board.PowerBoard.clear_calibration].
-        The interactive [`calibration.run()`][pingoblin_lm5176.calibration.run] does all of this
-        and asks again for any reading that is flagged.
+        Take the readings at J2, with no load, after
+        [`clear_calibration()`][pingoblin_lm5176.board.PowerBoard.clear_calibration], at the
+        settings in [`SEQUENCE`][pingoblin_lm5176.calibration.SEQUENCE]: 8 and 29 V, then 20 and
+        13 V for higher accuracy. The interactive [`calibration.run()`][pingoblin_lm5176.calibration.run]
+        does all of this and asks again for any reading that is flagged.
 
-        The readings are screened first (see [`screen()`][pingoblin_lm5176.calibration.screen]),
-        against the board's worst-case limits and against the calibration being replaced. A
-        flagged reading is not used: if the other readings still span at least 10 V and pass,
+        The readings are screened first (see [`screen()`][pingoblin_lm5176.calibration.screen]):
+        a reading outside 120 % of the expected range, or a clear outlier in the leave-one-out
+        test, is flagged. A flagged reading is not used: if the other readings still span at least 10 V and pass,
         the calibration is made from them and a warning names the reading left out; otherwise
         nothing changes and `CalibrationError` is raised. The present setting is re-applied
         with the new calibration.
 
         Args:
-            readings: 2 to 4 pairs `(setting, reading)` in volts.
+            readings: 2 to 6 pairs `(setting, reading)` in volts.
             check: `False` to skip the screening (for readings already screened and confirmed).
 
         Returns:
@@ -591,20 +591,20 @@ class PowerBoard:
         Example:
             ```python
             board.clear_calibration()
-            # ... set 9 V and 28 V in turn and read a meter on J2 ...
-            board.calibrate([(9.0, 8.81), (28.0, 27.61)])
+            # ... set 8 V and 29 V in turn and read a meter on J2 ...
+            board.calibrate([(8.0, 7.82), (29.0, 28.61)])
             ```
         """
         pts = [(voltage_for_code(code_for_voltage(x, self.vlogic), self.vlogic), float(y)) for x, y in readings]
         if check:
-            flags = screen(pts, self.vlogic, self._cal)
+            flags = screen(pts, self.vlogic)
             if flags:
                 left_out = set(round(f.setting, 3) for f in flags)
                 rest = [p for p in pts if round(p[0], 3) not in left_out]
                 ok = len(rest) >= 2 and rest[-1][0] - rest[0][0] >= 10.0 - _TOL if rest else False
                 if ok:
                     rest.sort()
-                    ok = rest[-1][0] - rest[0][0] >= 10.0 - _TOL and not screen(rest, self.vlogic, self._cal)
+                    ok = rest[-1][0] - rest[0][0] >= 10.0 - _TOL and not screen(rest, self.vlogic)
                 if not ok:
                     raise CalibrationError("calibration rejected, nothing changed: %s. Check that no load is "
                                            "connected and the meter is on DC volts at J2, then repeat"

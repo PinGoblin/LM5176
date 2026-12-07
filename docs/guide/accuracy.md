@@ -32,28 +32,30 @@ at J2 differs slightly from the setting. The table shows the voltage for each se
 
 ## After calibration
 
-[Calibrating Channel B](calibration.md) measures the output at two to four settings with a
-meter and corrects every later setting. The table shows the result with a meter accurate to
-±(0.1 % + 2 digits) on a 0.01 V scale, with no load.
+[Calibrating Channel B](calibration.md) measures the output with a meter at 8 V and 29 V, and
+optionally at more settings, and corrects every later setting. The table shows the result with
+a meter accurate to ±(0.1 % + 2 digits) on a 0.01 V scale, with no load.
 
-| Setting (V) | Expected average (V) | 2-point difference (V) | 3-point difference (V) | 4-point difference (V) |
+| Setting (V) | Expected average (V) | 2 readings: difference (V) | 3 readings: difference (V) | 4 readings: difference (V) |
 |---|---|---|---|---|
-| 6 | 6.00 | ±0.06 | ±0.04 | ±0.03 |
-| 9 | 9.00 | ±0.03 | ±0.04 | ±0.04 |
-| 12 | 12.00 | ±0.05 | ±0.05 | ±0.04 |
-| 15 | 15.00 | ±0.07 | ±0.05 | ±0.04 |
-| 18 | 18.00 | ±0.08 | ±0.04 | ±0.04 |
-| 21 | 21.00 | ±0.08 | ±0.04 | ±0.05 |
-| 24 | 24.00 | ±0.07 | ±0.05 | ±0.05 |
-| 27 | 27.00 | ±0.05 | ±0.06 | ±0.05 |
-| 30 | 30.00 | ±0.08 | ±0.06 | ±0.05 |
+| 6 | 6.00 | ±0.05 | ±0.06 | ±0.06 |
+| 9 | 9.00 | ±0.04 | ±0.03 | ±0.03 |
+| 12 | 12.00 | ±0.06 | ±0.04 | ±0.03 |
+| 15 | 15.00 | ±0.08 | ±0.05 | ±0.04 |
+| 18 | 18.00 | ±0.09 | ±0.04 | ±0.04 |
+| 21 | 21.00 | ±0.09 | ±0.04 | ±0.05 |
+| 24 | 24.00 | ±0.08 | ±0.05 | ±0.06 |
+| 27 | 27.00 | ±0.07 | ±0.05 | ±0.05 |
+| 30 | 30.00 | ±0.06 | ±0.06 | ±0.06 |
 
-| Calibration | Settings (V) | Time | Largest difference over 6–30 V, average board (V) | Largest difference over 6–30 V, almost every board (V) |
+| Readings | Settings (V), in order | Time | Largest difference over 6–30 V, average board (V) | Largest difference over 6–30 V, almost every board (V) |
 |---|---|---|---|---|
-| 2-point | 9, 28 | about 1.5 min | ±0.04 | ±0.08 |
-| 3-point | 7, 20, 29 | about 2 min | ±0.03 | ±0.06 |
-| 4-point | 6, 14, 24, 30 | about 2.5 min | ±0.03 | ±0.05 |
+| 2 | 8, 29 | about 1 min | ±0.04 | ±0.09 |
+| 3 | 8, 29, then 20 | about 1.5 min | ±0.03 | ±0.06 |
+| 4 | 8, 29, 20, then 13 | about 2 min | ±0.03 | ±0.07 |
 
+- A third reading improves the accuracy. A fourth adds little accuracy, but lets a reading that
+  does not fit be identified and left out.
 - The result can be no more accurate than the meter. With a meter accurate to ±(0.5 % + 2 digits)
   the difference after calibration is up to about ±0.17 V, whichever calibration is used.
 - A board whose highest output is below 30 V runs at its highest voltage when set above it, and
@@ -62,7 +64,7 @@ meter and corrects every later setting. The table shows the result with a meter 
 ## Graphs
 
 Each graph shows the voltage measured at J2 against the setting, before and after a
-3-point calibration. The line is the average board; the shaded band holds almost every board
+calibration with 3 readings. The line is the average board; the shaded band holds almost every board
 (99.7 %). The small graph shows the same results as the difference from the setting, where the
 two bands can be told apart. VLOGIC is the host's logic voltage: 3.3 V for a Raspberry Pi, Pico
 or ESP32, 5 V for an Arduino Uno, Nano or Mega.

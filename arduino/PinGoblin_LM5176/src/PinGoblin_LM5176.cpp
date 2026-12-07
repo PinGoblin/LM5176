@@ -60,10 +60,13 @@ const char MSG_LIMITED[] PROGMEM =
     "LM5176 A2: this board's highest Channel B voltage (calibrated) is below the setting: it runs at its "
     "highest voltage. Set a lower voltage to clear this";
 const char MSG_CAL[] PROGMEM =
-    "LM5176: calibration rejected: give 2-4 readings, settings at least 3 V apart and spanning 10 V, each "
+    "LM5176: calibration rejected: give 2-6 readings, settings at least 3 V apart and spanning 10 V, each "
     "reading within 2 V of its setting and rising with it. Check the meter (DC volts, at J2) and repeat";
+/* Calibration screening, as in the Python library (pingoblin_lm5176/calibration.py). */
 const float CAL_MAX_CORRECTION = 2.0f, CAL_MIN_GAP = 3.0f, CAL_MIN_SPAN = 10.0f;
-const float CAL_METER_GAIN = 0.005f, CAL_METER_COUNTS = 0.03f, CAL_FLAG_RESIDUAL = 0.10f;  /* as in Python */
+const float CAL_RANGE_FACTOR = 1.2f;   /* asked again outside 120 % of the expected range */
+const float CAL_LOO_FACTOR = 0.5f;     /* leave-one-out limit, x (DAC non-linearity + meter counts) */
+const float CAL_METER_GAIN = 0.005f, CAL_METER_COUNTS = 0.03f;
 const char MSG_CAL_FLAGGED[] PROGMEM =
     "LM5176: calibration rejected: a reading does not fit (see calibrationFlags()). Read the flagged "
     "settings again with no load on J2. Nothing was changed";
@@ -71,16 +74,74 @@ const char MSG_CAL_DROPPED[] PROGMEM =
     "LM5176: a calibration reading did not fit and was not used (see calibrationFlags()); calibrated "
     "from the others";
 
-/* Value at x of the polynomial through n points (Lagrange form). */
-float interpolate(const float *xs, const float *ys, uint8_t n, float x) {
-  float total = 0.0f;
-  for (uint8_t i = 0; i < n; i++) {
-    float term = ys[i];
-    for (uint8_t j = 0; j < n; j++)
-      if (j != i) term *= (x - xs[j]) / (xs[i] - xs[j]);
-    total += term;
+/* Calibration curve a + b t + c t^2, t = (x - 18) / 12. */
+static float calCurve(const float *k, float x) {
+  float t = (x - 18.0f) / 12.0f;
+  return k[0] + t * (k[1] + t * k[2]);
+}
+
+/* A line through 2 points; a least-squares quadratic through 3 or more. */
+static void calFit(const float *xs, const float *ys, uint8_t n, float *k) {
+  float ts[LM5176_MAX_CAL_POINTS];
+  for (uint8_t i = 0; i < n; i++) ts[i] = (xs[i] - 18.0f) / 12.0f;
+  if (n == 2) {
+    k[1] = (ys[1] - ys[0]) / (ts[1] - ts[0]);
+    k[0] = ys[0] - k[1] * ts[0];
+    k[2] = 0;
+    return;
   }
-  return total;
+  float sp[5] = {0, 0, 0, 0, 0}, r[3] = {0, 0, 0};
+  for (uint8_t i = 0; i < n; i++) {
+    float p = 1;
+    for (uint8_t j = 0; j < 5; j++) {
+      sp[j] += p;
+      if (j < 3) r[j] += p * ys[i];
+      p *= ts[i];
+    }
+  }
+  float m[3][4] = {{sp[0], sp[1], sp[2], r[0]}, {sp[1], sp[2], sp[3], r[1]}, {sp[2], sp[3], sp[4], r[2]}};
+  for (uint8_t i = 0; i < 3; i++) {
+    uint8_t piv = i;
+    for (uint8_t q = i + 1; q < 3; q++)
+      if (fabs(m[q][i]) > fabs(m[piv][i])) piv = q;
+    for (uint8_t c = 0; c < 4; c++) {
+      float t = m[i][c]; m[i][c] = m[piv][c]; m[piv][c] = t;
+    }
+    for (uint8_t q = i + 1; q < 3; q++) {
+      float f = m[q][i] / m[i][i];
+      for (uint8_t c = i; c < 4; c++) m[q][c] -= f * m[i][c];
+    }
+  }
+  for (int8_t i = 2; i >= 0; i--) {
+    float v = m[i][3];
+    for (uint8_t c = (uint8_t)(i + 1); c < 3; c++) v -= m[i][c] * k[c];
+    k[i] = v / m[i][i];
+  }
+}
+
+/* Least-squares line: slope, intercept and R^2. */
+static void calLine(const float *xs, const float *ys, uint8_t n, float *k, float *c, float *r2) {
+  float mx = 0, my = 0;
+  for (uint8_t i = 0; i < n; i++) {
+    mx += xs[i];
+    my += ys[i];
+  }
+  mx /= n;
+  my /= n;
+  float sxx = 0, sxy = 0, stot = 0;
+  for (uint8_t i = 0; i < n; i++) {
+    sxx += (xs[i] - mx) * (xs[i] - mx);
+    sxy += (xs[i] - mx) * (ys[i] - my);
+    stot += (ys[i] - my) * (ys[i] - my);
+  }
+  *k = sxy / sxx;
+  *c = my - *k * mx;
+  float sres = 0;
+  for (uint8_t i = 0; i < n; i++) {
+    float e = ys[i] - (*k * xs[i] + *c);
+    sres += e * e;
+  }
+  *r2 = stot > 0 ? 1.0f - sres / stot : 1.0f;
 }
 
 const char MSG_BRIGHTNESS[] PROGMEM = "LM5176: display brightness must be 0.5-5.0 mA. Nothing was changed";
@@ -127,7 +188,7 @@ float LM5176PowerBoard::savedSetpoint() const { return volts(savedCode_); }
 /* Channel B voltage of a DAC code: calibrated if there is a calibration. */
 float LM5176PowerBoard::volts(uint16_t code) const {
   float v = voltageForCode(code, vlogic_);
-  return calN_ ? interpolate(calX_, calY_, calN_, v) : v;
+  return calN_ ? calCurve(calK_, v) : v;
 }
 
 bool LM5176PowerBoard::inRange(uint16_t code) const {
@@ -157,147 +218,125 @@ uint16_t LM5176PowerBoard::codeFor(float v, bool &limited) const {
   return (fabs(volts(lo) - v) <= fabs(volts(hi) - v)) ? lo : hi;
 }
 
-/* Worst-case Channel B voltage range at a nominal setting, over every combination of the
- * datasheet limits (VREF 1.5 %, resistors 1 %, DAC gain 2 % and offset 0.75 % FS, INL 14.5 LSB),
- * as in the Python library. Also returns the range of the slope between two settings. */
-void LM5176PowerBoard::cornerRange(const float *xs, uint8_t n, float *lo, float *hi, float *slo, float *shi) const {
-  const float lim[7] = {0.012f, 0.01f, 0.01f, 0.01f, 0.02f, 0.0075f, 14.5f};
-  for (uint8_t i = 0; i < n; i++) {
-    lo[i] = 1e9f;
-    hi[i] = -1e9f;
-  }
-  *slo = 1e9f;
-  *shi = -1e9f;
-  for (uint8_t k = 0; k < 128; k++) {
-    float p[7];
-    for (uint8_t i = 0; i < 7; i++) p[i] = (k >> i) & 1 ? lim[i] : -lim[i];
-    float vref = VREF + p[0], ru = R_UP * (1 + p[1]), rd = R_DOWN * (1 + p[2]), ri = R_INJ * (1 + p[3]);
-    float first = 0, last = 0;
-    for (uint8_t i = 0; i < n; i++) {
-      float x = xs[i] < V_MIN ? V_MIN : (xs[i] > V_MAX ? V_MAX : xs[i]);
-      uint16_t c = codeForVoltage(x, vlogic_);
-      float vdac = (c * (1 + p[4]) + p[6]) * vlogic_ / 4096.0f + p[5] * vlogic_;
-      if (vdac < 0) vdac = 0;
-      float v = vref + ru * (vref / rd + (vref - vdac) / ri);
-      if (v < lo[i]) lo[i] = v;
-      if (v > hi[i]) hi[i] = v;
-      if (i == 0) first = v;
-      last = v;
-    }
-    float sl = (last - first) / (xs[n - 1] - xs[0]);
-    if (sl < *slo) *slo = sl;
-    if (sl > *shi) *shi = sl;
-  }
+/* Expected Channel B voltage at a setting on an uncalibrated board: every part typical for the
+ * average; each datasheet limit as 3 sigma, combined by root-sum-square, for the range. The same
+ * figures as the Channel B accuracy table. */
+static float calOutput(uint16_t code, float vlogic, const float *p) {
+  float vdac = (code * (1 + p[4]) + p[6]) * vlogic / 4096.0f + p[5] * vlogic;
+  if (vdac < 0) vdac = 0;
+  typedef LM5176PowerBoard B;
+  float vref = B::VREF + p[0], ru = B::R_UP * (1 + p[1]), rd = B::R_DOWN * (1 + p[2]), ri = B::R_INJ * (1 + p[3]);
+  return vref + ru * (vref / rd + (vref - vdac) / ri);
 }
 
-/* Least-squares line through the points: residuals, and for each point the sum of the absolute
- * coefficients of its residual (the worst-case gain from an error on every reading). */
-static void lineResiduals(const float *xs, const float *ys, uint8_t n, float *res, float *gain) {
-  float mx = 0;
-  for (uint8_t i = 0; i < n; i++) mx += xs[i];
-  mx /= n;
-  float sxx = 0;
-  for (uint8_t i = 0; i < n; i++) sxx += (xs[i] - mx) * (xs[i] - mx);
-  for (uint8_t i = 0; i < n; i++) {
-    res[i] = 0;
-    if (gain) gain[i] = 0;
-    for (uint8_t j = 0; j < n; j++) {
-      float m = (i == j ? 1.0f : 0.0f) - (1.0f / n + (xs[i] - mx) * (xs[j] - mx) / sxx);
-      res[i] += m * ys[j];
-      if (gain) gain[i] += fabs(m);
-    }
+void LM5176PowerBoard::expectedRange(float setting, float *average, float *low, float *high) const {
+  const float typ[7] = {0, 0, 0, 0, -0.001f, 0.0002f, 0};
+  const float lim[7] = {0.012f, 0.01f, 0.01f, 0.01f, 0.02f, 0.0075f, 14.5f};
+  float x = setting < V_MIN ? V_MIN : (setting > V_MAX ? V_MAX : setting);
+  uint16_t code = codeForVoltage(x, vlogic_);
+  float centre = calOutput(code, vlogic_, typ), var = 0;
+  for (uint8_t i = 0; i < 7; i++) {
+    float p[7];
+    for (uint8_t j = 0; j < 7; j++) p[j] = typ[j];
+    p[i] += lim[i];
+    float d = (calOutput(code, vlogic_, p) - centre) / 3.0f;
+    var += d * d;
   }
+  float s3 = 3.0f * sqrt(var);
+  *average = centre;
+  *low = centre - s3;
+  *high = centre + s3;
 }
 
 uint8_t LM5176PowerBoard::screenCalibration(const float settings[], const float readings[], uint8_t n,
-                                            uint8_t confirmed, uint8_t *impossible) const {
-  uint8_t flags = 0, hard = 0;
-  if (impossible) *impossible = 0;
-  if (n < 2 || n > 4) return 0;
-  /* sorted copies; idx maps back to the caller's order */
-  float xs[4], ys[4];
-  uint8_t idx[4];
+                                            uint8_t confirmed) const {
+  if (n < 2 || n > LM5176_MAX_CAL_POINTS) return 0;
+  float xs[LM5176_MAX_CAL_POINTS], ys[LM5176_MAX_CAL_POINTS];
   for (uint8_t i = 0; i < n; i++) {
     xs[i] = voltageForCode(codeForVoltage(settings[i], vlogic_), vlogic_);
     ys[i] = readings[i];
-    idx[i] = i;
   }
-  for (uint8_t i = 1; i < n; i++)
-    for (uint8_t j = i; j > 0 && xs[j] < xs[j - 1]; j--) {
-      float t = xs[j]; xs[j] = xs[j - 1]; xs[j - 1] = t;
-      t = ys[j]; ys[j] = ys[j - 1]; ys[j - 1] = t;
-      uint8_t u = idx[j]; idx[j] = idx[j - 1]; idx[j - 1] = u;
-    }
-  float lo[4], hi[4], slo, shi;
-  cornerRange(xs, n, lo, hi, &slo, &shi);
-  float inl = 14.5f * vlogic_ / 4096.0f * R_UP / R_INJ;
-  float scale = 0.4f + 0.6f * vlogic_ / 3.3f;
-  /* 1. plausible */
+  /* a. outside 120 % of the expected range */
+  uint8_t flags = 0;
   for (uint8_t i = 0; i < n; i++) {
-    float l = lo[i] * (1 - CAL_METER_GAIN) - CAL_METER_COUNTS, h = hi[i] * (1 + CAL_METER_GAIN) + CAL_METER_COUNTS;
-    if (isnan(ys[i]) || ys[i] < l || ys[i] > h) hard |= (uint8_t)(1 << idx[i]);
+    float a, lo, hi;
+    expectedRange(xs[i], &a, &lo, &hi);
+    float l = a - CAL_RANGE_FACTOR * (a - lo), h = a + CAL_RANGE_FACTOR * (hi - a);
+    if (isnan(ys[i]) || ys[i] < l || ys[i] > h) flags |= (uint8_t)(1 << i);
   }
-  if (!hard) {
-    /* 2. gain */
-    float span = xs[n - 1] - xs[0];
-    float margin = (2 * inl + 2 * CAL_METER_COUNTS) / span + CAL_METER_GAIN;
-    float slope = (ys[n - 1] - ys[0]) / span;
-    if (slope < slo - margin || slope > shi + margin) {
-      hard = (uint8_t)((1 << n) - 1);
-    } else if (n >= 3) {
-      /* 3. consistent: each reading close to a straight line through the others */
-      float res[4], g[4];
-      lineResiduals(xs, ys, n, res, g);
-      float limit = CAL_FLAG_RESIDUAL * scale, worst = 0;
-      bool beyond = false;
-      for (uint8_t i = 0; i < n; i++) {
-        if (fabs(res[i]) > worst) worst = fabs(res[i]);
-        if (fabs(res[i]) > inl * g[i] + 2 * CAL_METER_COUNTS) beyond = true;
+  flags &= (uint8_t)~confirmed;
+  if (flags || n < 3) return flags;
+  /* b. leave one out: drop each reading, fit a line through the others */
+  float base = 14.5f * vlogic_ / 4096.0f * R_UP / R_INJ + CAL_METER_COUNTS;
+  float a6, l6, h6, a30, l30, h30;
+  expectedRange(6.0f, &a6, &l6, &h6);
+  expectedRange(30.0f, &a30, &l30, &h30);
+  float slo = ((a30 - CAL_RANGE_FACTOR * (a30 - l30)) - (a6 + CAL_RANGE_FACTOR * (h6 - a6))) / 24.0f - CAL_METER_GAIN;
+  float shi = ((a30 + CAL_RANGE_FACTOR * (h30 - a30)) - (a6 - CAL_RANGE_FACTOR * (a6 - l6))) / 24.0f + CAL_METER_GAIN;
+  uint8_t over = 0, ok = 0;
+  float ss[LM5176_MAX_CAL_POINTS];
+  for (uint8_t i = 0; i < n; i++) {
+    float rx[LM5176_MAX_CAL_POINTS], ry[LM5176_MAX_CAL_POINTS];
+    uint8_t m = 0;
+    for (uint8_t j = 0; j < n; j++)
+      if (j != i) {
+        rx[m] = xs[j];
+        ry[m++] = ys[j];
       }
-      if (worst > limit) {
-        int8_t culprit = -1;
-        uint8_t found = 0;
-        if (n == 4) {
-          for (uint8_t i = 0; i < 4; i++) {
-            float rx[3], ry[3], r3[3];
-            uint8_t m = 0;
-            for (uint8_t j = 0; j < 4; j++)
-              if (j != i) {
-                rx[m] = xs[j];
-                ry[m++] = ys[j];
-              }
-            lineResiduals(rx, ry, 3, r3, nullptr);
-            float w = 0;
-            for (uint8_t j = 0; j < 3; j++)
-              if (fabs(r3[j]) > w) w = fabs(r3[j]);
-            if (w <= limit / 2) {
-              culprit = (int8_t)i;
-              found++;
-            }
-          }
-        }
-        uint8_t set = (found == 1) ? (uint8_t)(1 << idx[culprit]) : (uint8_t)((1 << n) - 1);
-        flags |= set;
-        if (beyond) hard |= set;
-      }
+    float k, c, r2;
+    calLine(rx, ry, m, &k, &c, &r2);
+    float mx = 0;
+    for (uint8_t j = 0; j < m; j++) mx += rx[j];
+    mx /= m;
+    float sxx = 0;
+    for (uint8_t j = 0; j < m; j++) sxx += (rx[j] - mx) * (rx[j] - mx);
+    float wsum = 0, my = 0, stot = 0;
+    for (uint8_t j = 0; j < m; j++) {
+      wsum += fabs(1.0f / m + (xs[i] - mx) * (rx[j] - mx) / sxx);
+      my += ry[j];
+    }
+    my /= m;
+    ss[i] = 0;
+    for (uint8_t j = 0; j < m; j++) {
+      float e = ry[j] - (k * rx[j] + c);
+      ss[i] += e * e;
+      stot += (ry[j] - my) * (ry[j] - my);
+    }
+    if (fabs(ys[i] - (k * xs[i] + c)) <= CAL_LOO_FACTOR * base * (1.0f + wsum)) continue;
+    over |= (uint8_t)(1 << i);
+    bool fits = k >= slo && k <= shi;
+    if (fits && m >= 3 && r2 < 1.0f - m * (CAL_LOO_FACTOR * base) * (CAL_LOO_FACTOR * base) / stot) fits = false;
+    if (fits) ok |= (uint8_t)(1 << i);
+  }
+  if (!over) return 0;
+  /* a clear outlier: the only one whose removal leaves readings that fit, or (4 or more
+   * readings) one whose removal fits at least 4 times better than any other's */
+  int8_t best = -1, second = -1;
+  for (uint8_t i = 0; i < n; i++) {
+    if (!(ok & (1 << i))) continue;
+    if (best < 0 || ss[i] < ss[best]) {
+      second = best;
+      best = (int8_t)i;
+    } else if (second < 0 || ss[i] < ss[second]) {
+      second = (int8_t)i;
     }
   }
-  flags = (uint8_t)((flags & ~confirmed) | hard);
-  if (impossible) *impossible = hard;
-  return flags;
+  if (best >= 0 && (second < 0 || (n - 1 >= 3 && ss[second] >= 4.0f * ss[best])))
+    return (uint8_t)((1 << best) & ~confirmed);
+  return (uint8_t)(over & ~confirmed);
 }
 
 bool LM5176PowerBoard::setCalibration(const float settings[], const float readings[], uint8_t n, uint8_t confirmed) {
   lastError_ = LM5176_OK;
   message_ = nullptr;
   calFlags_ = 0;
-  if (n < 2 || n > 4) {
+  if (n < 2 || n > LM5176_MAX_CAL_POINTS) {
     setError(LM5176_CONFIG, fs(MSG_CAL));
     return false;
   }
   uint8_t flags = screenCalibration(settings, readings, n, confirmed);
   calFlags_ = flags;
-  float xs[4], ys[4];
+  float xs[LM5176_MAX_CAL_POINTS], ys[LM5176_MAX_CAL_POINTS];
   uint8_t m = 0;
   for (uint8_t i = 0; i < n; i++)
     if (!(flags & (1 << i))) {
@@ -309,14 +348,16 @@ bool LM5176PowerBoard::setCalibration(const float settings[], const float readin
     return false;
   }
   if (!applyCalibration(xs, ys, m)) return false;
-  if (flags) setError(LM5176_CONFIG, fs(MSG_CAL_DROPPED));   /* warning: the calibration was made */
-  if (flags) lastError_ = LM5176_OK;
+  if (flags) {
+    setError(LM5176_CONFIG, fs(MSG_CAL_DROPPED));   /* a warning: the calibration was made */
+    lastError_ = LM5176_OK;
+  }
   return true;
 }
 
 bool LM5176PowerBoard::applyCalibration(const float settings[], const float readings[], uint8_t n) {
-  float xs[4], ys[4];
-  bool ok = n >= 2 && n <= 4;
+  float xs[LM5176_MAX_CAL_POINTS], ys[LM5176_MAX_CAL_POINTS];
+  bool ok = n >= 2 && n <= LM5176_MAX_CAL_POINTS;
   for (uint8_t i = 0; ok && i < n; i++) {
     if (isnan(settings[i]) || isnan(readings[i])) ok = false;
     else {
@@ -334,9 +375,11 @@ bool LM5176PowerBoard::applyCalibration(const float settings[], const float read
   for (uint8_t i = 1; ok && i < n; i++)
     if (xs[i] - xs[i - 1] < CAL_MIN_GAP) ok = false;
   if (ok && xs[n - 1] - xs[0] < CAL_MIN_SPAN) ok = false;
+  float k[3] = {0, 0, 0};
+  if (ok) calFit(xs, ys, n, k);
   float prev = 0.0f;
   for (float x = 3.0f; ok && x <= 31.0f; x += 0.25f) {   /* must rise with the setting */
-    float y = interpolate(xs, ys, n, x);
+    float y = calCurve(k, x);
     if (x > 3.0f && y <= prev) ok = false;
     prev = y;
   }
@@ -345,10 +388,7 @@ bool LM5176PowerBoard::applyCalibration(const float settings[], const float read
     return false;
   }
   float target = calN_ || inRange(code_) ? setpoint() : -1.0f;
-  for (uint8_t i = 0; i < n; i++) {
-    calX_[i] = xs[i];
-    calY_[i] = ys[i];
-  }
+  for (uint8_t i = 0; i < 3; i++) calK_[i] = k[i];
   calN_ = n;
   if (target >= V_MIN - 0.01f && target <= V_MAX + 0.01f && adopted_) {
     return setVoltage(target < V_MIN ? V_MIN : (target > V_MAX ? V_MAX : target));

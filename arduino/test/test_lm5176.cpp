@@ -467,7 +467,7 @@ static void test_calibration() {
   const float close[3] = {8.0f, 10.0f, 28.0f}, closer[3] = {8.0f, 10.0f, 28.0f};
   CHECK(!board.setCalibration(close, closer, 3));
   CHECK(!board.setCalibration(pts, rd, 1));
-  CHECK(!board.setCalibration(pts, rd, 5));
+  CHECK(!board.setCalibration(pts, rd, 7));
   /* clearing leaves the output where it is */
   float before = actual(bowed, 3.3f);
   board.clearCalibration();
@@ -514,7 +514,7 @@ static void test_calibration_limit_a2() {
   CHECK(Wire.disp.text() == "24");
 }
 
-static float high(float v) { return 1.02f * v + 0.3f; }
+static float high(float v) { return 1.012f * v + 0.2f; }
 
 static void test_calibration_high_board_reaches_6v() {
   mock::reset();
@@ -535,45 +535,71 @@ static void test_calibration_high_board_reaches_6v() {
   CHECK(board.outputOn());
 }
 
+static float nominalOf(float v) { return B::voltageForCode(B::codeForVoltage(v, 3.3f), 3.3f); }
+
 static void test_calibration_screening() {
   mock::reset();
   B board(EN, 3.3f);
   CHECK(board.begin());
-  const float s3[3] = {7.0f, 20.0f, 29.0f};
-  float r3[3];
-  for (int i = 0; i < 3; i++) r3[i] = bowed(B::voltageForCode(B::codeForVoltage(s3[i], 3.3f), 3.3f));
-  CHECK(board.screenCalibration(s3, r3, 3) == 0);
-  /* a typo in one of three: the set is flagged, nothing changes */
-  float t3[3] = {r3[0], r3[1] + 0.36f, r3[2]};
-  CHECK(board.screenCalibration(s3, t3, 3) == 0x07);
-  CHECK(!board.setCalibration(s3, t3, 3));
-  CHECK(board.calibrationFlags() == 0x07);
-  CHECK(!board.calibrated());
-  /* an impossible reading is left out when the others still span 10 V */
-  float i3[3] = {r3[0], 23.0f, r3[2]};
-  uint8_t imp = 0;
-  CHECK(board.screenCalibration(s3, i3, 3, 0x02, &imp) == 0x02);
-  CHECK(imp == 0x02);                        /* confirming does not make it usable */
-  CHECK(board.setCalibration(s3, i3, 3));
-  CHECK(board.calibrationFlags() == 0x02);
-  CHECK(board.calibrated());
-  /* a typo in an inner reading of four is identified and left out */
-  const float s4[4] = {6.0f, 14.0f, 24.0f, 30.0f};
+  float a, lo, hi;
+  board.expectedRange(6.0f, &a, &lo, &hi);   /* the accuracy table: 6.03, 5.26-6.79 V */
+  NEAR(a, 6.025, 0.005);
+  NEAR(lo, 5.264, 0.005);
+  NEAR(hi, 6.786, 0.005);
+  const float s4[4] = {8.0f, 29.0f, 20.0f, 13.0f};
   float r4[4];
-  for (int i = 0; i < 4; i++) r4[i] = bowed(B::voltageForCode(B::codeForVoltage(s4[i], 3.3f), 3.3f));
-  r4[1] += 0.5f;
-  CHECK(board.screenCalibration(s4, r4, 4) == 0x02);
-  CHECK(board.setCalibration(s4, r4, 4));
-  CHECK(board.calibrationFlags() == 0x02);
-  /* a gain no board can have */
-  const float s2[2] = {9.0f, 28.0f}, g2[2] = {9.9f, 27.2f};
-  CHECK(board.screenCalibration(s2, g2, 2) == 0x03);
+  for (int i = 0; i < 4; i++) r4[i] = bowed(nominalOf(s4[i]));
+  CHECK(board.screenCalibration(s4, r4, 2) == 0);
+  CHECK(board.screenCalibration(s4, r4, 3) == 0);
+  CHECK(board.screenCalibration(s4, r4, 4) == 0);
+  /* (a) outside 120 % of the expected range */
+  board.expectedRange(nominalOf(29.0f), &a, &lo, &hi);
+  float r2[2] = {r4[0], a + 1.19f * (hi - a)};
+  CHECK(board.screenCalibration(s4, r2, 2) == 0);
+  r2[1] = a + 1.21f * (hi - a);
+  CHECK(board.screenCalibration(s4, r2, 2) == 0x02);
+  CHECK(board.screenCalibration(s4, r2, 2, 0x02) == 0);     /* confirmed */
+  /* (b) leave one out: a clear outlier among four is identified, wherever it is */
+  for (int i = 0; i < 4; i++) {
+    float t[4] = {r4[0], r4[1], r4[2], r4[3]};
+    t[i] += 0.5f;
+    CHECK(board.screenCalibration(s4, t, 4) == (1 << i));
+  }
+  /* among three, the readings over the limit are flagged */
+  float t3[3] = {r4[0], r4[1], r4[2] + 0.5f};
+  CHECK((board.screenCalibration(s4, t3, 3) & 0x04) != 0);
+  /* a small difference is not flagged */
+  float s5[4] = {r4[0], r4[1], r4[2], r4[3] + 0.05f};
+  CHECK(board.screenCalibration(s4, s5, 4) == 0);
+  /* setCalibration leaves a clear outlier out */
+  float o4[4] = {r4[0], r4[1], r4[2], r4[3] + 0.5f};
+  CHECK(board.setCalibration(s4, o4, 4));
+  CHECK(board.calibrationFlags() == 0x08);
+  CHECK(board.calibrated());
+  /* and rejects when too few readings would be left */
+  float bad2[2] = {r4[0], 31.0f};
+  CHECK(!board.setCalibration(s4, bad2, 2));
+  CHECK(board.lastError() == LM5176_CONFIG);
   /* the order of the arrays does not matter */
-  const float sr[3] = {29.0f, 7.0f, 20.0f};
-  float tr[3] = {r3[2], r3[0], r3[1] + 0.36f};
-  CHECK(board.screenCalibration(sr, tr, 3) == 0x07);
-  float ir[3] = {r3[2], r3[0], 23.0f};
-  CHECK(board.screenCalibration(sr, ir, 3) == 0x04);
+  const float sr[4] = {13.0f, 8.0f, 29.0f, 20.0f};
+  float tr[4] = {r4[3], r4[0], r4[1], r4[2] + 0.5f};
+  CHECK(board.screenCalibration(sr, tr, 4) == 0x08);
+}
+
+static void test_calibration_fit() {
+  mock::reset();
+  B board(EN, 3.3f);
+  CHECK(board.begin());
+  /* least squares with more readings than the curve needs: exact for a quadratic board */
+  const float s6[6] = {8.0f, 29.0f, 20.0f, 13.0f, 24.0f, 17.0f};
+  float r6[6];
+  for (int i = 0; i < 6; i++) r6[i] = bowed(nominalOf(s6[i]));
+  CHECK(board.setCalibration(s6, r6, 6));
+  for (float v = 6.0f; v <= 30.0f; v += 1.0f) {
+    CHECK(board.setVoltage(v));
+    NEAR(bowed(B::voltageForCode(Wire.dac.code, 3.3f)), v, 0.005);
+  }
+  CHECK(!board.setCalibration(s6, r6, 7));
 }
 
 int main() {
@@ -602,6 +628,7 @@ int main() {
   test_calibration_limit_a2();
   test_calibration_high_board_reaches_6v();
   test_calibration_screening();
+  test_calibration_fit();
   printf("%d checks, %d failures\n", checks, failures);
   return failures ? 1 : 0;
 }

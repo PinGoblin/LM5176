@@ -6,7 +6,7 @@ docs/images/accuracy-5v.png): measured voltage against setpoint, uncalibrated an
 Needs numpy and matplotlib. Uses the board and meter model of tools/calibration_study.py
 (Monte Carlo, each datasheet limit taken as 3 sigma): for each setting, the line is the average
 of all simulated boards and the shaded band holds 99.7 % of them (0.15th to 99.85th
-percentile). Calibrated: the recommended 3-point calibration (7, 20, 29 V) with a meter accurate
+percentile). Calibrated: 3 readings (8, 29 and 20 V, a quadratic) with a meter accurate
 to +/-(0.1 % + 2 digits). Settings above a board's highest voltage are left out.
 """
 import os
@@ -34,7 +34,7 @@ def simulate(vlogic):
     cs.RNG = np.random.default_rng(20261208)
     b = cs.boards(N)
     _, e_uncal = cs.uncal(b)
-    _, e_cal = cs.evaluate(b, [7, 20, 29], "quad", "good (0.1 % + 2 x 10 mV)")
+    _, e_cal = cs.evaluate(b, [8, 20, 29], "quad", "good (0.1 % + 2 x 10 mV)")
     reach = cs.true_v(b, np.zeros((N, 1)))[:, 0]
     e_cal = np.where(cs.GRID[None, :] > reach[:, None], np.nan, e_cal)
     out = {}
@@ -47,7 +47,7 @@ def simulate(vlogic):
 def draw(vlogic, data, path):
     fig, ax = plt.subplots(figsize=(7.2, 5.0), dpi=150)
     x = cs.GRID
-    labels = {"uncal": "Uncalibrated", "cal": "Calibrated (3-point)"}
+    labels = {"uncal": "Uncalibrated", "cal": "Calibrated (3 readings)"}
     styles = {"uncal": "--", "cal": "-"}
     for name in ("uncal", "cal"):
         mean, lo, hi = data[name]

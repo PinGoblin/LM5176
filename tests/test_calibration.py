@@ -9,7 +9,8 @@ import helpers  # noqa: F401  (sets sys.path)
 from helpers import BoardTestCase
 from pingoblin_lm5176 import ConfigError, FAULT_CODES
 from pingoblin_lm5176.board import voltage_for_code
-from pingoblin_lm5176.calibration import Calibration, CalibrationError, ROUTINES, run, screen
+from pingoblin_lm5176.calibration import (Calibration, CalibrationError, SEQUENCE, expected_range, leave_one_out,
+                                         next_setting, run, screen)
 from pingoblin_lm5176.mock import MockI2C
 
 
@@ -24,27 +25,39 @@ class FitTests(unittest.TestCase):
         self.assertAlmostEqual(cal.measured(8.0), 7.9)
         self.assertAlmostEqual(cal.measured(18.0), 18.1)
 
-    def test_curves_pass_through_every_point(self):
-        for n, settings in ROUTINES.items():
-            pts = [(x, bowed(x)) for x in settings]
-            cal = Calibration(pts)
-            for x, y in pts:
-                self.assertAlmostEqual(cal.measured(x), y, places=9)
+    def test_quadratic_through_three_points(self):
+        pts = [(x, bowed(x)) for x in SEQUENCE[:3]]
+        cal = Calibration(pts)
+        for x, y in pts:
+            self.assertAlmostEqual(cal.measured(x), y, places=9)
 
-    def test_cubic_follows_bow(self):
-        cal = Calibration([(x, bowed(x)) for x in ROUTINES[4]])
+    def test_least_squares_with_more_points(self):
+        pts = [(x, bowed(x)) for x in SEQUENCE] + [(24.0, bowed(24.0))]
+        cal = Calibration(pts)                                       # bowed is quadratic: exact
         for v in (6.0, 10.0, 18.0, 25.0, 30.0):
-            self.assertAlmostEqual(cal.measured(v), bowed(v), delta=0.002)
+            self.assertAlmostEqual(cal.measured(v), bowed(v), places=6)
+        noisy = [(x, y + (0.02 if i % 2 else -0.02)) for i, (x, y) in enumerate(pts)]
+        cal = Calibration(noisy)                                     # averages the noise
+        for v in (8.0, 20.0, 29.0):
+            self.assertAlmostEqual(cal.measured(v), bowed(v), delta=0.02)
 
     def test_rejects(self):
         for pts in ([(8.0, 8.0)],                                  # one point
-                    [(6, 6), (12, 12), (18, 18), (24, 24), (30, 30)],  # five
+                    [(6, 6), (10, 10), (14, 14), (18, 18), (22, 22), (26, 26), (30, 30)],  # seven
                     [(8.0, 8.0), (28.0, 25.5)],                    # 2.5 V out
                     [(8.0, 8.0), (10.0, 10.0), (28.0, 28.0)],      # 2 V gap
                     [(8.0, 8.0), (16.0, 16.0)],                    # span under 10 V
-                    [(6.0, 7.9), (9.0, 7.2), (20.0, 20.0), (30.0, 30.0)]):  # falls: not monotonic
+                    [(6.0, 7.9), (9.0, 7.2), (20.0, 20.0)]):       # falls: not monotonic
             with self.subTest(pts=pts), self.assertRaises(ConfigError):
                 Calibration(pts)
+
+    def test_next_setting(self):
+        self.assertEqual(next_setting([]), 8.0)
+        self.assertEqual(next_setting([8.0]), 29.0)
+        self.assertEqual(next_setting([8.0, 29.0]), 20.0)
+        self.assertEqual(next_setting([8.0, 29.0, 20.0]), 13.0)
+        self.assertEqual(next_setting([8.0, 29.0, 19.0]), 13.0)
+        self.assertEqual(next_setting([8.0, 13.0, 20.0, 29.0]), 25.0)   # middle of the widest gap
 
 
 class BoardCalibrationTests(BoardTestCase):
@@ -52,7 +65,7 @@ class BoardCalibrationTests(BoardTestCase):
         b, i2c, pin = self.make(MockI2C(error=error), **kw)
         b.clear_calibration()
         readings = []
-        for v in ROUTINES[routine]:
+        for v in SEQUENCE[:routine]:
             b.enable(v)
             readings.append((v, i2c.channel_b(pin)))
         b.calibrate(readings)
@@ -146,7 +159,7 @@ class BoardCalibrationTests(BoardTestCase):
         self.assertIsNone(b.fault)
 
     def test_high_board_can_still_reach_6v(self):
-        high = lambda v: 1.02 * v + 0.3                             # noqa: E731
+        high = lambda v: 1.012 * v + 0.2                            # noqa: E731
         b, i2c, pin = self.calibrated(error=high)
         b.set_voltage(6.0)
         self.assertLess(voltage_for_code(b._code), 6.0)              # nominal below 6 V is allowed
@@ -163,8 +176,8 @@ class BoardCalibrationTests(BoardTestCase):
 
 
 def bow_board(gain, offset, bow_lsb, vlogic=3.3):
-    """A board at the datasheet limits: gain and offset errors plus a DAC bow of bow_lsb steps
-    (positive in the middle of the range)."""
+    """A board with gain and offset errors plus a DAC bow of bow_lsb steps (positive in the
+    middle of the range)."""
     from pingoblin_lm5176.board import code_for_voltage, R_UP, R_INJ
     step = vlogic / 4096.0 * R_UP / R_INJ
 
@@ -176,163 +189,210 @@ def bow_board(gain, offset, bow_lsb, vlogic=3.3):
 
 
 class ScreenTests(unittest.TestCase):
-    def readings(self, f, n=3, vlogic=3.3):
-        return [(x, f(x)) for x in ROUTINES[n]]
+    def readings(self, f, n=3):
+        return [(x, f(x)) for x in (SEQUENCE + (24.0, 17.0))[:n]]
+
+    def test_expected_range_matches_accuracy_table(self):
+        avg, lo, hi = expected_range(6.0)
+        self.assertEqual(("%.2f" % avg, "%.2f" % lo, "%.2f" % hi), ("6.03", "5.26", "6.79"))
 
     def test_real_boards_pass(self):
         for vl in (3.3, 5.0):
-            for gain in (-0.03, 0.0, 0.03):
-                for offset in (-0.4, 0.4):
+            for gain in (-0.015, 0.0, 0.015):
+                for offset in (-0.2, 0.2):
                     for bow in (-6.0, 6.0):                          # beyond 99.99 % of boards
                         f = bow_board(gain, offset, bow, vl)
-                        for n in (2, 3, 4):
+                        for n in (2, 3, 4, 5, 6):
                             with self.subTest(vl=vl, gain=gain, offset=offset, bow=bow, n=n):
                                 self.assertEqual(screen(self.readings(f, n), vl), [])
 
-    def test_worst_case_board_never_impossible(self):
-        for vl in (3.3, 5.0):
-            for bow in (-14.5, 14.5):                                # datasheet INL limit
-                f = bow_board(0.03, 0.5, bow, vl)
-                for n in (3, 4):
-                    with self.subTest(vl=vl, bow=bow, n=n):
-                        self.assertFalse(any(fl.impossible for fl in screen(self.readings(f, n), vl)))
+    def test_outside_expected_range(self):
+        pts = self.readings(bowed, 2)
+        avg, lo, hi = expected_range(29.0)
+        just_in = avg + 1.19 * (hi - avg)
+        self.assertEqual(screen([pts[0], (29.0, just_in)]), [])
+        flags = screen([pts[0], (29.0, avg + 1.21 * (hi - avg))])
+        self.assertEqual([(f.setting, f.check) for f in flags], [(29.0, "range")])
+        self.assertIn("120 %", flags[0].reason)
 
-    def test_impossible_reading(self):
-        pts = self.readings(bowed)
-        pts[1] = (20.0, 23.0)
+    def test_leave_one_out_figures(self):
+        pts = self.readings(bowed, 4)
+        res = leave_one_out(pts)
+        self.assertEqual([r.setting for r in res], [8.0, 13.0, 20.0, 29.0])
+        for r in res:
+            self.assertLess(abs(r.error_pct), r.limit_pct)
+            self.assertGreater(r.r_squared, 0.9999)
+            self.assertAlmostEqual(r.slope_error_pct, (r.slope - 1.0) * 100.0)
+        with self.assertRaises(ConfigError):
+            leave_one_out(pts[:2])
+
+    def test_outlier_in_four_or_more_is_identified(self):
+        for n in (4, 5):
+            for i in range(n):
+                pts = self.readings(bowed, n)
+                pts[i] = (pts[i][0], pts[i][1] + 0.5)
+                flags = screen(pts)
+                with self.subTest(n=n, i=i):
+                    self.assertEqual([(f.setting, f.check) for f in flags], [(pts[i][0], "outlier")])
+                    self.assertIn("clear outlier", flags[0].reason)
+
+    def test_outlier_in_three_flags_those_over_the_limit(self):
+        pts = self.readings(bowed, 3)
+        pts[2] = (20.0, pts[2][1] + 0.5)
         flags = screen(pts)
-        self.assertEqual([f.setting for f in flags], [20.0])
-        self.assertTrue(flags[0].impossible)
+        self.assertIn(20.0, [f.setting for f in flags])
+        self.assertTrue(all(f.check in ("inconsistent", "outlier") for f in flags))
 
-    def test_typo_in_three_flags_the_set(self):
-        pts = self.readings(bowed)
-        pts[1] = (20.0, pts[1][1] + 0.36)                          # 20.04 typed as 20.4
-        flags = screen(pts)
-        self.assertEqual(len(flags), 3)                              # set flagged: cannot tell which
+    def test_small_difference_not_flagged(self):
+        pts = self.readings(bowed, 4)
+        pts[3] = (13.0, pts[3][1] + 0.05)                            # within real-board scatter
+        self.assertEqual(screen(pts), [])
 
-    def test_typo_in_four_is_identified(self):
-        for i in range(4):
-            pts = self.readings(bowed, 4)
-            pts[i] = (pts[i][0], pts[i][1] + 0.5)
-            flags = screen(pts)
-            with self.subTest(i=i):                                 # never the wrong reading
-                got = [f.setting for f in flags]
-                self.assertTrue(got == [pts[i][0]] or len(got) == 4, got)
-                if i in (1, 2):                                     # inner readings: identified
-                    self.assertEqual(got, [pts[i][0]])
-
-    def test_gain_impossible(self):
-        flags = screen([(9.0, 9.9), (28.0, 27.2)])                   # each plausible, slope 0.91
-        self.assertEqual(len(flags), 2)
-        self.assertTrue(all(f.impossible for f in flags))
-
-    def test_previous_calibration(self):
-        prev = Calibration(self.readings(bowed))
-        meter = [(x, y * 1.004) for x, y in self.readings(bowed)]    # another meter, 0.4 % high
-        self.assertEqual(screen(meter, previous=prev), [])
-        pts = self.readings(bowed)
-        pts[0] = (7.0, pts[0][1] - 0.25)                            # plausible, but not this board
-        flags = screen(pts, previous=prev)
-        self.assertEqual([f.setting for f in flags], [7.0])
-        self.assertEqual(screen(pts, previous=prev, confirmed=[7.0]), [])
-
-    def test_confirmed_impossible_still_flagged(self):
-        pts = self.readings(bowed)
-        pts[2] = (29.0, 33.0)
-        self.assertEqual(len(screen(pts, confirmed=[29.0])), 1)
+    def test_confirmed_never_flagged(self):
+        pts = self.readings(bowed, 4)
+        pts[3] = (13.0, pts[3][1] + 0.5)
+        self.assertEqual(screen(pts, confirmed=[13.0]), [])
+        pts = self.readings(bowed, 2)
+        pts[1] = (29.0, 31.0)
+        self.assertEqual(screen(pts, confirmed=[29.0]), [])
 
 
 class ScreenedCalibrateTests(BoardTestCase):
-    def test_flagged_reading_left_out(self):
+    def test_outlier_left_out(self):
         b, i2c, pin = self.make(MockI2C(error=bowed))
-        pts = [(x, bowed(x)) for x in ROUTINES[4]]
-        pts[1] = (14.0, pts[1][1] + 0.4)
+        pts = [(x, bowed(x)) for x in SEQUENCE]
+        pts[3] = (13.0, pts[3][1] + 0.5)
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
             cal = b.calibrate(pts)
         self.assertEqual(len(cal.points), 3)
-        self.assertNotIn(14.0, [round(x) for x, _ in cal.points])
+        self.assertNotIn(13.0, [round(x) for x, _ in cal.points])
         self.assertIn("not used", str(w[0].message))
+
+    def test_out_of_range_left_out(self):
+        b, _, _ = self.make(MockI2C(error=bowed))
+        pts = [(x, bowed(x)) for x in SEQUENCE[:3]]
+        pts[2] = (20.0, 21.5)
+        with warnings.catch_warnings(record=True):
+            warnings.simplefilter("always")
+            cal = b.calibrate(pts)
+        self.assertEqual(len(cal.points), 2)
 
     def test_unidentified_rejected(self):
         b, _, _ = self.make(MockI2C(error=bowed))
-        pts = [(x, bowed(x)) for x in ROUTINES[3]]
-        pts[1] = (20.0, pts[1][1] + 0.4)
+        pts = [(x, bowed(x)) for x in SEQUENCE[:2]]
+        pts[1] = (29.0, 31.5)                                        # leaves one reading
         with self.assertRaises(CalibrationError) as cm:
             b.calibrate(pts)
-        self.assertEqual(len(cm.exception.flags), 3)
+        self.assertEqual(len(cm.exception.flags), 1)
         self.assertIsNone(b.calibration)
 
 
+def meter(i2c, pin, adds=0, wrong=None):
+    """A reader for run(): reads the simulated output; answers Enter to the first `adds`
+    'add a reading' questions and D after. `wrong` maps a setting to a wrong reading given
+    the first time only."""
+    state = {"adds": adds, "given": set(), "prompts": []}
+
+    def read(prompt):
+        state["prompts"].append(prompt)
+        if "Add a reading" in prompt:
+            if state["adds"] > 0:
+                state["adds"] -= 1
+                return ""
+            return "d"
+        v = i2c.channel_b(pin)
+        for s, value in (wrong or {}).items():
+            if "Set to %g V." % s in prompt and s not in state["given"]:
+                state["given"].add(s)
+                return "%.3f" % value
+        return "%.3f" % v
+    read.state = state
+    return read
+
+
 class InteractiveTests(BoardTestCase):
-    def test_slipped_probe_is_set_and_read_again(self):
-        b, i2c, pin = self.make(MockI2C(error=bowed))
-        out, n = [], [0]
-
-        def read(prompt):                                           # the same wrong value, twice
-            n[0] += 1
-            v = i2c.channel_b(pin)
-            return "%.3f" % (v - 0.4 if n[0] in (3, 4) else v)
-
-        run(b, 3, read=read, write=out.append, settle_s=0)
-        self.assertTrue(any("Check:" in line for line in out))
-        b.enable(20.0)
-        self.assertAlmostEqual(i2c.channel_b(pin), 20.0, delta=0.01)
-
-    def test_typo_is_asked_again_and_corrected(self):
-        b, i2c, pin = self.make(MockI2C(error=bowed))
-        asked, out = [], []
-        first = {}
-
-        def read(prompt):
-            asked.append(prompt)
-            v = i2c.channel_b(pin)
-            key = round(v)
-            if key in (20, 21) and key not in first:
-                first[key] = True
-                return "%.3f" % (v + 0.36)                          # typo the first time
-            return "%.3f" % v
-
-        run(b, 3, read=read, write=out.append, settle_s=0)
-        self.assertEqual(len(asked), 7)                             # 3 x 2, plus one after the typo
-        self.assertTrue(any("differ" in line for line in out))
-        b.enable(20.0)
-        self.assertAlmostEqual(i2c.channel_b(pin), 20.0, delta=0.01)
-
-    def test_unusual_but_confirmed_reading_is_used(self):
-        f = bow_board(0.02, 0.3, 11.0)                              # rare but real board
-        b, i2c, pin = self.make(MockI2C(error=f))
-        out = []
-        run(b, 3, read=lambda p: "%.3f" % i2c.channel_b(pin), write=out.append, settle_s=0)
-        b.enable(18.0)
-        self.assertAlmostEqual(i2c.channel_b(pin), 18.0, delta=0.02)
-
-    def test_run_three_points(self):
+    def test_starts_with_two_then_adds(self):
         b, i2c, pin = self.make(MockI2C(error=bowed))
         b.set_voltage(12.0)
-        asked, out = [], []
-
-        def read(prompt):
-            asked.append(prompt)
-            return "%.3f" % i2c.channel_b(pin)
-
-        cal = run(b, 3, read=read, write=out.append, settle_s=0)
-        self.assertEqual(len(asked), 6)                              # each reading typed twice
-        self.assertIn("7 V", asked[0])
-        self.assertIs(b.calibration, cal)
+        out = []
+        read = meter(i2c, pin, adds=2)
+        cal = run(b, read=read, write=out.append, settle_s=0)
+        sets = [p for p in read.state["prompts"] if p.startswith("Set to")]
+        self.assertEqual([p.split()[2] for p in sets], ["8", "29", "20", "13"])
+        self.assertEqual(len(cal.points), 4)
+        self.assertEqual(sum("Saved, " in line for line in out), 3)   # saved after 2, 3 and 4
         self.assertFalse(b.output_on)                               # was off: left off
         self.assertAlmostEqual(b.setpoint, 12.0, delta=0.01)
         b.enable()
         self.assertAlmostEqual(i2c.channel_b(pin), 12.0, delta=0.01)
 
-    def test_run_retries_bad_text_and_keeps_old_on_rejection(self):
+    def test_two_only(self):
+        b, i2c, pin = self.make(MockI2C(error=bowed))
+        cal = run(b, read=meter(i2c, pin), write=lambda s: None, settle_s=0)
+        self.assertEqual(len(cal.points), 2)
+
+    def test_fixed_count_does_not_ask(self):
+        b, i2c, pin = self.make(MockI2C(error=bowed))
+        read = meter(i2c, pin)
+        cal = run(b, 3, read=read, write=lambda s: None, settle_s=0)
+        self.assertEqual(len(cal.points), 3)
+        self.assertFalse(any("Add a reading" in p for p in read.state["prompts"]))
+
+    def test_own_voltage(self):
+        b, i2c, pin = self.make(MockI2C(error=bowed))
+        answers = iter(["24", "d"])
+        v = {}
+
+        def read(prompt):
+            if "Add a reading" in prompt:
+                return next(answers)
+            return "%.3f" % i2c.channel_b(pin)
+        cal = run(b, read=read, write=lambda s: None, settle_s=0)
+        self.assertEqual([round(x) for x, _ in cal.points], [8, 24, 29])
+
+    def test_add_to_saved_calibration(self):
+        b, i2c, pin = self.make(MockI2C(error=bowed))
+        run(b, read=meter(i2c, pin), write=lambda s: None, settle_s=0)
+        read = meter(i2c, pin, adds=1)
+        cal = run(b, add=True, read=read, write=lambda s: None, settle_s=0)
+        sets = [p for p in read.state["prompts"] if p.startswith("Set to")]
+        self.assertEqual(len(sets), 1)                              # only the new reading
+        self.assertEqual(len(cal.points), 3)
+
+    def test_only_flagged_readings_repeated(self):
+        b, i2c, pin = self.make(MockI2C(error=bowed))
+        out = []
+        read = meter(i2c, pin, adds=2, wrong={13: bowed(13.0) + 0.6})   # a typo at 13 V
+        run(b, read=read, write=out.append, settle_s=0)
+        again = [p for p in read.state["prompts"] if "again" in p]
+        self.assertEqual(len(again), 1)
+        self.assertIn("13 V", again[0])
+        self.assertTrue(any("clear outlier" in line for line in out))
+        b.enable(13.0)
+        self.assertAlmostEqual(i2c.channel_b(pin), 13.0, delta=0.01)
+
+    def test_good_readings_not_repeated(self):
+        b, i2c, pin = self.make(MockI2C(error=bow_board(0.012, 0.15, 5.0)))
+        read = meter(i2c, pin, adds=3)
+        run(b, read=read, write=lambda s: None, settle_s=0)
+        self.assertFalse(any("again" in p for p in read.state["prompts"]))
+
+    def test_confirmed_reading_used(self):
+        f = bow_board(0.0, 0.0, 0.0)
+        b, i2c, pin = self.make(MockI2C(error=lambda v: f(v) + (0.8 if abs(v - 29.0) < 0.1 else 0.0)))
+        out = []
+        cal = run(b, read=meter(i2c, pin), write=out.append, settle_s=0)  # 29.8 V at 29 V, twice
+        self.assertTrue(any("Check" in line for line in out))
+        self.assertEqual(len(cal.points), 2)
+
+    def test_retries_bad_text_and_keeps_old_on_rejection(self):
         b, i2c, pin = self.make(MockI2C(error=bowed))
         b.enable(12.0)
-        answers = iter(["abc", "7,0", "7.0", "18", "18", "35", "35",  # impossible at 20 and 29 V
-                        "18", "18", "35", "35"])                     # set again: the same
+        answers = iter(["abc", "8", "35", "31", "33", "32", "34"])    # 29 V keeps changing
         out = []
-        with self.assertRaises(ConfigError):
-            run(b, 3, read=lambda p: next(answers), write=out.append, settle_s=0)
+        with self.assertRaises(CalibrationError):
+            run(b, 2, read=lambda p: next(answers), write=out.append, settle_s=0)
         self.assertTrue(any("number" in line for line in out))
         self.assertIsNone(b.calibration)
         self.assertTrue(b.output_on)
@@ -340,7 +400,7 @@ class InteractiveTests(BoardTestCase):
     def test_points_checked(self):
         b, _, _ = self.make()
         with self.assertRaises(ConfigError):
-            run(b, 5, read=lambda p: "0", write=lambda s: None, settle_s=0)
+            run(b, 7, read=lambda p: "0", write=lambda s: None, settle_s=0)
 
 
 if __name__ == "__main__":

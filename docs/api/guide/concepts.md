@@ -14,7 +14,7 @@ uses the Python code with an I²C object (see [MicroPython notes](micropython.md
 | Read the setpoint | `board.setpoint` | `board.setpoint()` |
 | Active fault | `board.fault` | `board.fault()` |
 | Fault code (`E1`, `A1` …) | `board.fault_code` | `board.faultCode()` |
-| Calibrate | `python3 -m pingoblin_lm5176.calibration`, or `board.calibrate([(7, r1), (20, r2), (29, r3)])` | Calibrate example, then `board.setCalibration(settings, readings, 3);` |
+| Calibrate | `python3 -m pingoblin_lm5176.calibration`, or `board.calibrate([(8, r1), (29, r2), (20, r3)])` | Calibrate example, then `board.setCalibration(settings, readings, n);` |
 | Display brightness | `PowerBoard(..., display_brightness=1.5)` | `board.setDisplayBrightness(1.5);` |
 | Display answering | `board.display_ok` | `board.displayOk()` |
 | Release at exit | `board.close()` | Not needed |
@@ -33,7 +33,7 @@ is nominal: the real voltage also depends on part tolerances. See [Channel B acc
 ## Calibration
 
 Calibration replaces the nominal conversion with one fitted to meter readings of this board's
-Channel B: a straight line through 2 readings, a quadratic through 3 or a cubic through 4. The
+Channel B: a straight line through 2 readings, a least-squares quadratic through 3 to 6. The
 library then chooses the DAC code whose calibrated voltage is nearest the setting, and `setpoint`
 reports that calibrated voltage. The customer procedure is
 [Calibrating Channel B](../../guide/calibration.md).
@@ -46,41 +46,45 @@ reports that calibrated voltage. The customer procedure is
 | Remove | `board.clear_calibration()` | `board.clearCalibration();` |
 | Highest voltage | `board.v_max` | `board.maxVoltage()` |
 
-Readings are screened before use by
-[`screen()`][pingoblin_lm5176.calibration.screen] (Arduino: `screenCalibration()`), against limits
-from the worst-case datasheet values:
+Readings are taken in the order 8, 29, 20 and 13 V
+([`SEQUENCE`][pingoblin_lm5176.calibration.SEQUENCE]): the first two always, the others as the
+customer chooses to add them (up to 6 readings, at any settings at least 3 V apart). A straight
+line is fitted through 2 readings and a least-squares quadratic through 3 or more, so extra
+readings average out meter error rather than chasing it.
+
+A reading is asked for again only if [`screen()`][pingoblin_lm5176.calibration.screen] (Arduino:
+`screenCalibration()`) flags it:
 
 | Check | Flags a reading when | With |
 |---|---|---|
-| Plausible | It is outside the range any board can produce at its setting, widened for a ±0.5 % meter | Any number of readings |
-| Gain | The slope between the end readings is one no board can have | 2–4 readings |
-| Consistent | It departs from a straight line through the others by more than 0.10 V (3.3 V logic; more at 5 V) | 3–4 readings |
-| Previous | It differs from the calibration being replaced by more than 0.15 V, after removing a meter gain difference | Python, when recalibrating |
+| a. Expected range | It is outside 120 % of the expected range at its setting ([`expected_range()`][pingoblin_lm5176.calibration.expected_range]; Arduino: `expectedRange()`), the range in the [accuracy table](../../guide/accuracy.md) | Any number of readings |
+| b. Leave one out | With each reading dropped in turn and a line fitted through the others ([`leave_one_out()`][pingoblin_lm5176.calibration.leave_one_out]): its % error from the line exceeds the limit, and the others fit together (slope within the range a board can have, % slope error from the uncalibrated 1.000 V/V reported, R² no lower than a real board's) clearly better than without any other reading | 3 or more readings |
 
-The interactive routine and the Arduino Calibrate example ask for each reading twice and use it
-once two entries in a row agree, which catches typing mistakes of any size. A flagged reading is
-not used. With 4 readings, and with the previous calibration, a single wrong
-reading is identified; with 3 the set is flagged as a whole. The interactive routine and the
-Arduino Calibrate example set each flagged voltage again and ask for the reading again: a
-reading that comes back the same (within 0.03 V + 0.1 %) is confirmed and used, unless no board
-can produce it. `calibrate()` (Arduino: `setCalibration()`) leaves out flagged readings and
-calibrates from the rest if they still span 10 V, with a warning; otherwise it raises
-`CalibrationError` (Arduino: returns `false`) and nothing changes.
+The leave-one-out limit is 0.5 × (the DAC's non-linearity limit, 14.5 steps, plus 0.03 V of meter
+counts) × (1 + the sum of the line's weights at the dropped setting): above every one of 8,000
+simulated boards. When the test cannot tell which reading is wrong (usually with 3), every reading
+over the limit is flagged.
 
-Simulated on 3,000 boards (`tools/calibration_study.py --screen`), no real board was flagged.
-One wrong reading is caught as follows:
+A flagged reading is not used. The interactive routine and the Arduino Calibrate example set each
+flagged voltage again and ask for the reading again: a repeat that matches the first (within
+0.03 V + 0.1 %) confirms it, and a confirmed reading is used. `calibrate()` (Arduino:
+`setCalibration()`) leaves out flagged readings and calibrates from the rest if they still span
+10 V, with a warning; otherwise it raises `CalibrationError` (Arduino: returns `false`) and
+nothing changes.
 
-| Wrong by | 2 readings | 3 readings | 4 readings (identified) |
-|---|---|---|---|
-| 0.2 V | 0 % | 34 % | 58 % (34 %) |
-| 0.3 V | 0 % | 68 % | 96 % (76 %) |
-| 0.5 V | 0 % | 97 % | 100 % (96 %) |
-| 1.0 V | 24 % | 100 % | 100 % (97 %) |
+Simulated on 2,000 boards (`tools/calibration_study.py --screen`, ±(0.1 % + 2 digit) meter), a good
+reading was asked for again in 0.1 % of calibrations or fewer. One wrong reading is flagged as
+follows (in brackets: identified on its own):
 
-Smaller errors cannot be told apart from the board's own tolerance with so few readings; typing
-mistakes of that size are caught by the double entry instead. No reading was ever wrongly
-identified. A calibrated board whose output
-tops out below 30 V runs at its highest voltage when set above it and reports `A2`.
+| Wrong by | 2 readings | 3 readings | 4 readings | 5 readings |
+|---|---|---|---|---|
+| 0.2 V | 0 % | 47 % | 70 % (64 %) | 84 % (82 %) |
+| 0.3 V | 1 % | 82 % | 96 % (91 %) | 100 % (98 %) |
+| 0.5 V | 7 % | 100 % | 100 % (99 %) | 100 % (100 %) |
+| 1.0 V | 79 % | 100 % (87 %) | 100 % (100 %) | 100 % (100 %) |
+
+With 2 readings only the expected-range check applies, because there is nothing to compare a
+reading with: smaller errors cannot be told apart from the board's own tolerance.
 
 Set Channel B to the voltage your load needs. It can be changed at any time, with Channel B on or off.
 

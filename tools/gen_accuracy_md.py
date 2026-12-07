@@ -63,11 +63,11 @@ def output(code, vlogic, p):
 # routine: (points, settings, worst error over 6-30 V on the average board, on 99.7 % of boards,
 #           largest difference at each setting in SETPOINTS (99.7 % of boards))
 CALIBRATED = [
-    (2, "9, 28", 0.04, 0.08, (0.06, 0.03, 0.05, 0.07, 0.08, 0.08, 0.07, 0.05, 0.08)),
-    (3, "7, 20, 29", 0.03, 0.06, (0.04, 0.04, 0.05, 0.05, 0.04, 0.04, 0.05, 0.06, 0.06)),
-    (4, "6, 14, 24, 30", 0.03, 0.05, (0.03, 0.04, 0.04, 0.04, 0.04, 0.05, 0.05, 0.05, 0.05)),
+    (2, "8, 29", 0.04, 0.09, (0.05, 0.04, 0.06, 0.08, 0.09, 0.09, 0.08, 0.07, 0.06)),
+    (3, "8, 29, then 20", 0.03, 0.06, (0.06, 0.03, 0.04, 0.05, 0.04, 0.04, 0.05, 0.05, 0.06)),
+    (4, "8, 29, 20, then 13", 0.03, 0.07, (0.06, 0.03, 0.03, 0.04, 0.04, 0.05, 0.06, 0.05, 0.06)),
 ]
-MINUTES = {2: 1.5, 3: 2, 4: 2.5}
+MINUTES = {2: 1, 3: 1.5, 4: 2}
 
 
 def worst(code, vlogic=VLOGIC):
@@ -137,26 +137,28 @@ def render():
         "",
         "## After calibration",
         "",
-        "[Calibrating Channel B](calibration.md) measures the output at two to four settings with a",
-        "meter and corrects every later setting. The table shows the result with a meter accurate to",
-        "±(0.1 % + 2 digits) on a 0.01 V scale, with no load.",
+        "[Calibrating Channel B](calibration.md) measures the output with a meter at 8 V and 29 V, and",
+        "optionally at more settings, and corrects every later setting. The table shows the result with",
+        "a meter accurate to ±(0.1 % + 2 digits) on a 0.01 V scale, with no load.",
         "",
         "| Setting (V) | Expected average (V) | "
-        + " | ".join("%d-point difference (V)" % n for n, _, _, _, _ in CALIBRATED) + " |",
+        + " | ".join("%d readings: difference (V)" % n for n, _, _, _, _ in CALIBRATED) + " |",
         "|---|---|" + "---|" * len(CALIBRATED),
     ]
     for i, v in enumerate(SETPOINTS):
         lines.append("| %.0f | %.2f | " % (v, v) + " | ".join("±%.2f" % row[4][i] for row in CALIBRATED) + " |")
     lines += [
         "",
-        "| Calibration | Settings (V) | Time | Largest difference over 6–30 V, average board (V) "
+        "| Readings | Settings (V), in order | Time | Largest difference over 6–30 V, average board (V) "
         "| Largest difference over 6–30 V, almost every board (V) |",
         "|---|---|---|---|---|",
     ]
     for n, pts, avg, top, _ in CALIBRATED:
-        lines.append("| %d-point | %s | about %g min | ±%.2f | ±%.2f |" % (n, pts, MINUTES[n], avg, top))
+        lines.append("| %d | %s | about %g min | ±%.2f | ±%.2f |" % (n, pts, MINUTES[n], avg, top))
     lines += [
         "",
+        "- A third reading improves the accuracy. A fourth adds little accuracy, but lets a reading that",
+        "  does not fit be identified and left out.",
         "- The result can be no more accurate than the meter. With a meter accurate to ±(0.5 % + 2 digits)",
         "  the difference after calibration is up to about ±0.17 V, whichever calibration is used.",
         "- A board whose highest output is below 30 V runs at its highest voltage when set above it, and",
@@ -165,7 +167,7 @@ def render():
         "## Graphs",
         "",
         "Each graph shows the voltage measured at J2 against the setting, before and after a",
-        "3-point calibration. The line is the average board; the shaded band holds almost every board",
+        "calibration with 3 readings. The line is the average board; the shaded band holds almost every board",
         "(99.7 %). The small graph shows the same results as the difference from the setting, where the",
         "two bands can be told apart. VLOGIC is the host's logic voltage: 3.3 V for a Raspberry Pi, Pico",
         "or ESP32, 5 V for an Arduino Uno, Nano or Mega.",
