@@ -838,6 +838,8 @@
       
         
       
+        
+      
     
     
     
@@ -926,6 +928,34 @@
     
   
     Specifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guide/accuracy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Channel B accuracy
   
 
     
@@ -1164,8 +1194,6 @@
   
     
     
-      
-        
       
         
       
@@ -1439,34 +1467,6 @@
     
   
     Arduino notes
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../accuracy/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Setpoint accuracy
   
 
     
@@ -2039,7 +2039,7 @@ reads it back. It accepts 6.0 V to 30.0 V; anything else is refused and changes 
 step is about 6.7 mV with 3.3 V logic and 10 mV with 5 V logic.</p>
 <p>The DAC is powered from VLOGIC, so the setpoint scales with it: tell the library the voltage on
 VLOGIC (<code>vlogic</code>, default 3.3 V in Python; the second constructor argument in Arduino). The setpoint
-is nominal: the real voltage also depends on part tolerances. See <a href="../accuracy/">Setpoint accuracy</a>.</p>
+is nominal: the real voltage also depends on part tolerances. See <a href="../../../guide/accuracy/">Channel B accuracy</a>.</p>
 <p>Set Channel B to the voltage your load needs. It can be changed at any time, with Channel B on or off.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Python</label><label for="__tabbed_1_2">Arduino</label></div>
 <div class="tabbed-content">

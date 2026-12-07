@@ -861,6 +861,8 @@
       
         
       
+        
+      
     
     
     
@@ -952,6 +954,34 @@
     
   
     Specifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../accuracy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Channel B accuracy
   
 
     
@@ -1199,8 +1229,6 @@
       
         
       
-        
-      
     
     
     
@@ -1345,34 +1373,6 @@
     
   
     Arduino notes
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/guide/accuracy/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Setpoint accuracy
   
 
     
@@ -1814,8 +1814,10 @@ suppressor and open the fuse. The fuse is not user-serviceable.</p>
 <li><strong>Never connect Channel B or the adapter to J3 or J4.</strong> J3 and J4 are for the host only.</li>
 <li><strong>Connect the XT30 lead before switching the supply on</strong>, and switch the supply off before
   unplugging it. Connecting to a live output can cause arcing at the contacts.</li>
-<li><strong>Setpoint tolerance.</strong> The Channel B output can differ from the setting by up to ±0.9 V. See
-  <a href="../../api/guide/accuracy/">Setpoint accuracy</a>.</li>
+<li><strong>Setpoint tolerance.</strong> The Channel B output can differ from the setting by up to 0.8 V on a
+  typical board, and by up to 1.7 V when every part tolerance adds up. If your load has a maximum
+  voltage, keep the setting at least 1.7 V below it, or measure the output before connecting the
+  load. See <a href="../accuracy/">Channel B accuracy</a>.</li>
 <li><strong>Wire gauge.</strong> Use 16–18 AWG wire for Channel B (5 A), as short as practical.</li>
 <li><strong>Hot surfaces.</strong> At full load the inductor and transistors near the centre of the board can
   become hot. Allow airflow and do not touch them during operation.</li>

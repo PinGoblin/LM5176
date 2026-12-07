@@ -16,7 +16,7 @@
         <link rel="prev" href="../micropython/">
       
       
-        <link rel="next" href="../accuracy/">
+        <link rel="next" href="../safety/">
       
       
         
@@ -838,6 +838,8 @@
       
         
       
+        
+      
     
     
     
@@ -926,6 +928,34 @@
     
   
     Specifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guide/accuracy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Channel B accuracy
   
 
     
@@ -1164,8 +1194,6 @@
   
     
     
-      
-        
       
         
       
@@ -1447,34 +1475,6 @@
   
 </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../accuracy/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Setpoint accuracy
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -2007,7 +2007,7 @@ RP2040, SAMD, nRF52, STM32 and mbed boards), the library refuses a <code>vlogic<
 </div>
 <h2 id="setpoint-accuracy-with-5-v-logic">Setpoint accuracy with 5 V logic<a class="headerlink" href="#setpoint-accuracy-with-5-v-logic" title="Permanent link">&para;</a></h2>
 <p>The DAC runs from VLOGIC, so the Channel B voltage scales with it. A 1 % error in the <code>vlogic</code>
-figure moves Channel B by the amount in the last column of <a href="../accuracy/">Setpoint accuracy</a>: about
+figure moves Channel B by the amount in the last column of <a href="../../../guide/accuracy/">Channel B accuracy</a>: about
 0.24 V at 6 V and 0.06 V at 24 V.</p>
 <table>
 <thead>
@@ -2039,7 +2039,7 @@ figure moves Channel B by the amount in the last column of <a href="../accuracy/
 </tr>
 </tbody>
 </table>
-<p>These add to the part tolerances in <a href="../accuracy/">Setpoint accuracy</a>. For the best accuracy, power
+<p>These add to the part tolerances in <a href="../../../guide/accuracy/">Channel B accuracy</a>. For the best accuracy, power
 the Arduino from J4, measure its 5V pin, and pass the measured value. On an Uno or Mega, disconnect
 J4 before plugging in the USB cable: see
 <a href="../../../guide/power/#powering-the-host-from-the-board">Powering the host from the board</a>.</p>
@@ -2140,13 +2140,13 @@ and 450 bytes of RAM.</p>
         
         
           
-          <a href="../accuracy/" class="md-footer__link md-footer__link--next" aria-label="Next: Setpoint accuracy">
+          <a href="../safety/" class="md-footer__link md-footer__link--next" aria-label="Next: Safety and limits">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Setpoint accuracy
+                Safety and limits
               </div>
             </div>
             <div class="md-footer__button md-icon">
