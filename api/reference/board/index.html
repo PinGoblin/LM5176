@@ -4292,7 +4292,7 @@ leave it for later, <code>None</code> for the interval rule.</p>
 
 
 <a href="#pingoblin_lm5176.board.PowerBoard.calibrate" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">calibrate</span><span class="p">(</span><span class="n">readings</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">calibrate</span><span class="p">(</span><span class="n">readings</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4306,8 +4306,14 @@ leave it for later, <code>None</code> for the interval rule.</p>
       module-attribute
   " href="../calibration/#pingoblin_lm5176.calibration.ROUTINES"><code>ROUTINES</code></a> (3 points recommended: 7, 20
 and 29 V), after <a class="autorefs autorefs-internal" title="            clear_calibration" href="#pingoblin_lm5176.board.PowerBoard.clear_calibration"><code>clear_calibration()</code></a>.
-The interactive <a class="autorefs autorefs-internal" title="            run" href="../calibration/#pingoblin_lm5176.calibration.run"><code>calibration.run()</code></a> does all of this.
-The present setting is re-applied with the new calibration.</p>
+The interactive <a class="autorefs autorefs-internal" title="            run" href="../calibration/#pingoblin_lm5176.calibration.run"><code>calibration.run()</code></a> does all of this
+and asks again for any reading that is flagged.</p>
+<p>The readings are screened first (see <a class="autorefs autorefs-internal" title="            screen" href="../calibration/#pingoblin_lm5176.calibration.screen"><code>screen()</code></a>),
+against the board's worst-case limits and against the calibration being replaced. A
+flagged reading is not used: if the other readings still span at least 10 V and pass,
+the calibration is made from them and a warning names the reading left out; otherwise
+nothing changes and <code>CalibrationError</code> is raised. The present setting is re-applied
+with the new calibration.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -4334,6 +4340,21 @@ The present setting is re-applied with the new calibration.</p>
             </td>
             <td>
                 <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>check</code>
+            </td>
+            <td>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>False</code> to skip the screening (for readings already screened and confirmed).</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
             </td>
           </tr>
       </tbody>
@@ -4373,11 +4394,12 @@ The present setting is re-applied with the new calibration.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><a class="autorefs autorefs-internal" title="            ConfigError (pingoblin_lm5176.bus.ConfigError)" href="../bus/#pingoblin_lm5176.bus.ConfigError">ConfigError</a></code>
+                  <code><a class="autorefs autorefs-internal" title="            CalibrationError (pingoblin_lm5176.calibration.CalibrationError)" href="../calibration/#pingoblin_lm5176.calibration.CalibrationError">CalibrationError</a></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The readings were rejected; the previous calibration stays in use.</p>
+                <p>The readings were rejected; the previous calibration stays in
+use. Its <code>flags</code> say which readings and why.</p>
               </div>
             </td>
           </tr>

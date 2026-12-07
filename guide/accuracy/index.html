@@ -1064,6 +1064,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#graphs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Graphs
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1936,6 +1947,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#graphs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Graphs
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2181,6 +2203,14 @@ meter and corrects every later setting. The table shows the result with a meter 
 <li>A board whose highest output is below 30 V runs at its highest voltage when set above it, and
   the display alternates <strong>A2</strong> with the setpoint (see <a href="../leds/">LEDs and display</a>).</li>
 </ul>
+<h2 id="graphs">Graphs<a class="headerlink" href="#graphs" title="Permanent link">&para;</a></h2>
+<p>Each graph shows the voltage measured at J2 against the setting, before and after a
+3-point calibration. The line is the average board; the shaded band holds almost every board
+(99.7 %). The small graph shows the same results as the difference from the setting, where the
+two bands can be told apart. VLOGIC is the host's logic voltage: 3.3 V for a Raspberry Pi, Pico
+or ESP32, 5 V for an Arduino Uno, Nano or Mega.</p>
+<p><img alt="Channel B measured voltage against setpoint, uncalibrated and calibrated, VLOGIC 3.3 V" src="../../images/accuracy-3v3.png" /></p>
+<p><img alt="Channel B measured voltage against setpoint, uncalibrated and calibrated, VLOGIC 5 V" src="../../images/accuracy-5v.png" /></p>
 <p>To get an exact voltage at the load itself, measure Channel B at the load and adjust the setting
 until the meter shows the voltage you need. If your load needs at least 6 V and the board is not
 calibrated, set Channel B to 8 V or more.</p>

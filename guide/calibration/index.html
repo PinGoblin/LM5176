@@ -788,6 +788,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#how-readings-are-checked" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How readings are checked
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#repeating-or-removing-the-calibration" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2025,6 +2036,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#how-readings-are-checked" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How readings are checked
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#repeating-or-removing-the-calibration" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2151,9 +2173,12 @@ three lines: paste them into your own sketch's <code>setup()</code>, after <code
 </div>
 </li>
 <li>
-<p>When the calibration finishes, Channel B returns to its previous setting and on/off state.
-    Reconnect the load, and restart the service if you stopped it.</p>
+<p>If a reading does not fit, the calibration says so, sets that voltage again and asks for the
+    reading again. Check the meter and type what it shows. A reading that comes back the same is
+    used; a reading no board can produce is never used.</p>
 </li>
+<li>When the calibration finishes, Channel B returns to its previous setting and on/off state.
+    Reconnect the load, and restart the service if you stopped it.</li>
 </ol>
 <p>On a Raspberry Pi or Pico, the calibration is stored with the board's other settings and is used
 automatically every time a program starts. A second board, with its ADDR jumper bridged, has its
@@ -2161,10 +2186,22 @@ own calibration.</p>
 <h2 id="checking-the-result">Checking the result<a class="headerlink" href="#checking-the-result" title="Permanent link">&para;</a></h2>
 <p>Set Channel B to a voltage your load uses, with the meter still on J2 and no load. The meter shows
 the setting within the figure in the table above.</p>
+<h2 id="how-readings-are-checked">How readings are checked<a class="headerlink" href="#how-readings-are-checked" title="Permanent link">&para;</a></h2>
+<p>Every reading is checked before it is used, against limits worked out from the worst-case values
+of the board's parts:</p>
+<ul>
+<li><strong>Possible:</strong> the reading is within the range any board can produce at that setting.</li>
+<li><strong>Consistent:</strong> the readings rise with the setting at a rate a board can have, and each lies
+  close to a straight line through the others (3 and 4 readings).</li>
+<li><strong>Same as before:</strong> when the board is calibrated again, each reading agrees with the calibration
+  it replaces, allowing for a different meter.</li>
+</ul>
+<p>A reading that fails is not used until it has been read again. The checks catch a mistyped
+reading or a slipped probe; the more readings, the smaller the mistake they catch, so take care
+with a 2-point calibration.</p>
 <h2 id="repeating-or-removing-the-calibration">Repeating or removing the calibration<a class="headerlink" href="#repeating-or-removing-the-calibration" title="Permanent link">&para;</a></h2>
 <p>Run the calibration again at any time: the new readings replace the old ones. If the readings are
-rejected, for example after a mistyped value, the calibration in use is kept and the calibration
-can be repeated straight away.</p>
+rejected, the calibration in use is kept and the calibration can be repeated straight away.</p>
 <p>To remove the calibration:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:3"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Raspberry Pi</label><label for="__tabbed_2_2">MicroPython (Pico)</label><label for="__tabbed_2_3">Arduino</label></div>
 <div class="tabbed-content">

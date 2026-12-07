@@ -2236,9 +2236,87 @@ reports that calibrated voltage. The customer procedure is
 </tr>
 </tbody>
 </table>
-<p>Readings are rejected, and the previous calibration kept, if there are fewer than 2 or more than
-4, if the settings are closer than 3 V or span less than 10 V, if a reading differs from its setting
-by more than 2 V, or if the readings do not rise with the setting. A calibrated board whose output
+<p>Readings are screened before use by
+<a class="autorefs autorefs-internal" title="            screen" href="../../reference/calibration/#pingoblin_lm5176.calibration.screen"><code>screen()</code></a> (Arduino: <code>screenCalibration()</code>), against limits
+from the worst-case datasheet values:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Flags a reading when</th>
+<th>With</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plausible</td>
+<td>It is outside the range any board can produce at its setting, widened for a ±0.5 % meter</td>
+<td>Any number of readings</td>
+</tr>
+<tr>
+<td>Gain</td>
+<td>The slope between the end readings is one no board can have</td>
+<td>2–4 readings</td>
+</tr>
+<tr>
+<td>Consistent</td>
+<td>It departs from a straight line through the others by more than 0.10 V (3.3 V logic; more at 5 V)</td>
+<td>3–4 readings</td>
+</tr>
+<tr>
+<td>Previous</td>
+<td>It differs from the calibration being replaced by more than 0.15 V, after removing a meter gain difference</td>
+<td>Python, when recalibrating</td>
+</tr>
+</tbody>
+</table>
+<p>A flagged reading is not used. With 4 readings, and with the previous calibration, a single wrong
+reading is identified; with 3 the set is flagged as a whole. The interactive routine and the
+Arduino Calibrate example set each flagged voltage again and ask for the reading again: a
+reading that comes back the same (within 0.03 V + 0.1 %) is confirmed and used, unless no board
+can produce it. <code>calibrate()</code> (Arduino: <code>setCalibration()</code>) leaves out flagged readings and
+calibrates from the rest if they still span 10 V, with a warning; otherwise it raises
+<code>CalibrationError</code> (Arduino: returns <code>false</code>) and nothing changes.</p>
+<p>Simulated on 3,000 boards (<code>tools/calibration_study.py --screen</code>), no real board was flagged.
+One wrong reading is caught as follows:</p>
+<table>
+<thead>
+<tr>
+<th>Wrong by</th>
+<th>2 readings</th>
+<th>3 readings</th>
+<th>4 readings (identified)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.2 V</td>
+<td>0 %</td>
+<td>34 %</td>
+<td>58 % (34 %)</td>
+</tr>
+<tr>
+<td>0.3 V</td>
+<td>0 %</td>
+<td>68 %</td>
+<td>96 % (76 %)</td>
+</tr>
+<tr>
+<td>0.5 V</td>
+<td>0 %</td>
+<td>97 %</td>
+<td>100 % (96 %)</td>
+</tr>
+<tr>
+<td>1.0 V</td>
+<td>24 %</td>
+<td>100 %</td>
+<td>100 % (97 %)</td>
+</tr>
+</tbody>
+</table>
+<p>Smaller errors cannot be told apart from the board's own tolerance with so few readings. No
+reading was ever wrongly identified. A calibrated board whose output
 tops out below 30 V runs at its highest voltage when set above it and reports <code>A2</code>.</p>
 <p>Set Channel B to the voltage your load needs. It can be changed at any time, with Channel B on or off.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Python</label><label for="__tabbed_1_2">Arduino</label></div>
