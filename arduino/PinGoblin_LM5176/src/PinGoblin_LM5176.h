@@ -33,7 +33,8 @@ enum LM5176Fault : uint8_t {
   LM5176_DAC_NOT_FOUND = 1,  /* the DAC does not answer: Channel B held off */
   LM5176_DAC_STATE = 2,      /* the DAC does not hold the setpoint: Channel B held off */
   LM5176_EEPROM_WRITE = 3,   /* the setpoint could not be stored for the next power-up: Channel B keeps running */
-  LM5176_CONFIG = 4          /* a call was given a value it cannot use; nothing was changed */
+  LM5176_CONFIG = 4,         /* a call was given a value it cannot use; nothing was changed */
+  LM5176_SETPOINT_LIMITED = 5 /* calibrated board set above its highest voltage: runs at that voltage */
 };
 
 /** When setVoltage() stores the new setpoint in the DAC's EEPROM. */
@@ -111,16 +112,28 @@ class LM5176PowerBoard {
   /** Read the DAC directly. Returns false if it did not answer. */
   bool readDac(LM5176DacStatus &out);
 
-  float setpoint() const;        /* nominal setpoint (V) as last written to the DAC */
+  float setpoint() const;        /* setpoint (V) as last written to the DAC: calibrated if calibrated */
   float savedSetpoint() const;   /* setpoint stored in EEPROM (V): Channel B's voltage after the next power-up */
+
+  /** Correct Channel B from meter readings at J2 (no load), taken at `n` (2-4) settings after
+   *  clearCalibration(): 9 and 28 V; 7, 20 and 29 V (recommended); or 6, 14, 24 and 30 V. The
+   *  Calibrate example takes the readings and prints the line to paste into setup(), after begin().
+   *  Returns false (LM5176_CONFIG) if the readings are rejected; the previous calibration stays. */
+  bool setCalibration(const float settings[], const float readings[], uint8_t n);
+  /** Remove the calibration: Channel B uses nominal part values. The output does not change. */
+  void clearCalibration();
+  bool calibrated() const { return calN_ > 0; }
+  /** Highest Channel B voltage this board reaches (V): 30.0, or lower on a calibrated board that
+   *  tops out below 30 V. A higher setVoltage() runs at this voltage and reports A2. */
+  float maxVoltage() const;
   bool enabled() const { return wantOn_; }
   bool outputOn() const { return enLevel_; }
   bool eepromPending() const { return code_ != savedCode_; }
   bool repaired() const { return repaired_; }
-  LM5176Fault fault() const { return fault_; }
-  /** The active fault's two-character code ("E1", "E2" or "A1"), or nullptr when there is none.
+  LM5176Fault fault() const { return fault_ != LM5176_OK ? fault_ : (limited_ ? LM5176_SETPOINT_LIMITED : LM5176_OK); }
+  /** The active fault's two-character code ("E1", "E2", "A1" or "A2"), or nullptr when there is none.
    *  E codes switch Channel B off; A codes leave it running and alternate with the setpoint on the display. */
-  const char *faultCode() const { return faultCodeOf(fault_); }
+  const char *faultCode() const { return faultCodeOf(fault()); }
   static const char *faultCodeOf(LM5176Fault f);
   LM5176Fault lastError() const { return lastError_; }
   float vlogic() const { return vlogic_; }
@@ -158,13 +171,16 @@ class LM5176PowerBoard {
   int8_t maybeSave();
   int8_t doSave();
   bool inRange(uint16_t code) const;
+  float volts(uint16_t code) const;
+  uint16_t codeFor(float volts, bool &limited) const;
+  uint8_t alertCodes(const char *out[2]) const;
   void switchOutput(bool on);
   void holdOff(LM5176Fault f, const __FlashStringHelper *msg);
   void setError(LM5176Fault f, const __FlashStringHelper *msg);
   bool displayWrite(uint8_t reg, uint8_t value);
   void startDisplay();
   void showDisplay();
-  void tickDisplay(LM5176Fault prev);
+  void tickDisplay(LM5176Fault prev, bool prevLimited);
 
   TwoWire &wire_;
   int enPin_;
@@ -188,7 +204,11 @@ class LM5176PowerBoard {
   int8_t displayFound_ = -1;     /* -1 not yet known, 0 no display, 1 found */
   bool displayOk_ = false;
   uint8_t displayStep_ = 41;     /* dimming step: 1.5 mA of 9.25 mA full scale */
-  uint8_t frame_ = 0;            /* 0: fault code, 1: setpoint, while a non-fatal fault alternates */
+  uint8_t frame_ = 0;            /* even: a non-fatal fault code, odd: the setpoint, while they alternate */
+  float calX_[4] = {0, 0, 0, 0};  /* calibration: nominal voltage of each reading (V) */
+  float calY_[4] = {0, 0, 0, 0};  /* calibration: meter reading (V) */
+  uint8_t calN_ = 0;             /* number of calibration points, 0 when not calibrated */
+  bool limited_ = false;         /* set above maxVoltage(): running at it (A2) */
   uint32_t frameMs_ = 0;
 };
 

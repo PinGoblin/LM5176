@@ -49,3 +49,12 @@ def clamp(v, lo, hi):
         `v`, or the nearer limit if `v` is outside `lo`..`hi`.
     """
     return lo if v < lo else hi if v > hi else v
+
+
+def warn(message):
+    """Report a non-fatal problem once: `warnings.warn` on CPython, a printed line on MicroPython."""
+    try:
+        import warnings
+        warnings.warn(message, RuntimeWarning, stacklevel=3)
+    except ImportError:
+        print("Warning:", message)

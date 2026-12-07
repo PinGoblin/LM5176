@@ -35,10 +35,12 @@ The guide follows the order you set the board up in:
     4. [Powering the board](power.md): choosing an adapter, and powering the host from the board.
     5. [Installing the software](installation.md): Raspberry Pi, MicroPython or Arduino.
     6. [Quick start](quick-start.md): switch Channel B on.
+    7. [Calibrating Channel B](calibration.md) (optional): a one-off measurement with a meter that
+        makes Channel B accurate to about ±0.06 V.
 2. **Using the board**
     1. [Worked example: two motors](worked-example.md): the three PinGoblin boards working together.
     2. [Using two boards](two-boards.md): two boards on one host.
-    3. [LEDs](leds.md): what each LED shows.
+    3. [LEDs and display](leds.md): what the LEDs and the display show.
 3. **Reference:** [Features](features.md) and [Specifications](specifications.md).
 4. **Help:** [Troubleshooting](troubleshooting.md) and [Glossary](glossary.md).
 

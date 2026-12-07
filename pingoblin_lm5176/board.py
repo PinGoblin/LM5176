@@ -35,8 +35,9 @@ import json
 from .bus import ConfigError, DACNotFoundError, DACStateError, open_bus
 from .mcp4725 import ADDRESS, CODE_MAX, MCP4725
 from .display import BRIGHTNESS_MA, Display, address_for
+from .calibration import Calibration
 from .pins import OutputPin
-from ._compat import MICROPYTHON, clamp, now_s
+from ._compat import MICROPYTHON, clamp, now_s, warn as _warn
 
 VREF = 0.800
 """LM5176 feedback reference (V), nominal. Datasheet range 0.788–0.812 V."""
@@ -62,7 +63,7 @@ than 19 years with the setpoint changing all the time."""
 CURRENT_LIMIT = (5.32, 7.20)
 """Channel B output current limit (A), worst-case minimum and maximum. Rated 5 A continuous."""
 
-FAULT_CODES = {"DAC_NOT_FOUND": "E1", "DAC_STATE": "E2", "EEPROM_WRITE": "A1"}
+FAULT_CODES = {"DAC_NOT_FOUND": "E1", "DAC_STATE": "E2", "EEPROM_WRITE": "A1", "SETPOINT_LIMITED": "A2"}
 """Two-character code of each fault, as listed in the user manual. Codes starting with E switch
 Channel B off; codes starting with A leave it running and are shown on the display, alternating
 with the setpoint."""
@@ -130,11 +131,6 @@ def code_for_voltage(volts, vlogic=3.3):
     return code
 
 
-def _in_range(code, vlogic):
-    v = voltage_for_code(code, vlogic)
-    return V_MIN - 0.01 <= v <= V_MAX + 0.01
-
-
 def default_state_file(address=ADDRESS):
     """Where the library stores whether Channel B was on, so it can restore it at start-up.
 
@@ -197,7 +193,8 @@ class Status:
         dac_ok (bool): The DAC answered and holds the setpoint at the last check.
         fault (str | None): The active fault, otherwise `None`. `"DAC_NOT_FOUND"` and
             `"DAC_STATE"` hold Channel B off; `"EEPROM_WRITE"` (the setpoint could not be
-            stored for the next power-up) leaves it running.
+            stored for the next power-up) and `"SETPOINT_LIMITED"` (a calibrated board set
+            above its highest voltage) leave it running.
         enabled (bool): Channel B has been switched on with
             [`enable()`][pingoblin_lm5176.board.PowerBoard.enable].
         output_on (bool): EN_B is high now. `False` while a fault holds Channel B off,
@@ -290,6 +287,9 @@ class PowerBoard:
         eeprom_interval_s: Shortest time between EEPROM writes (s).
         bus: I²C bus number when `i2c` is not given (Linux only).
         display_brightness: Display segment current (mA), 0.5 to 5.0.
+        calibration: `"auto"` uses the calibration saved in the state file, if any; a list
+            of `(setting, reading)` pairs applies that calibration (see
+            [`calibrate()`][pingoblin_lm5176.board.PowerBoard.calibrate]); `None` uses none.
 
     Raises:
         ConfigError: `vlogic` is outside 3.0–3.6 V, `en_pin` is invalid, or
@@ -318,7 +318,8 @@ class PowerBoard:
     """
 
     def __init__(self, i2c=None, en_pin=None, vlogic=3.3, address=ADDRESS, state_file="auto",
-                 restore=True, eeprom_interval_s=EEPROM_INTERVAL_S, bus=1, display_brightness=BRIGHTNESS_MA):
+                 restore=True, eeprom_interval_s=EEPROM_INTERVAL_S, bus=1, display_brightness=BRIGHTNESS_MA,
+                 calibration="auto"):
         vlogic = float(vlogic)
         if not (VLOGIC_RANGE[0] <= vlogic <= VLOGIC_RANGE[1]):
             raise ConfigError("vlogic=%.2f V: connect VLOGIC (J3 pin 2) to the host's 3.3 V pin and use vlogic=3.3. "
@@ -336,7 +337,20 @@ class PowerBoard:
         self._display_ok = False
         self._frame = 0
         self._frame_t = 0.0
+        self._cal = None
+        self._limited = False
+        self._state = _read_state(self.state_file) if self.state_file else {}
         try:
+            if calibration == "auto":
+                if self._state.get("calibration"):
+                    try:
+                        self._cal = Calibration(self._state["calibration"])
+                    except (ConfigError, TypeError, ValueError):
+                        _warn("The saved Channel B calibration in %s is damaged and is not used: "
+                              "calibrate again" % self.state_file)
+            elif calibration is not None:
+                self._cal = Calibration((voltage_for_code(code_for_voltage(x, vlogic), vlogic), y)
+                                        for x, y in calibration)
             if i2c is None:
                 i2c = open_bus(bus)
             self._i2c = i2c
@@ -347,7 +361,7 @@ class PowerBoard:
             self._last_save = None
             s = self.dac.read()
             if s.powered_down:
-                safe = s.eeprom_code if _in_range(s.eeprom_code, vlogic) else CODE_MAX
+                safe = s.eeprom_code if self._code_ok(s.eeprom_code) else CODE_MAX
                 s = self.dac.write_dac_eeprom(safe)
                 self._last_save = now_s()
                 self.repaired = True
@@ -355,8 +369,8 @@ class PowerBoard:
                     raise DACStateError("MCP4725 is stuck in a power-down mode: contact PinGoblin support")
             self._code = s.code
             self._saved_code = s.eeprom_code
-            if restore and self._en is not None and self.state_file and _read_state(self.state_file).get("enabled"):
-                if _in_range(s.code, vlogic):
+            if restore and self._en is not None and self.state_file and self._state.get("enabled"):
+                if self._code_ok(s.code):
                     self._switch(True)
                     self._want_on = True
                     self.restored = True
@@ -370,7 +384,10 @@ class PowerBoard:
     # ------------------------------------------------------------------ properties
     @property
     def setpoint(self):
-        """Channel B setpoint (V), nominal, as last written to the DAC. Reads no I²C.
+        """Channel B setpoint (V), as last written to the DAC. Reads no I²C.
+
+        With a calibration, this is the calibrated voltage of the DAC code in use; without
+        one, the nominal voltage.
 
         Below 6 V only before the first [`set_voltage()`][pingoblin_lm5176.board.PowerBoard.set_voltage]
         on a new board, whose DAC is shipped at its lowest output.
@@ -380,7 +397,7 @@ class PowerBoard:
             print("%.2f V" % board.setpoint)
             ```
         """
-        return voltage_for_code(self._code, self.vlogic)
+        return self._volts(self._code)
 
     @property
     def saved_setpoint(self):
@@ -391,7 +408,32 @@ class PowerBoard:
             print("%.2f V" % board.saved_setpoint)
             ```
         """
-        return voltage_for_code(self._saved_code, self.vlogic)
+        return self._volts(self._saved_code)
+
+    @property
+    def calibration(self):
+        """The [`Calibration`][pingoblin_lm5176.calibration.Calibration] in use, or `None`.
+
+        Example:
+            ```python
+            print(board.calibration)                   # None
+            ```
+        """
+        return self._cal
+
+    @property
+    def v_max(self):
+        """Highest Channel B voltage this board can reach (V): 30.0, or lower on a calibrated
+        board whose output tops out below 30 V.
+
+        Example:
+            ```python
+            print("%.2f V" % board.v_max)              # 30.00 V
+            ```
+        """
+        if self._cal is None:
+            return V_MAX
+        return min(V_MAX, self._cal.measured(voltage_for_code(0, self.vlogic)))
 
     @property
     def enabled(self):
@@ -441,13 +483,14 @@ class PowerBoard:
         | `E1` | `"DAC_NOT_FOUND"` | Off | Dark |
         | `E2` | `"DAC_STATE"` | Off | Dark |
         | `A1` | `"EEPROM_WRITE"` | Keeps running | `A1` and the setpoint, alternately |
+        | `A2` | `"SETPOINT_LIMITED"` | Runs at its highest voltage | `A2` and the setpoint, alternately |
 
         Example:
             ```python
             print(board.fault_code)                  # None
             ```
         """
-        return FAULT_CODES.get(self._fault)
+        return FAULT_CODES.get(self.fault)
 
     @property
     def fault(self):
@@ -458,6 +501,7 @@ class PowerBoard:
         | `"DAC_NOT_FOUND"` | The DAC does not answer: VLOGIC or I²C not connected | Held off |
         | `"DAC_STATE"` | The DAC does not hold the setpoint and rewriting it failed | Held off |
         | `"EEPROM_WRITE"` | The setpoint could not be stored for the next power-up | Keeps running |
+        | `"SETPOINT_LIMITED"` | A calibrated board was set above its highest voltage, [`v_max`][pingoblin_lm5176.board.PowerBoard.v_max] | Runs at `v_max` until a lower voltage is set |
 
         Faults clear by themselves in [`poll()`][pingoblin_lm5176.board.PowerBoard.poll]
         once the cause has gone.
@@ -467,7 +511,7 @@ class PowerBoard:
             print(board.fault)                       # None
             ```
         """
-        return self._fault
+        return self._fault or ("SETPOINT_LIMITED" if self._limited else None)
 
     # ------------------------------------------------------------------ commands
     def set_voltage(self, volts, save=None):
@@ -486,7 +530,10 @@ class PowerBoard:
                 leave it for later, `None` for the interval rule.
 
         Returns:
-            The nominal voltage set (V): the nearest DAC step to `volts`, within 7 mV.
+            The voltage set (V): the nearest DAC step to `volts`, within 7 mV. On a
+            calibrated board whose output tops out below `volts`, Channel B runs at its
+            highest voltage, [`v_max`][pingoblin_lm5176.board.PowerBoard.v_max], and fault
+            A2 is reported (warning, display) until a lower voltage is set.
 
         Raises:
             ConfigError: `volts` is outside 6.0–30.0 V.
@@ -498,14 +545,69 @@ class PowerBoard:
             print("%.3f V" % board.set_voltage(24.0))    # 23.999 V
             ```
         """
-        code = code_for_voltage(volts, self.vlogic)
+        code, limited = self._code_for(volts)
         self._write_code(code)
+        newly_limited = limited and not self._limited
+        if limited != self._limited:
+            self._limited = limited
+            self._frame, self._frame_t = 0, now_s()
         self._refresh_display()
         if save is True:
             self.save()
         elif save is None:
             self._maybe_save()
-        return voltage_for_code(code, self.vlogic)
+        if newly_limited:
+            _warn("A2: Channel B is set to %.2f V, but this board reaches %.2f V at most (calibrated): it runs "
+                  "at %.2f V. Set %.2f V or less to clear this" % (float(volts), self.v_max, self.v_max, self.v_max))
+        return self._volts(code)
+
+    def calibrate(self, readings):
+        """Apply and save a calibration from meter readings of Channel B.
+
+        Take the readings at J2, with no load, at the settings in
+        [`ROUTINES`][pingoblin_lm5176.calibration.ROUTINES] (3 points recommended: 7, 20
+        and 29 V), after [`clear_calibration()`][pingoblin_lm5176.board.PowerBoard.clear_calibration].
+        The interactive [`calibration.run()`][pingoblin_lm5176.calibration.run] does all of this.
+        The present setting is re-applied with the new calibration.
+
+        Args:
+            readings: 2 to 4 pairs `(setting, reading)` in volts.
+
+        Returns:
+            The [`Calibration`][pingoblin_lm5176.calibration.Calibration].
+
+        Raises:
+            ConfigError: The readings were rejected; the previous calibration stays in use.
+
+        Example:
+            ```python
+            board.clear_calibration()
+            # ... set 9 V and 28 V in turn and read a meter on J2 ...
+            board.calibrate([(9.0, 8.81), (28.0, 27.61)])
+            ```
+        """
+        cal = Calibration([(voltage_for_code(code_for_voltage(x, self.vlogic), self.vlogic), y) for x, y in readings])
+        target = self.setpoint
+        self._cal = cal
+        self._save_state(calibration=cal.to_list())
+        if V_MIN - _TOL <= target <= V_MAX + _TOL:
+            self.set_voltage(target)
+        return cal
+
+    def clear_calibration(self):
+        """Remove the calibration (and its saved copy): Channel B uses nominal part values again.
+
+        The DAC code is not changed, so the output voltage does not change.
+
+        Example:
+            ```python
+            board.clear_calibration()
+            print(board.calibration)                   # None
+            ```
+        """
+        self._cal = None
+        self._limited = False
+        self._save_state(calibration=None)
 
     def enable(self, volts=None):
         """Switch Channel B on, optionally setting its voltage first.
@@ -535,7 +637,7 @@ class PowerBoard:
         if volts is not None:
             self.set_voltage(volts)
         s = self._verify()
-        if not _in_range(s.code, self.vlogic):
+        if not self._code_ok(s.code):
             raise ConfigError("No Channel B voltage has been set on this board: call set_voltage() first, "
                               "or enable(volts)")
         self._switch(True)
@@ -631,7 +733,7 @@ class PowerBoard:
             print(board.status().to_dict())
             ```
         """
-        return Status(now_s(), self._fault not in _OFF_FAULTS, self._fault, self._want_on, self.output_on,
+        return Status(now_s(), self._fault not in _OFF_FAULTS, self.fault, self._want_on, self.output_on,
                       self.setpoint, self.saved_setpoint, self._code != self._saved_code, self.display_ok,
                       self.fault_code)
 
@@ -717,7 +819,7 @@ class PowerBoard:
         self.close()
 
     def __repr__(self):
-        return "PowerBoard(setpoint=%.2f V, output_on=%s, fault=%s)" % (self.setpoint, self.output_on, self._fault)
+        return "PowerBoard(setpoint=%.2f V, output_on=%s, fault=%s)" % (self.setpoint, self.output_on, self.fault)
 
     # ------------------------------------------------------------------ internals
     def _switch(self, on):
@@ -731,7 +833,7 @@ class PowerBoard:
             self._start_display()
 
     def _active_faults(self):
-        return [self._fault] if self._fault else []
+        return ([self._fault] if self._fault else []) + (["SETPOINT_LIMITED"] if self._limited else [])
 
     def _display_frames(self):
         """What the display cycles through: fault codes (str) and the setpoint (None).
@@ -779,8 +881,45 @@ class PowerBoard:
         self._display_ok = ok
 
     def _store_enabled(self, on):
+        self._save_state(enabled=bool(on))
+
+    def _save_state(self, **kw):
+        for k, v in kw.items():
+            if v is None:
+                self._state.pop(k, None)
+            else:
+                self._state[k] = v
         if self.state_file:
-            _write_state(self.state_file, {"enabled": bool(on)})
+            _write_state(self.state_file, self._state)
+
+    def _code_ok(self, code):
+        """True if a DAC code gives a Channel B voltage within 6-30 V (calibrated if there is a calibration)."""
+        return V_MIN - 0.01 <= self._volts(code) <= V_MAX + 0.01
+
+    def _volts(self, code):
+        """Channel B voltage of a DAC code: calibrated if there is a calibration."""
+        v = voltage_for_code(code, self.vlogic)
+        return self._cal.measured(v) if self._cal is not None else v
+
+    def _code_for(self, volts):
+        """DAC code for a setting, and whether it was limited by the board's calibrated maximum."""
+        if self._cal is None:
+            return code_for_voltage(volts, self.vlogic), False
+        volts = float(volts)
+        if not (V_MIN - _TOL <= volts <= V_MAX + _TOL):
+            raise ConfigError("Channel B setpoint %.2f V is outside %.1f-%.1f V" % (volts, V_MIN, V_MAX))
+        top = self._volts(0)
+        if volts > top + 0.005:
+            return 0, True
+        lo, hi = 0, CODE_MAX                    # calibrated voltage falls as the code rises
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            if self._volts(mid) >= volts:
+                lo = mid
+            else:
+                hi = mid
+        code = lo if abs(self._volts(lo) - volts) <= abs(self._volts(hi) - volts) else hi
+        return code, False
 
     def _read_retry(self):
         try:

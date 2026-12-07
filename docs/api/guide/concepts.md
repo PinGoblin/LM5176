@@ -14,6 +14,7 @@ uses the Python code with an I²C object (see [MicroPython notes](micropython.md
 | Read the setpoint | `board.setpoint` | `board.setpoint()` |
 | Active fault | `board.fault` | `board.fault()` |
 | Fault code (`E1`, `A1` …) | `board.fault_code` | `board.faultCode()` |
+| Calibrate | `python3 -m pingoblin_lm5176.calibration`, or `board.calibrate([(7, r1), (20, r2), (29, r3)])` | Calibrate example, then `board.setCalibration(settings, readings, 3);` |
 | Display brightness | `PowerBoard(..., display_brightness=1.5)` | `board.setDisplayBrightness(1.5);` |
 | Display answering | `board.display_ok` | `board.displayOk()` |
 | Release at exit | `board.close()` | Not needed |
@@ -28,6 +29,27 @@ step is about 6.7 mV with 3.3 V logic and 10 mV with 5 V logic.
 The DAC is powered from VLOGIC, so the setpoint scales with it: tell the library the voltage on
 VLOGIC (`vlogic`, default 3.3 V in Python; the second constructor argument in Arduino). The setpoint
 is nominal: the real voltage also depends on part tolerances. See [Channel B accuracy](../../guide/accuracy.md).
+
+## Calibration
+
+Calibration replaces the nominal conversion with one fitted to meter readings of this board's
+Channel B: a straight line through 2 readings, a quadratic through 3 or a cubic through 4. The
+library then chooses the DAC code whose calibrated voltage is nearest the setting, and `setpoint`
+reports that calibrated voltage. The customer procedure is
+[Calibrating Channel B](../../guide/calibration.md).
+
+| | Python and MicroPython | Arduino |
+|---|---|---|
+| Take the readings | `calibration.run(board)` (interactive), or set each voltage with the calibration cleared and read a meter on J2 | The Calibrate example |
+| Apply | `board.calibrate(readings)`: a list of `(setting, reading)` pairs | `board.setCalibration(settings, readings, n);` after `begin()` |
+| Stored | In the state file, per DAC address; used automatically by `PowerBoard()` | In the sketch |
+| Remove | `board.clear_calibration()` | `board.clearCalibration();` |
+| Highest voltage | `board.v_max` | `board.maxVoltage()` |
+
+Readings are rejected, and the previous calibration kept, if there are fewer than 2 or more than
+4, if the settings are closer than 3 V or span less than 10 V, if a reading differs from its setting
+by more than 2 V, or if the readings do not rise with the setting. A calibrated board whose output
+tops out below 30 V runs at its highest voltage when set above it and reports `A2`.
 
 Set Channel B to the voltage your load needs. It can be changed at any time, with Channel B on or off.
 
@@ -110,7 +132,8 @@ without recovery code.
 | `E1` | `DAC_NOT_FOUND` | [`DACNotFoundError`][pingoblin_lm5176.bus.DACNotFoundError] | `LM5176_DAC_NOT_FOUND` | VLOGIC, SDA or SCL not connected | Switched off; restored automatically when the DAC responds |
 | `E2` | `DAC_STATE` | [`DACStateError`][pingoblin_lm5176.bus.DACStateError] | `LM5176_DAC_STATE` | The DAC does not hold the setpoint and could not be rewritten | Switched off; restored automatically once the DAC holds the setpoint |
 | `A1` | `EEPROM_WRITE` | [`DACStateError`][pingoblin_lm5176.bus.DACStateError] | `LM5176_EEPROM_WRITE` | The setpoint could not be stored for the next power-up | Keeps running; retried every 10 minutes |
-| — | Configuration | [`ConfigError`][pingoblin_lm5176.bus.ConfigError] | `LM5176_CONFIG` | A setpoint outside 6–30 V, a `vlogic` outside its range, a display brightness outside 0.5–5.0 mA, no EN_B pin, or no setpoint on a new board | Unchanged |
+| `A2` | `SETPOINT_LIMITED` | Warning (`RuntimeWarning`; printed on MicroPython) | `LM5176_SETPOINT_LIMITED` | A calibrated board was set above its highest voltage | Runs at its highest voltage; clears when a lower voltage is set |
+| — | Configuration | [`ConfigError`][pingoblin_lm5176.bus.ConfigError] | `LM5176_CONFIG` | A setpoint outside 6–30 V, a `vlogic` outside its range, a display brightness outside 0.5–5.0 mA, no EN_B pin, no setpoint on a new board, or calibration readings that were rejected | Unchanged |
 
 Codes are a letter and a digit. Codes starting with **E** switch Channel B off; the display is then
 dark, because it is switched off with Channel B. Codes starting with **A** leave Channel B running,

@@ -279,6 +279,8 @@ class MockI2C:
     Args:
         dac: Put a [`MockMCP4725`][pingoblin_lm5176.mock.MockMCP4725] at 0x60. Pass a
             `MockMCP4725` to use your own, or `False` for an empty bus.
+        error: Function from the nominal Channel B voltage to the simulated actual one, to
+            imitate part tolerances (for calibration). `None` for a board exactly at nominal.
 
     Attributes:
         devices (dict): Simulated chips by address.
@@ -292,8 +294,9 @@ class MockI2C:
         ```
     """
 
-    def __init__(self, dac=True):
+    def __init__(self, dac=True, error=None):
         self.devices = {}
+        self.error = error
         if dac is True:
             self.devices[0x60] = MockMCP4725()
         elif dac:
@@ -367,7 +370,7 @@ class MockI2C:
         self.close()
 
     def channel_b(self, en_pin, vlogic=3.3):
-        """Simulated Channel B output voltage, nominal.
+        """Simulated Channel B output voltage: nominal, or as changed by `error`.
 
         Args:
             en_pin: The [`MockPin`][pingoblin_lm5176.mock.MockPin] used as EN_B.
@@ -386,7 +389,8 @@ class MockI2C:
             return 0.0
         d = self.dac
         vdac = d.vout(vlogic) if d is not None else 0.0
-        return voltage_for_code(vdac * 4096.0 / vlogic, vlogic)
+        v = voltage_for_code(vdac * 4096.0 / vlogic, vlogic)
+        return self.error(v) if self.error is not None else v
 
 
 class MockPin:

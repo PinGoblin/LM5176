@@ -39,6 +39,7 @@ nav:
           - Powering the board: guide/power.md
           - Installing the software: guide/installation.md
           - Quick start: guide/quick-start.md
+          - Calibrating Channel B (optional): guide/calibration.md
       - Using the board:
           - "Worked example: two motors": guide/worked-example.md
           - Using two boards: guide/two-boards.md
@@ -63,6 +64,7 @@ nav:
           - PowerBoard: api/reference/board.md
           - MCP4725 DAC: api/reference/mcp4725.md
           - Setpoint display: api/reference/display.md
+          - Calibration: api/reference/calibration.md
           - EN_B pin: api/reference/pins.md
           - I²C bus and errors: api/reference/bus.md
           - Simulator: api/reference/mock.md

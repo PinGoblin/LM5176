@@ -79,3 +79,6 @@ Channel B stays on while the program runs. The board remembers the voltage for t
   last voltage when the program starts again.
 - **MicroPython:** save the program as `main.py` so it runs at power-up.
 - **Arduino:** the sketch runs at every power-up and reset.
+
+For a Channel B voltage accurate to about ±0.06 V, continue with
+[Calibrating Channel B](calibration.md) (optional).

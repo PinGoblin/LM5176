@@ -56,6 +56,26 @@ const char MSG_EEPROM[] PROGMEM =
     "LM5176 A1: the setpoint could not be stored for the next power-up. Channel B keeps running; "
     "the write is retried in 10 minutes";
 
+const char MSG_LIMITED[] PROGMEM =
+    "LM5176 A2: this board's highest Channel B voltage (calibrated) is below the setting: it runs at its "
+    "highest voltage. Set a lower voltage to clear this";
+const char MSG_CAL[] PROGMEM =
+    "LM5176: calibration rejected: give 2-4 readings, settings at least 3 V apart and spanning 10 V, each "
+    "reading within 2 V of its setting and rising with it. Check the meter (DC volts, at J2) and repeat";
+const float CAL_MAX_CORRECTION = 2.0f, CAL_MIN_GAP = 3.0f, CAL_MIN_SPAN = 10.0f;
+
+/* Value at x of the polynomial through n points (Lagrange form). */
+float interpolate(const float *xs, const float *ys, uint8_t n, float x) {
+  float total = 0.0f;
+  for (uint8_t i = 0; i < n; i++) {
+    float term = ys[i];
+    for (uint8_t j = 0; j < n; j++)
+      if (j != i) term *= (x - xs[j]) / (xs[i] - xs[j]);
+    total += term;
+  }
+  return total;
+}
+
 const char MSG_BRIGHTNESS[] PROGMEM = "LM5176: display brightness must be 0.5-5.0 mA. Nothing was changed";
 
 /* Setpoint display (AW9523B). Dimming registers of segments a-g:
@@ -94,12 +114,94 @@ uint16_t LM5176PowerBoard::codeForVoltage(float volts, float vlogic) {
   return code;
 }
 
-float LM5176PowerBoard::setpoint() const { return voltageForCode(code_, vlogic_); }
-float LM5176PowerBoard::savedSetpoint() const { return voltageForCode(savedCode_, vlogic_); }
+float LM5176PowerBoard::setpoint() const { return volts(code_); }
+float LM5176PowerBoard::savedSetpoint() const { return volts(savedCode_); }
+
+/* Channel B voltage of a DAC code: calibrated if there is a calibration. */
+float LM5176PowerBoard::volts(uint16_t code) const {
+  float v = voltageForCode(code, vlogic_);
+  return calN_ ? interpolate(calX_, calY_, calN_, v) : v;
+}
 
 bool LM5176PowerBoard::inRange(uint16_t code) const {
-  float v = voltageForCode(code, vlogic_);
+  float v = volts(code);
   return v >= V_MIN - 0.01f && v <= V_MAX + 0.01f;
+}
+
+float LM5176PowerBoard::maxVoltage() const {
+  float top = volts(0);
+  return (calN_ && top < V_MAX) ? top : V_MAX;
+}
+
+/* DAC code for a setting in 6-30 V. Calibrated voltage falls as the code rises. */
+uint16_t LM5176PowerBoard::codeFor(float v, bool &limited) const {
+  limited = false;
+  if (!calN_) return codeForVoltage(v, vlogic_);
+  if (v > volts(0) + 0.005f) {
+    limited = true;
+    return 0;
+  }
+  uint16_t lo = 0, hi = CODE_MAX;
+  while (hi - lo > 1) {
+    uint16_t mid = (uint16_t)((lo + hi) / 2);
+    if (volts(mid) >= v) lo = mid;
+    else hi = mid;
+  }
+  return (fabs(volts(lo) - v) <= fabs(volts(hi) - v)) ? lo : hi;
+}
+
+bool LM5176PowerBoard::setCalibration(const float settings[], const float readings[], uint8_t n) {
+  lastError_ = LM5176_OK;
+  message_ = nullptr;
+  float xs[4], ys[4];
+  bool ok = n >= 2 && n <= 4;
+  for (uint8_t i = 0; ok && i < n; i++) {
+    if (isnan(settings[i]) || isnan(readings[i])) ok = false;
+    else {
+      xs[i] = voltageForCode(codeForVoltage(settings[i], vlogic_), vlogic_);  /* the setting actually used */
+      ys[i] = readings[i];
+      if (fabs(ys[i] - xs[i]) > CAL_MAX_CORRECTION) ok = false;
+    }
+  }
+  for (uint8_t i = 1; ok && i < n; i++) {     /* sort by setting */
+    for (uint8_t j = i; j > 0 && xs[j] < xs[j - 1]; j--) {
+      float t = xs[j]; xs[j] = xs[j - 1]; xs[j - 1] = t;
+      t = ys[j]; ys[j] = ys[j - 1]; ys[j - 1] = t;
+    }
+  }
+  for (uint8_t i = 1; ok && i < n; i++)
+    if (xs[i] - xs[i - 1] < CAL_MIN_GAP) ok = false;
+  if (ok && xs[n - 1] - xs[0] < CAL_MIN_SPAN) ok = false;
+  float prev = 0.0f;
+  for (float x = 3.0f; ok && x <= 31.0f; x += 0.25f) {   /* must rise with the setting */
+    float y = interpolate(xs, ys, n, x);
+    if (x > 3.0f && y <= prev) ok = false;
+    prev = y;
+  }
+  if (!ok) {
+    setError(LM5176_CONFIG, fs(MSG_CAL));
+    return false;
+  }
+  float target = calN_ || inRange(code_) ? setpoint() : -1.0f;
+  for (uint8_t i = 0; i < n; i++) {
+    calX_[i] = xs[i];
+    calY_[i] = ys[i];
+  }
+  calN_ = n;
+  if (target >= V_MIN - 0.01f && target <= V_MAX + 0.01f && adopted_) {
+    return setVoltage(target < V_MIN ? V_MIN : (target > V_MAX ? V_MAX : target));
+  }
+  return true;
+}
+
+void LM5176PowerBoard::clearCalibration() {
+  calN_ = 0;
+  if (limited_) {
+    limited_ = false;
+    frame_ = 0;
+    frameMs_ = millis();
+    if (enLevel_ && displayFound_ == 1) showDisplay();
+  }
 }
 
 /* ------------------------------------------------------------------ commands */
@@ -131,8 +233,15 @@ bool LM5176PowerBoard::setVoltage(float volts, LM5176Save save) {
     return false;
   }
   if (!start()) return false;
-  if (!writeCode(codeForVoltage(volts, vlogic_))) return false;
+  bool limited = false;
+  if (!writeCode(codeFor(volts, limited))) return false;
+  if (limited != limited_) {
+    limited_ = limited;
+    frame_ = 0;
+    frameMs_ = millis();
+  }
   if (enLevel_ && displayFound_ == 1) showDisplay();
+  if (limited) setError(LM5176_SETPOINT_LIMITED, fs(MSG_LIMITED));
   int8_t r = 0;
   if (save == LM5176_SAVE_NOW) r = doSave();
   else if (save == LM5176_SAVE_AUTO) r = maybeSave();
@@ -173,6 +282,7 @@ void LM5176PowerBoard::disable() {
 
 LM5176Fault LM5176PowerBoard::poll() {
   LM5176Fault prev = fault_;
+  bool prevLimited = limited_;
   if (!started_) {
     start();
     return fault_;
@@ -199,9 +309,9 @@ LM5176Fault LM5176PowerBoard::poll() {
   fault_ = (prev == LM5176_EEPROM_WRITE && code_ != savedCode_) ? LM5176_EEPROM_WRITE : LM5176_OK;
   int8_t r = maybeSave();
   if (r > 0) fault_ = LM5176_OK;
-  if (fault_ == LM5176_OK) reported_ = nullptr;
-  tickDisplay(prev);
-  return fault_;
+  if (fault_ == LM5176_OK && !limited_) reported_ = nullptr;
+  tickDisplay(prev, prevLimited);
+  return fault();
 }
 
 bool LM5176PowerBoard::save() {
@@ -419,18 +529,28 @@ const char *LM5176PowerBoard::faultCodeOf(LM5176Fault f) {
     case LM5176_DAC_NOT_FOUND: return "E1";
     case LM5176_DAC_STATE: return "E2";
     case LM5176_EEPROM_WRITE: return "A1";
+    case LM5176_SETPOINT_LIMITED: return "A2";
     default: return nullptr;
   }
 }
 
 /* Called by poll(): restart the cycle when the fault changes, otherwise advance it once a second
  * while a non-fatal fault code alternates with the setpoint. */
-void LM5176PowerBoard::tickDisplay(LM5176Fault prev) {
+uint8_t LM5176PowerBoard::alertCodes(const char *out[2]) const {
+  uint8_t n = 0;
+  if (fault_ == LM5176_EEPROM_WRITE) out[n++] = "A1";
+  if (limited_) out[n++] = "A2";
+  return n;
+}
+
+void LM5176PowerBoard::tickDisplay(LM5176Fault prev, bool prevLimited) {
   uint32_t now = millis();
-  if (fault_ != prev) {
+  const char *codes[2];
+  uint8_t n = alertCodes(codes);
+  if (fault_ != prev || limited_ != prevLimited) {
     frame_ = 0;
-  } else if (fault_ == LM5176_EEPROM_WRITE && (uint32_t)(now - frameMs_) >= DISPLAY_FRAME_MS * 95 / 100) {
-    frame_ ^= 1;
+  } else if (n > 0 && (uint32_t)(now - frameMs_) >= DISPLAY_FRAME_MS * 95 / 100) {
+    frame_ = (uint8_t)((frame_ + 1) % (2 * n));
   } else {
     return;
   }
@@ -438,12 +558,15 @@ void LM5176PowerBoard::tickDisplay(LM5176Fault prev) {
   if (enLevel_ && displayFound_ == 1) showDisplay();
 }
 
-/* Show the current item: the fault code on odd frames of a non-fatal fault (frame 0 is the code),
- * otherwise the setpoint rounded to 1 V. Fatal faults switch Channel B off, which blanks the display. */
+/* Show the current item: non-fatal fault codes on even frames, each followed by the setpoint
+ * (A1, setpoint, A2, setpoint ...), otherwise the setpoint rounded to 1 V. Fatal faults switch
+ * Channel B off, which blanks the display. */
 void LM5176PowerBoard::showDisplay() {
   uint8_t tens = 0, units = 0x40;
-  const char *code = faultCodeOf(fault_);
-  if (code != nullptr && frame_ == 0) {
+  const char *codes[2];
+  uint8_t n = alertCodes(codes);
+  const char *code = (n > 0 && frame_ % 2 == 0) ? codes[(frame_ / 2) % n] : nullptr;
+  if (code != nullptr) {
     tens = code[0] == 'E' ? DISP_E : DISP_A;
     units = DISP_DIGITS[code[1] - '0'];
   } else {

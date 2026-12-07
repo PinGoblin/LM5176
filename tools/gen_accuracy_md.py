@@ -18,6 +18,11 @@ of the linear sensitivities. This range covers about 99.7 % of boards.
 VLOGIC is taken as exactly the value passed to the library; a separate column shows the shift
 for a 1 % VLOGIC error. The output ideal diode (U5/Q7) is outside the regulation loop and is
 listed separately.
+Expected average: every part at its typical value.
+
+After calibration: figures from tools/calibration_study.py (Monte Carlo, same part limits, a
++/-(0.1 % + 2 x 10 mV) meter), copied into CALIBRATED below. Re-run the study and update them if
+the board model or calibration routines change.
 """
 import itertools
 import math
@@ -55,6 +60,16 @@ def output(code, vlogic, p):
     return v + ru * (v / rd + (v - vdac) / ri)
 
 
+# routine: (points, settings, worst error over 6-30 V on the average board, on 99.7 % of boards,
+#           largest difference at each setting in SETPOINTS (99.7 % of boards))
+CALIBRATED = [
+    (2, "9, 28", 0.04, 0.08, (0.06, 0.03, 0.05, 0.07, 0.08, 0.08, 0.07, 0.05, 0.08)),
+    (3, "7, 20, 29", 0.03, 0.06, (0.04, 0.04, 0.05, 0.05, 0.04, 0.04, 0.05, 0.06, 0.06)),
+    (4, "6, 14, 24, 30", 0.03, 0.05, (0.03, 0.04, 0.04, 0.04, 0.04, 0.05, 0.05, 0.05, 0.05)),
+]
+MINUTES = {2: 1, 3: 1.5, 4: 2}
+
+
 def worst(code, vlogic=VLOGIC):
     names = list(PARAMS)
     vals = []
@@ -65,6 +80,10 @@ def worst(code, vlogic=VLOGIC):
             p[n] = centre + s * PARAMS[n][1]
         vals.append(output(code, vlogic, p))
     return min(vals), max(vals)
+
+
+def average(code, vlogic=VLOGIC):
+    return output(code, vlogic, {n: PARAMS[n][0] for n in PARAMS})
 
 
 def expected(code, vlogic=VLOGIC):
@@ -86,11 +105,12 @@ def render():
         "",
         "The library converts the voltage you set into a code for the board's DAC, using the nominal",
         "values of the parts that set Channel B. Each part has a small tolerance, so the voltage measured",
-        "at J2 differs slightly from the setting. The table shows the range for each setting with",
+        "at J2 differs slightly from the setting. The table shows the voltage for each setting with",
         "3.3 V logic and no load.",
         "",
-        "| Setting (V) | Expected range (V) | Expected difference (V) | Limit range (V) | Shift per 1 % VLOGIC error (V) |",
-        "|---|---|---|---|---|",
+        "| Setting (V) | Expected average (V) | Expected range (V) | Expected difference (V) | Limit range (V) "
+        "| Shift per 1 % VLOGIC error (V) |",
+        "|---|---|---|---|---|---|",
     ]
     for v in SETPOINTS:
         code = code_for_voltage(v, VLOGIC)
@@ -98,9 +118,11 @@ def render():
         wlo, whi = worst(code)
         diff = max(v - elo, ehi - v)
         shift = abs(voltage_for_code(code, VLOGIC * 1.01) - voltage_for_code(code, VLOGIC))
-        lines.append("| %.0f | %.2f–%.2f | ±%.2f | %.2f–%.2f | %.2f |" % (v, elo, ehi, diff, wlo, whi, shift))
+        lines.append("| %.0f | %.2f | %.2f–%.2f | ±%.2f | %.2f–%.2f | %.2f |"
+                     % (v, average(code), elo, ehi, diff, wlo, whi, shift))
     lines += [
         "",
+        "- **Expected average** is the voltage of a board whose parts are all at their typical values.",
         "- **Expected range** covers almost every board. It combines the typical value of each part with",
         "  its tolerance, calculated statistically.",
         "- **Limit range** assumes every part is at the edge of its tolerance in the direction that adds",
@@ -113,8 +135,36 @@ def render():
         "  measured your host's 3.3 V pin, pass the measured value as `vlogic`. 5 V hosts: see",
         "  [Arduino notes](../api/guide/arduino.md).",
         "",
-        "To get an exact voltage, measure Channel B at the load and adjust the setting until the meter",
-        "shows the voltage you need. If your load needs at least 6 V, set Channel B to 8 V or more.",
+        "## After calibration",
+        "",
+        "[Calibrating Channel B](calibration.md) measures the output at two to four settings with a",
+        "meter and corrects every later setting. The table shows the result with a meter accurate to",
+        "±(0.1 % + 2 digits) on a 0.01 V scale, with no load.",
+        "",
+        "| Setting (V) | Expected average (V) | "
+        + " | ".join("%d-point difference (V)" % n for n, _, _, _, _ in CALIBRATED) + " |",
+        "|---|---|" + "---|" * len(CALIBRATED),
+    ]
+    for i, v in enumerate(SETPOINTS):
+        lines.append("| %.0f | %.2f | " % (v, v) + " | ".join("±%.2f" % row[4][i] for row in CALIBRATED) + " |")
+    lines += [
+        "",
+        "| Calibration | Settings (V) | Time | Largest difference over 6–30 V, average board (V) "
+        "| Largest difference over 6–30 V, almost every board (V) |",
+        "|---|---|---|---|---|",
+    ]
+    for n, pts, avg, top, _ in CALIBRATED:
+        lines.append("| %d-point | %s | about %g min | ±%.2f | ±%.2f |" % (n, pts, MINUTES[n], avg, top))
+    lines += [
+        "",
+        "- The result can be no more accurate than the meter. With a meter accurate to ±(0.5 % + 2 digits)",
+        "  the difference after calibration is up to about ±0.17 V, whichever calibration is used.",
+        "- A board whose highest output is below 30 V runs at its highest voltage when set above it, and",
+        "  the display alternates **A2** with the setpoint (see [LEDs and display](leds.md)).",
+        "",
+        "To get an exact voltage at the load itself, measure Channel B at the load and adjust the setting",
+        "until the meter shows the voltage you need. If your load needs at least 6 V and the board is not",
+        "calibrated, set Channel B to 8 V or more.",
     ]
     return "\n".join(lines) + "\n"
 

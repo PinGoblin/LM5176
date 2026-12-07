@@ -116,8 +116,36 @@ def scenario_eeprom_rate_limit():
     _check(i2c.dac.eeprom_code == code_for_voltage(6.0 + (239 % 24)), "last setpoint stored")
 
 
+def scenario_calibration():
+    """Interactive 3-point calibration on a board 1.2 % high; kept after a restart; A2 at the top."""
+    from pingoblin_lm5176.calibration import run
+    i2c, en = MockI2C(error=lambda v: 1.012 * v - 0.15), MockPin()
+    b = PowerBoard(i2c, en_pin=en, state_file=STATE)
+    run(b, 3, read=lambda prompt: "%.3f" % i2c.channel_b(en), write=lambda line: None, settle_s=0)
+    b.enable(24.0)
+    _check(abs(i2c.channel_b(en) - 24.0) < 0.01, "24 V after calibration, got %.3f" % i2c.channel_b(en))
+    b.close()
+    en2 = MockPin()
+    b2 = PowerBoard(i2c, en_pin=en2, state_file=STATE)
+    _check(b2.calibration is not None, "calibration restored")
+    b2.set_voltage(12.0)
+    _check(abs(i2c.channel_b(en2) - 12.0) < 0.01, "12 V after restart")
+    b2.close()
+    i3, en3 = MockI2C(error=lambda v: 0.985 * v), MockPin()
+    b3 = PowerBoard(i3, en_pin=en3, state_file=None, calibration=[(9.0, 0.985 * 9.0), (28.0, 0.985 * 28.0)])
+    try:
+        b3.set_voltage(30.0)               # above this board's reach: runs at its highest voltage
+    except RuntimeWarning:                 # raised instead of printed when warnings are errors
+        pass
+    b3.enable()
+    _check(b3.fault_code == "A2" and en3.level, "A2, still on")
+    b3.set_voltage(29.0)
+    _check(b3.fault is None, "A2 cleared")
+    b3.close()
+
+
 SCENARIOS = (scenario_first_use, scenario_restart_and_power_cycle, scenario_vlogic_unplugged,
-             scenario_eeprom_rate_limit)
+             scenario_eeprom_rate_limit, scenario_calibration)
 
 
 def main():

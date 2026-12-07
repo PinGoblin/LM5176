@@ -429,6 +429,112 @@ static void test_board_without_display() {
   CHECK(board.setVoltage(14.0f));
 }
 
+/* A board 1.2 % high with 60 mV of bow, as in the Python tests. */
+static float bowed(float v) {
+  float x = (v - 18.0f) / 12.0f;
+  return 1.012f * v - 0.15f + 0.06f * (1.0f - x * x);
+}
+
+static float actual(float (*err)(float), float vlogic) { return err(B::voltageForCode(Wire.dac.code, vlogic)); }
+
+static void test_calibration() {
+  mock::reset();
+  B board(EN, 3.3f);
+  CHECK(board.begin());
+  CHECK(!board.calibrated());
+  const float pts[3] = {7.0f, 20.0f, 29.0f};
+  float rd[3];
+  for (int i = 0; i < 3; i++) {
+    CHECK(board.enable(pts[i]));
+    rd[i] = actual(bowed, 3.3f);
+  }
+  CHECK(board.setCalibration(pts, rd, 3));
+  CHECK(board.calibrated());
+  NEAR(actual(bowed, 3.3f), 29.0f, 0.01);   /* present setting re-applied with the calibration */
+  float worst = 0;
+  for (float v = 6.0f; v <= 30.0f; v += 0.5f) {
+    CHECK(board.setVoltage(v));
+    float e = fabs(actual(bowed, 3.3f) - v);
+    if (e > worst) worst = e;
+    NEAR(board.setpoint(), actual(bowed, 3.3f), 0.003);
+  }
+  CHECK(worst < 0.01f);
+  /* rejected readings keep the old calibration */
+  const float bad[2] = {8.0f, 28.0f}, badr[2] = {18.0f, 28.0f};
+  CHECK(!board.setCalibration(bad, badr, 2));
+  CHECK(board.lastError() == LM5176_CONFIG);
+  CHECK(board.calibrated());
+  const float close[3] = {8.0f, 10.0f, 28.0f}, closer[3] = {8.0f, 10.0f, 28.0f};
+  CHECK(!board.setCalibration(close, closer, 3));
+  CHECK(!board.setCalibration(pts, rd, 1));
+  CHECK(!board.setCalibration(pts, rd, 5));
+  /* clearing leaves the output where it is */
+  float before = actual(bowed, 3.3f);
+  board.clearCalibration();
+  CHECK(!board.calibrated());
+  NEAR(actual(bowed, 3.3f), before, 1e-6);
+}
+
+static float low(float v) { return 0.985f * v; }
+
+static void test_calibration_limit_a2() {
+  mock::reset();
+  Wire.disp.fitted = true;
+  Wire.disp.rstPin = EN;
+  B board(EN, 3.3f);
+  Print out;
+  board.setErrorStream(&out);
+  CHECK(board.begin());
+  const float pts[2] = {9.0f, 28.0f};
+  float rd[2];
+  for (int i = 0; i < 2; i++) {
+    CHECK(board.enable(pts[i]));
+    rd[i] = actual(low, 3.3f);
+  }
+  CHECK(board.setCalibration(pts, rd, 2));
+  CHECK(board.maxVoltage() < 30.0f);
+  CHECK(board.setVoltage(30.0f));            /* runs at its highest voltage */
+  CHECK(Wire.dac.code == 0);
+  CHECK(board.fault() == LM5176_SETPOINT_LIMITED);
+  CHECK(std::string(board.faultCode()) == "A2");
+  CHECK(board.outputOn());
+  CHECK(printed(out, "LM5176 A2"));
+  size_t lines = out.lines.size();
+  CHECK(board.setVoltage(30.0f));
+  CHECK(out.lines.size() == lines);          /* reported once */
+  CHECK(Wire.disp.text() == "A2");
+  const char *expect[4] = {"30", "A2", "30", "A2"};
+  for (int i = 0; i < 4; i++) {
+    mock::now += 1000;
+    CHECK(board.poll() == LM5176_SETPOINT_LIMITED);
+    CHECK(Wire.disp.text() == expect[i]);
+  }
+  CHECK(board.setVoltage(24.0f));
+  CHECK(board.fault() == LM5176_OK);
+  CHECK(Wire.disp.text() == "24");
+}
+
+static float high(float v) { return 1.02f * v + 0.3f; }
+
+static void test_calibration_high_board_reaches_6v() {
+  mock::reset();
+  B board(EN, 3.3f);
+  CHECK(board.begin());
+  const float pts[4] = {6.0f, 14.0f, 24.0f, 30.0f};
+  float rd[4];
+  for (int i = 0; i < 4; i++) {
+    CHECK(board.enable(pts[i]));
+    rd[i] = actual(high, 3.3f);
+  }
+  CHECK(board.setCalibration(pts, rd, 4));
+  CHECK(board.setVoltage(6.0f));
+  CHECK(B::voltageForCode(Wire.dac.code, 3.3f) < 6.0f);
+  NEAR(actual(high, 3.3f), 6.0f, 0.01);
+  board.disable();
+  CHECK(board.enable());
+  CHECK(board.outputOn());
+}
+
 int main() {
   test_two_boards_on_one_bus();
   test_jumper_mismatch_message();
@@ -451,6 +557,9 @@ int main() {
   test_display_fault_and_retry();
   test_board_without_display();
   test_display_fault_codes();
+  test_calibration();
+  test_calibration_limit_a2();
+  test_calibration_high_board_reaches_6v();
   printf("%d checks, %d failures\n", checks, failures);
   return failures ? 1 : 0;
 }

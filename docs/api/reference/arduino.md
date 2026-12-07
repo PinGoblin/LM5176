@@ -24,18 +24,22 @@ together, see [Programming concepts](../guide/concepts.md); for installation, se
 | `poll()` | `LM5176Fault` | Checks the DAC, recovers from faults, updates the display and writes the EEPROM when due. Call about once a second |
 | `save()` | `bool` | Stores the setpoint in the DAC's EEPROM now, if it has changed. `true` if a write was made |
 | `readDac(LM5176DacStatus &out)` | `bool` | Reads the DAC directly |
-| `setpoint()` | `float` | Setpoint (V), nominal, as last written to the DAC |
+| `setpoint()` | `float` | Setpoint (V) as last written to the DAC: the calibrated value on a calibrated board, otherwise nominal |
 | `savedSetpoint()` | `float` | Setpoint stored in the EEPROM (V): Channel B's voltage after the next power-up |
 | `enabled()` | `bool` | `true` after `enable()`, until `disable()` |
 | `outputOn()` | `bool` | `true` while EN_B is high. A fault holds it low even while `enabled()` is `true` |
 | `eepromPending()` | `bool` | The setpoint has changed since the last EEPROM write |
 | `fault()` | `LM5176Fault` | The active fault |
-| `faultCode()` | text | The active fault's code (`"E1"`, `"E2"`, `"A1"`), or `nullptr` when there is none. `faultCodeOf(fault)` (static) gives the code of any fault |
+| `faultCode()` | text | The active fault's code (`"E1"`, `"E2"`, `"A1"`, `"A2"`), or `nullptr` when there is none. `faultCodeOf(fault)` (static) gives the code of any fault |
 | `lastError()` | `LM5176Fault` | The result of the last call that failed, including `LM5176_CONFIG` |
 | `lastErrorMessage()` | text | The cause and action for the last error, for `Serial.println()` |
 | `setErrorStream(Print *out)` | — | Prints each new fault once, with its cause and action, to `out` (for example `&Serial`) |
 | `setDisplayBrightness(float mA)` | `bool` | Display segment current, 0.5–5.0 mA (default 1.5). `false` (`LM5176_CONFIG`) if out of range |
 | `displayOk()` | `bool` | The setpoint display answered at its last update. `false` while Channel B is off, before it is first switched on, or on a board without a display |
+| `setCalibration(const float settings[], const float readings[], uint8_t n)` | `bool` | Corrects Channel B from `n` (2–4) meter readings at J2. The Calibrate example takes the readings and prints the line to paste into `setup()`, after `begin()`. `false` (`LM5176_CONFIG`) if the readings are rejected; the previous calibration stays |
+| `clearCalibration()` | — | Removes the calibration. The output does not change |
+| `calibrated()` | `bool` | A calibration is in use |
+| `maxVoltage()` | `float` | Highest Channel B voltage (V): 30.0, or lower on a calibrated board that tops out below 30 V |
 | `codeForVoltage(volts, vlogic)` / `voltageForCode(code, vlogic)` | | Conversions between volts and DAC codes (static) |
 
 ## Save options
@@ -54,7 +58,8 @@ together, see [Programming concepts](../guide/concepts.md); for installation, se
 | `LM5176_DAC_NOT_FOUND` | `E1` | The DAC does not answer: VLOGIC, SDA or SCL not connected | Held off; restored automatically when the DAC answers |
 | `LM5176_DAC_STATE` | `E2` | The DAC does not hold the setpoint and rewriting it failed | Held off; restored automatically |
 | `LM5176_EEPROM_WRITE` | `A1` | The setpoint could not be stored for the next power-up | Keeps running; the write is retried after 10 minutes. The display alternates `A1` and the setpoint |
-| `LM5176_CONFIG` | — | A value the library cannot use: a setpoint outside 6–30 V, `vlogic` outside its range, a display brightness outside 0.5–5.0 mA, no EN_B pin, or no setpoint on a new board | Unchanged |
+| `LM5176_SETPOINT_LIMITED` | `A2` | A calibrated board was set above its highest voltage | Runs at its highest voltage, `maxVoltage()`. The display alternates `A2` and the setpoint. Clears when a lower voltage is set |
+| `LM5176_CONFIG` | — | A value the library cannot use: a setpoint outside 6–30 V, `vlogic` outside its range, a display brightness outside 0.5–5.0 mA, no EN_B pin, no setpoint on a new board, or calibration readings that were rejected | Unchanged |
 
 Each fault is printed once to the error stream. When the cause has gone, `poll()` restores the
 setpoint and switches Channel B back on if it was enabled; the sketch needs no recovery code.

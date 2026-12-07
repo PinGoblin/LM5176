@@ -9,6 +9,7 @@
   restored at the next power-up.
 - **Switched by one GPIO (EN_B).** Off until the host switches it on, and off whenever the host's
   program stops or the host loses power.
+- **Optional calibration** with a multimeter: Channel B within about ±0.06 V from 6 V to 30 V.
 - **Two-digit display** of the Channel B setting while Channel B is on.
 - **Channel A: 5.1 V at 2 A** to power the host from the same adapter: 5.02–5.19 V across all
   component tolerances.
