@@ -452,6 +452,8 @@
       
         
       
+        
+      
     
     
     
@@ -652,6 +654,34 @@
     
   
     Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guide/calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calibrating Channel B (optional)
   
 
     
@@ -1462,6 +1492,8 @@
       
         
       
+        
+      
     
     
     
@@ -1581,6 +1613,34 @@
     
   
     Setpoint display
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calibration
   
 
     
@@ -1869,6 +1929,9 @@ journalctl<span class="w"> </span>-u<span class="w"> </span>lm5176-supply<span c
 </code></pre></div>
 </li>
 </ol>
+<p>The service runs as root, so it uses root's state file. To calibrate a board that is run by the
+service, use <code>sudo python3 -m pingoblin_lm5176.calibration</code> (see
+<a href="../../../guide/calibration/">Calibrating Channel B</a>).</p>
 <p><code>examples/supply_service.py</code> in the repository is the same program with command-line options.</p>
 
 

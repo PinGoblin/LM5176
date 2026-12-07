@@ -457,6 +457,8 @@
       
         
       
+        
+      
     
     
     
@@ -660,6 +662,34 @@
     
   
     Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calibrating Channel B (optional)
   
 
     
@@ -1530,6 +1560,8 @@
       
         
       
+        
+      
     
     
     
@@ -1646,6 +1678,34 @@
     
   
     Setpoint display
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reference/calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calibration
   
 
     
@@ -2004,6 +2064,13 @@ each fault message, and the display shows it.</p>
 <td>Keeps running</td>
 <td><code>A1</code> and the setting, alternately</td>
 <td>None needed: the library retries every 10 minutes. Until it succeeds, Channel B may start at an older setting after a power cut</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>The setting is above this board's highest voltage (calibrated boards only)</td>
+<td>Runs at its highest voltage, just below 30 V</td>
+<td><code>A2</code> and the setting, alternately</td>
+<td>Set a lower voltage, for example 29.5 V. See <a href="../calibration/">Calibrating Channel B</a></td>
 </tr>
 </tbody>
 </table>

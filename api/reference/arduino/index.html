@@ -450,6 +450,8 @@
       
         
       
+        
+      
     
     
     
@@ -650,6 +652,34 @@
     
   
     Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guide/calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calibrating Channel B (optional)
   
 
     
@@ -1448,6 +1478,8 @@
       
         
       
+        
+      
     
     
     
@@ -1567,6 +1599,34 @@
     
   
     Setpoint display
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calibration
   
 
     
@@ -2036,7 +2096,7 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <tr>
 <td><code>setpoint()</code></td>
 <td><code>float</code></td>
-<td>Setpoint (V), nominal, as last written to the DAC</td>
+<td>Setpoint (V) as last written to the DAC: the calibrated value on a calibrated board, otherwise nominal</td>
 </tr>
 <tr>
 <td><code>savedSetpoint()</code></td>
@@ -2066,7 +2126,7 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <tr>
 <td><code>faultCode()</code></td>
 <td>text</td>
-<td>The active fault's code (<code>"E1"</code>, <code>"E2"</code>, <code>"A1"</code>), or <code>nullptr</code> when there is none. <code>faultCodeOf(fault)</code> (static) gives the code of any fault</td>
+<td>The active fault's code (<code>"E1"</code>, <code>"E2"</code>, <code>"A1"</code>, <code>"A2"</code>), or <code>nullptr</code> when there is none. <code>faultCodeOf(fault)</code> (static) gives the code of any fault</td>
 </tr>
 <tr>
 <td><code>lastError()</code></td>
@@ -2092,6 +2152,26 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <td><code>displayOk()</code></td>
 <td><code>bool</code></td>
 <td>The setpoint display answered at its last update. <code>false</code> while Channel B is off, before it is first switched on, or on a board without a display</td>
+</tr>
+<tr>
+<td><code>setCalibration(const float settings[], const float readings[], uint8_t n)</code></td>
+<td><code>bool</code></td>
+<td>Corrects Channel B from <code>n</code> (2–4) meter readings at J2. The Calibrate example takes the readings and prints the line to paste into <code>setup()</code>, after <code>begin()</code>. <code>false</code> (<code>LM5176_CONFIG</code>) if the readings are rejected; the previous calibration stays</td>
+</tr>
+<tr>
+<td><code>clearCalibration()</code></td>
+<td>—</td>
+<td>Removes the calibration. The output does not change</td>
+</tr>
+<tr>
+<td><code>calibrated()</code></td>
+<td><code>bool</code></td>
+<td>A calibration is in use</td>
+</tr>
+<tr>
+<td><code>maxVoltage()</code></td>
+<td><code>float</code></td>
+<td>Highest Channel B voltage (V): 30.0, or lower on a calibrated board that tops out below 30 V</td>
 </tr>
 <tr>
 <td><code>codeForVoltage(volts, vlogic)</code> / <code>voltageForCode(code, vlogic)</code></td>
@@ -2159,9 +2239,15 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <td>Keeps running; the write is retried after 10 minutes. The display alternates <code>A1</code> and the setpoint</td>
 </tr>
 <tr>
+<td><code>LM5176_SETPOINT_LIMITED</code></td>
+<td><code>A2</code></td>
+<td>A calibrated board was set above its highest voltage</td>
+<td>Runs at its highest voltage, <code>maxVoltage()</code>. The display alternates <code>A2</code> and the setpoint. Clears when a lower voltage is set</td>
+</tr>
+<tr>
 <td><code>LM5176_CONFIG</code></td>
 <td>—</td>
-<td>A value the library cannot use: a setpoint outside 6–30 V, <code>vlogic</code> outside its range, a display brightness outside 0.5–5.0 mA, no EN_B pin, or no setpoint on a new board</td>
+<td>A value the library cannot use: a setpoint outside 6–30 V, <code>vlogic</code> outside its range, a display brightness outside 0.5–5.0 mA, no EN_B pin, no setpoint on a new board, or calibration readings that were rejected</td>
 <td>Unchanged</td>
 </tr>
 </tbody>

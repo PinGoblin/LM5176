@@ -452,6 +452,8 @@
       
         
       
+        
+      
     
     
     
@@ -652,6 +654,34 @@
     
   
     Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guide/calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calibrating Channel B (optional)
   
 
     
@@ -1333,6 +1363,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#calibration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calibration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#switching-channel-b" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1576,6 +1617,8 @@
       
         
       
+        
+      
     
     
     
@@ -1695,6 +1738,34 @@
     
   
     Setpoint display
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calibration
   
 
     
@@ -1940,6 +2011,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#calibration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calibration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#switching-channel-b" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2083,6 +2165,11 @@ uses the Python code with an I²C object (see <a href="../micropython/">MicroPyt
 <td><code>board.faultCode()</code></td>
 </tr>
 <tr>
+<td>Calibrate</td>
+<td><code>python3 -m pingoblin_lm5176.calibration</code>, or <code>board.calibrate([(7, r1), (20, r2), (29, r3)])</code></td>
+<td>Calibrate example, then <code>board.setCalibration(settings, readings, 3);</code></td>
+</tr>
+<tr>
 <td>Display brightness</td>
 <td><code>PowerBoard(..., display_brightness=1.5)</code></td>
 <td><code>board.setDisplayBrightness(1.5);</code></td>
@@ -2107,6 +2194,52 @@ step is about 6.7 mV with 3.3 V logic and 10 mV with 5 V logic.</p>
 <p>The DAC is powered from VLOGIC, so the setpoint scales with it: tell the library the voltage on
 VLOGIC (<code>vlogic</code>, default 3.3 V in Python; the second constructor argument in Arduino). The setpoint
 is nominal: the real voltage also depends on part tolerances. See <a href="../../../guide/accuracy/">Channel B accuracy</a>.</p>
+<h2 id="calibration">Calibration<a class="headerlink" href="#calibration" title="Permanent link">&para;</a></h2>
+<p>Calibration replaces the nominal conversion with one fitted to meter readings of this board's
+Channel B: a straight line through 2 readings, a quadratic through 3 or a cubic through 4. The
+library then chooses the DAC code whose calibrated voltage is nearest the setting, and <code>setpoint</code>
+reports that calibrated voltage. The customer procedure is
+<a href="../../../guide/calibration/">Calibrating Channel B</a>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Python and MicroPython</th>
+<th>Arduino</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Take the readings</td>
+<td><code>calibration.run(board)</code> (interactive), or set each voltage with the calibration cleared and read a meter on J2</td>
+<td>The Calibrate example</td>
+</tr>
+<tr>
+<td>Apply</td>
+<td><code>board.calibrate(readings)</code>: a list of <code>(setting, reading)</code> pairs</td>
+<td><code>board.setCalibration(settings, readings, n);</code> after <code>begin()</code></td>
+</tr>
+<tr>
+<td>Stored</td>
+<td>In the state file, per DAC address; used automatically by <code>PowerBoard()</code></td>
+<td>In the sketch</td>
+</tr>
+<tr>
+<td>Remove</td>
+<td><code>board.clear_calibration()</code></td>
+<td><code>board.clearCalibration();</code></td>
+</tr>
+<tr>
+<td>Highest voltage</td>
+<td><code>board.v_max</code></td>
+<td><code>board.maxVoltage()</code></td>
+</tr>
+</tbody>
+</table>
+<p>Readings are rejected, and the previous calibration kept, if there are fewer than 2 or more than
+4, if the settings are closer than 3 V or span less than 10 V, if a reading differs from its setting
+by more than 2 V, or if the readings do not rise with the setting. A calibrated board whose output
+tops out below 30 V runs at its highest voltage when set above it and reports <code>A2</code>.</p>
 <p>Set Channel B to the voltage your load needs. It can be changed at any time, with Channel B on or off.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Python</label><label for="__tabbed_1_2">Arduino</label></div>
 <div class="tabbed-content">
@@ -2216,11 +2349,19 @@ without recovery code.</p>
 <td>Keeps running; retried every 10 minutes</td>
 </tr>
 <tr>
+<td><code>A2</code></td>
+<td><code>SETPOINT_LIMITED</code></td>
+<td>Warning (<code>RuntimeWarning</code>; printed on MicroPython)</td>
+<td><code>LM5176_SETPOINT_LIMITED</code></td>
+<td>A calibrated board was set above its highest voltage</td>
+<td>Runs at its highest voltage; clears when a lower voltage is set</td>
+</tr>
+<tr>
 <td>—</td>
 <td>Configuration</td>
 <td><a class="autorefs autorefs-internal" title="            ConfigError" href="../../reference/bus/#pingoblin_lm5176.bus.ConfigError"><code>ConfigError</code></a></td>
 <td><code>LM5176_CONFIG</code></td>
-<td>A setpoint outside 6–30 V, a <code>vlogic</code> outside its range, a display brightness outside 0.5–5.0 mA, no EN_B pin, or no setpoint on a new board</td>
+<td>A setpoint outside 6–30 V, a <code>vlogic</code> outside its range, a display brightness outside 0.5–5.0 mA, no EN_B pin, no setpoint on a new board, or calibration readings that were rejected</td>
 <td>Unchanged</td>
 </tr>
 </tbody>

@@ -452,6 +452,8 @@
       
         
       
+        
+      
     
     
     
@@ -652,6 +654,34 @@
     
   
     Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guide/calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calibrating Channel B (optional)
   
 
     
@@ -1452,6 +1482,8 @@
       
         
       
+        
+      
     
     
     
@@ -1571,6 +1603,34 @@
     
   
     Setpoint display
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calibration
   
 
     
@@ -3342,7 +3402,7 @@ a driver that is never in reset.</p>
 
 
 <a href="#pingoblin_lm5176.mock.MockI2C" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">MockI2C</span><span class="p">(</span><span class="n">dac</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">MockI2C</span><span class="p">(</span><span class="n">dac</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -3377,6 +3437,22 @@ a driver that is never in reset.</p>
             </td>
             <td>
                   <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>error</code>
+            </td>
+            <td>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Function from the nominal Channel B voltage to the simulated actual one, to
+imitate part tolerances (for calibration). <code>None</code> for a board exactly at nominal.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
             </td>
           </tr>
       </tbody>
@@ -3764,7 +3840,7 @@ a driver that is never in reset.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Simulated Channel B output voltage, nominal.</p>
+        <p>Simulated Channel B output voltage: nominal, or as changed by <code>error</code>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>

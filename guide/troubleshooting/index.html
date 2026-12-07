@@ -457,6 +457,8 @@
       
         
       
+        
+      
     
     
     
@@ -660,6 +662,34 @@
     
   
     Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calibrating Channel B (optional)
   
 
     
@@ -1471,6 +1501,8 @@
       
         
       
+        
+      
     
     
     
@@ -1587,6 +1619,34 @@
     
   
     Setpoint display
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reference/calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calibration
   
 
     
@@ -1885,6 +1945,12 @@ explained in <a href="../leds/#fault-codes">Fault codes</a>.</p>
 <td>None needed: Channel B keeps running and the library retries every 10 minutes. If it persists for more than an hour, contact PinGoblin support</td>
 </tr>
 <tr>
+<td>Display alternates A2 and the setting</td>
+<td>—</td>
+<td>The board is calibrated and the setting is above its highest voltage (fault A2)</td>
+<td>Channel B runs at its highest voltage, just below 30 V. Set a lower voltage to clear the code</td>
+</tr>
+<tr>
 <td>CH B LED (D3) on, display dark</td>
 <td>That the program switches Channel B with the PinGoblin library</td>
 <td>The program drives EN_B directly, or uses an old library version</td>
@@ -1912,7 +1978,19 @@ explained in <a href="../leds/#fault-codes">Fault codes</a>.</p>
 <td>Channel B voltage differs from the setting by less than 1 V</td>
 <td>Measure at J2 with no load</td>
 <td>Normal part tolerance</td>
-<td>See <a href="../accuracy/">Channel B accuracy</a>. Adjust the setting until the measured voltage is correct</td>
+<td>Calibrate the board: see <a href="../calibration/">Calibrating Channel B</a> and <a href="../accuracy/">Channel B accuracy</a></td>
+</tr>
+<tr>
+<td>Calibration readings rejected</td>
+<td>The meter: DC volts, probes on J2, no load</td>
+<td>A misread or mistyped value, or the meter on the wrong range</td>
+<td>Repeat the calibration. The previous calibration stays in use until new readings are accepted</td>
+</tr>
+<tr>
+<td>Channel B differs from the setting after calibration</td>
+<td>Measure at J2 with no load</td>
+<td>The load was connected during calibration, or the readings were taken at the load's wires</td>
+<td>Disconnect the load and calibrate again with the meter on J2</td>
 </tr>
 <tr>
 <td>CH B LED flashes and the load restarts repeatedly</td>
