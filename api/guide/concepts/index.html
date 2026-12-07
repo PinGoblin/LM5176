@@ -2078,6 +2078,11 @@ uses the Python code with an I²C object (see <a href="../micropython/">MicroPyt
 <td><code>board.fault()</code></td>
 </tr>
 <tr>
+<td>Fault code (<code>E1</code>, <code>A1</code> …)</td>
+<td><code>board.fault_code</code></td>
+<td><code>board.faultCode()</code></td>
+</tr>
+<tr>
 <td>Display brightness</td>
 <td><code>PowerBoard(..., display_brightness=1.5)</code></td>
 <td><code>board.setDisplayBrightness(1.5);</code></td>
@@ -2132,11 +2137,12 @@ the same way.</p>
 <p>Brightness is 0.5–5.0 mA per segment (default 1.5 mA). The display draws its current from VLOGIC:
 up to 22 mA at the default with <code>88</code> shown.</p>
 <h2 id="polling">Polling<a class="headerlink" href="#polling" title="Permanent link">&para;</a></h2>
-<p>Call <code>poll()</code> every 1–5 s. It:</p>
+<p>Call <code>poll()</code> about once a second. It:</p>
 <ol>
 <li>reads the DAC and rewrites the setpoint if the DAC has lost it;</li>
 <li>switches Channel B off if the DAC stops responding, and back on when it responds again;</li>
-<li>sets the display up again if it stopped answering;</li>
+<li>updates the display: alternates a non-fatal fault code with the setpoint, one second each, and
+   sets the display up again if it stopped answering;</li>
 <li>writes the setpoint to the DAC EEPROM when due.</li>
 </ol>
 <p>Python returns a <a class="autorefs autorefs-internal" title="            Status" href="../../reference/board/#pingoblin_lm5176.board.Status"><code>Status</code></a>; Arduino returns the active fault.</p>
@@ -2176,6 +2182,7 @@ without recovery code.</p>
 <table>
 <thead>
 <tr>
+<th>Code</th>
 <th>Fault</th>
 <th>Python exception</th>
 <th>Arduino value</th>
@@ -2185,6 +2192,7 @@ without recovery code.</p>
 </thead>
 <tbody>
 <tr>
+<td><code>E1</code></td>
 <td><code>DAC_NOT_FOUND</code></td>
 <td><a class="autorefs autorefs-internal" title="            DACNotFoundError" href="../../reference/bus/#pingoblin_lm5176.bus.DACNotFoundError"><code>DACNotFoundError</code></a></td>
 <td><code>LM5176_DAC_NOT_FOUND</code></td>
@@ -2192,6 +2200,7 @@ without recovery code.</p>
 <td>Switched off; restored automatically when the DAC responds</td>
 </tr>
 <tr>
+<td><code>E2</code></td>
 <td><code>DAC_STATE</code></td>
 <td><a class="autorefs autorefs-internal" title="            DACStateError" href="../../reference/bus/#pingoblin_lm5176.bus.DACStateError"><code>DACStateError</code></a></td>
 <td><code>LM5176_DAC_STATE</code></td>
@@ -2199,6 +2208,7 @@ without recovery code.</p>
 <td>Switched off; restored automatically once the DAC holds the setpoint</td>
 </tr>
 <tr>
+<td><code>A1</code></td>
 <td><code>EEPROM_WRITE</code></td>
 <td><a class="autorefs autorefs-internal" title="            DACStateError" href="../../reference/bus/#pingoblin_lm5176.bus.DACStateError"><code>DACStateError</code></a></td>
 <td><code>LM5176_EEPROM_WRITE</code></td>
@@ -2206,14 +2216,20 @@ without recovery code.</p>
 <td>Keeps running; retried every 10 minutes</td>
 </tr>
 <tr>
+<td>—</td>
 <td>Configuration</td>
 <td><a class="autorefs autorefs-internal" title="            ConfigError" href="../../reference/bus/#pingoblin_lm5176.bus.ConfigError"><code>ConfigError</code></a></td>
 <td><code>LM5176_CONFIG</code></td>
-<td>A setpoint outside 6–30 V, a <code>vlogic</code> outside its range, no EN_B pin, or no setpoint on a new board</td>
+<td>A setpoint outside 6–30 V, a <code>vlogic</code> outside its range, a display brightness outside 0.5–5.0 mA, no EN_B pin, or no setpoint on a new board</td>
 <td>Unchanged</td>
 </tr>
 </tbody>
 </table>
+<p>Codes are a letter and a digit. Codes starting with <strong>E</strong> switch Channel B off; the display is then
+dark, because it is switched off with Channel B. Codes starting with <strong>A</strong> leave Channel B running,
+and the display alternates the code with the setpoint, one second each. Several <strong>A</strong> faults are
+shown in turn, each followed by the setpoint. See <a href="../../../guide/leds/#fault-codes">Fault codes</a> in
+the user guide.</p>
 <p>Channel B is switched off when the DAC is lost because, without VLOGIC, the DAC output is 0 V,
 which sets Channel B to its highest voltage, about 30–31 V.</p>
 

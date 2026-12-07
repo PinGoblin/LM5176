@@ -1830,7 +1830,8 @@
 
 
 <h1 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h1>
-<p>For each symptom, start with the item in the Check first column.</p>
+<p>For each symptom, start with the item in the Check first column. Fault codes (E1, A1 …) are
+explained in <a href="../leds/#fault-codes">Fault codes</a>.</p>
 <table>
 <thead>
 <tr>
@@ -1854,7 +1855,7 @@
 <td>Connect VLOGIC to the host's logic supply pin, enable I²C, check J3 pins 3 and 4</td>
 </tr>
 <tr>
-<td>Library raises <code>DACNotFoundError</code>, or the Arduino prints "setpoint DAC (0x60) not answering"</td>
+<td>Fault E1: library raises <code>DACNotFoundError</code>, or the Arduino prints "E1: setpoint DAC (0x60) not answering"</td>
 <td>Same as above</td>
 <td>The DAC is not answering</td>
 <td>As above. Channel B restarts automatically once the wiring is corrected</td>
@@ -1872,10 +1873,16 @@
 <td>Bridge ADDR on one board only</td>
 </tr>
 <tr>
-<td>Display shows a number, CH B LED (D3) is off</td>
+<td>Display shows the setting, CH B LED (D3) is off</td>
 <td>The adapter, and J2 for a short circuit</td>
 <td>Channel B is switched on but has no output: the adapter is off or overloaded, or the load is shorted</td>
 <td>Check the adapter and the load. The display shows the setting, D3 shows that the voltage is present</td>
+</tr>
+<tr>
+<td>Display alternates A1 and the setting</td>
+<td>—</td>
+<td>The setting could not be stored for the next power-up (fault A1)</td>
+<td>None needed: Channel B keeps running and the library retries every 10 minutes. If it persists for more than an hour, contact PinGoblin support</td>
 </tr>
 <tr>
 <td>CH B LED (D3) on, display dark</td>

@@ -2065,7 +2065,7 @@ of solder. To return a board to 0x60, remove the solder with desoldering braid.<
 <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
     <span class="n">front</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span>
     <span class="n">rear</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span>
-    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
 <p>Each board keeps its own on/off record, so each is restored separately when the program
 starts again.</p>
@@ -2089,7 +2089,7 @@ starts again.</p>
 <span class="kt">void</span><span class="w"> </span><span class="nf">loop</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="n">front</span><span class="p">.</span><span class="n">poll</span><span class="p">();</span>
 <span class="w">  </span><span class="n">rear</span><span class="p">.</span><span class="n">poll</span><span class="p">();</span>
-<span class="w">  </span><span class="n">delay</span><span class="p">(</span><span class="mi">2000</span><span class="p">);</span>
+<span class="w">  </span><span class="n">delay</span><span class="p">(</span><span class="mi">1000</span><span class="p">);</span>
 <span class="p">}</span>
 </code></pre></div>
 </div>

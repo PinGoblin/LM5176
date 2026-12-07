@@ -1904,7 +1904,7 @@ Other hosts are listed in <a href="../connectors/">Connectors</a>.</p>
 <span class="n">board</span><span class="o">.</span><span class="n">enable</span><span class="p">(</span><span class="mf">24.0</span><span class="p">)</span>              <span class="c1"># Channel B on at 24 V</span>
 <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
     <span class="n">board</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span>                <span class="c1"># checks the setpoint DAC and recovers from faults</span>
-    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -1916,7 +1916,7 @@ Other hosts are listed in <a href="../connectors/">Connectors</a>.</p>
 <span class="n">board</span><span class="o">.</span><span class="n">enable</span><span class="p">(</span><span class="mf">24.0</span><span class="p">)</span>              <span class="c1"># Channel B on at 24 V</span>
 <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
     <span class="n">board</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span>                <span class="c1"># checks the setpoint DAC and recovers from faults</span>
-    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -1933,7 +1933,7 @@ Other hosts are listed in <a href="../connectors/">Connectors</a>.</p>
 
 <span class="kt">void</span><span class="w"> </span><span class="nf">loop</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="n">board</span><span class="p">.</span><span class="n">poll</span><span class="p">();</span><span class="w">                   </span><span class="c1">// checks the setpoint DAC and recovers from faults</span>
-<span class="w">  </span><span class="n">delay</span><span class="p">(</span><span class="mi">2000</span><span class="p">);</span>
+<span class="w">  </span><span class="n">delay</span><span class="p">(</span><span class="mi">1000</span><span class="p">);</span>
 <span class="p">}</span>
 </code></pre></div>
 </div>

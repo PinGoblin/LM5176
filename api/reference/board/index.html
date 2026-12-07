@@ -1677,6 +1677,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pingoblin_lm5176.board.FAULT_CODES" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;FAULT_CODES
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pingoblin_lm5176.board.DISPLAY_FRAME_S" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;DISPLAY_FRAME_S
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pingoblin_lm5176.board.Status" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1765,6 +1787,17 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;display_ok
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pingoblin_lm5176.board.PowerBoard.fault_code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;fault_code
       
     </span>
   </a>
@@ -2304,6 +2337,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pingoblin_lm5176.board.FAULT_CODES" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;FAULT_CODES
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pingoblin_lm5176.board.DISPLAY_FRAME_S" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;DISPLAY_FRAME_S
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pingoblin_lm5176.board.Status" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2392,6 +2447,17 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;display_ok
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pingoblin_lm5176.board.PowerBoard.fault_code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;fault_code
       
     </span>
   </a>
@@ -2572,7 +2638,7 @@ the Channel B voltage through the MCP4725 DAC, switches Channel B with EN_B, and
 Channel B back at its last voltage when your program restarts.</p>
 <p>Channel B is a general-purpose 6–30 V, 5 A supply. Set the voltage your load needs,
 switch Channel B on, and call
-<a class="autorefs autorefs-internal" title="            poll" href="#pingoblin_lm5176.board.PowerBoard.poll"><code>poll()</code></a> every few seconds.</p>
+<a class="autorefs autorefs-internal" title="            poll" href="#pingoblin_lm5176.board.PowerBoard.poll"><code>poll()</code></a> about once a second.</p>
 <h3 id="pingoblin_lm5176.board--how-the-setpoint-works">How the setpoint works<a class="headerlink" href="#pingoblin_lm5176.board--how-the-setpoint-works" title="Permanent link">&para;</a></h3>
 <p>The LM5176 regulates its feedback pin (FB) to 0.8 V. The DAC injects a current into FB
 through R15, so a higher DAC voltage gives a lower Channel B voltage:</p>
@@ -2856,6 +2922,56 @@ than 19 years with the setpoint changing all the time.</p>
 
 </div>
 
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="pingoblin_lm5176.board.FAULT_CODES" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">FAULT_CODES</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#pingoblin_lm5176.board.FAULT_CODES" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">FAULT_CODES</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'DAC_NOT_FOUND'</span><span class="p">:</span> <span class="s1">'E1'</span><span class="p">,</span> <span class="s1">'DAC_STATE'</span><span class="p">:</span> <span class="s1">'E2'</span><span class="p">,</span> <span class="s1">'EEPROM_WRITE'</span><span class="p">:</span> <span class="s1">'A1'</span><span class="p">}</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Two-character code of each fault, as listed in the user manual. Codes starting with E switch
+Channel B off; codes starting with A leave it running and are shown on the display, alternating
+with the setpoint.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="pingoblin_lm5176.board.DISPLAY_FRAME_S" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">DISPLAY_FRAME_S</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#pingoblin_lm5176.board.DISPLAY_FRAME_S" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">DISPLAY_FRAME_S</span> <span class="o">=</span> <span class="mf">1.0</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>How long the display shows each item when it alternates a fault code and the setpoint (s).</p>
+
+    </div>
+
+</div>
+
 
 
 <div class="doc doc-object doc-class">
@@ -2867,7 +2983,7 @@ than 19 years with the setpoint changing all the time.</p>
 
 
 <a href="#pingoblin_lm5176.board.Status" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">Status</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">dac_ok</span><span class="p">,</span> <span class="n">fault</span><span class="p">,</span> <span class="n">enabled</span><span class="p">,</span> <span class="n">output_on</span><span class="p">,</span> <span class="n">setpoint</span><span class="p">,</span> <span class="n">saved_setpoint</span><span class="p">,</span> <span class="n">eeprom_pending</span><span class="p">,</span> <span class="n">display_ok</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">Status</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">dac_ok</span><span class="p">,</span> <span class="n">fault</span><span class="p">,</span> <span class="n">enabled</span><span class="p">,</span> <span class="n">output_on</span><span class="p">,</span> <span class="n">setpoint</span><span class="p">,</span> <span class="n">saved_setpoint</span><span class="p">,</span> <span class="n">eeprom_pending</span><span class="p">,</span> <span class="n">display_ok</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">fault_code</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2980,6 +3096,23 @@ voltage after the next power-up.</p>
 is written when the 10-minute limit allows, or by
 <a class="autorefs autorefs-internal" title="            save" href="#pingoblin_lm5176.board.PowerBoard.save"><code>save()</code></a> or
 <a class="autorefs autorefs-internal" title="            close" href="#pingoblin_lm5176.board.PowerBoard.close"><code>close()</code></a>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="pingoblin_lm5176.board.Status.fault_code">fault_code</span></code></td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The fault's two-character code (see
+<a class="autorefs autorefs-internal" title="            FAULT_CODES
+
+
+  
+      module-attribute
+  " href="#pingoblin_lm5176.board.FAULT_CODES"><code>FAULT_CODES</code></a>), otherwise <code>None</code>.</p>
               </div>
             </td>
           </tr>
@@ -3116,13 +3249,15 @@ until Channel B has been switched on once, or if the board has no display.</p>
         <p>Channel B of the PinGoblin LM5176 power board: a 6–30 V, 5 A supply set by the host.</p>
 <p>Creating the object checks that the DAC answers. With <code>restore=True</code>, if Channel B was
 on when your program last stopped, it is switched back on at its last voltage. Call
-<a class="autorefs autorefs-internal" title="            poll" href="#pingoblin_lm5176.board.PowerBoard.poll"><code>poll()</code></a> every 1–5 s: it checks the DAC,
+<a class="autorefs autorefs-internal" title="            poll" href="#pingoblin_lm5176.board.PowerBoard.poll"><code>poll()</code></a> about once a second: it checks the DAC,
 recovers from faults and writes the EEPROM when due.</p>
 <p>Channel A (5.1 V) has no control: it is on whenever the 24 V supply is connected.</p>
 <p>The board's two-digit display shows the Channel B setpoint, rounded to the nearest volt,
-while Channel B is on, and is dark while it is off. The library finds the display the
-first time Channel B is switched on and updates it on every change; nothing else is
-needed. A board without a display works the same way.</p>
+while Channel B is on, and is dark while it is off. While a fault that leaves Channel B
+running is active, the display alternates the fault code and the setpoint, one second
+each; call <code>poll()</code> about once a second for this. The library finds the display the first
+time Channel B is switched on and updates it on every change; nothing else is needed. A
+board without a display works the same way.</p>
 <p>The object is not thread-safe: use it from one thread.</p>
 
 
@@ -3612,6 +3747,66 @@ on a new board, whose DAC is shipped at its lowest output.</p>
 
 
 
+<h3 id="pingoblin_lm5176.board.PowerBoard.fault_code" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">fault_code</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#pingoblin_lm5176.board.PowerBoard.fault_code" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">fault_code</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The active fault's two-character code, or <code>None</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Fault</th>
+<th>Channel B</th>
+<th>Display</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E1</code></td>
+<td><code>"DAC_NOT_FOUND"</code></td>
+<td>Off</td>
+<td>Dark</td>
+</tr>
+<tr>
+<td><code>E2</code></td>
+<td><code>"DAC_STATE"</code></td>
+<td>Off</td>
+<td>Dark</td>
+</tr>
+<tr>
+<td><code>A1</code></td>
+<td><code>"EEPROM_WRITE"</code></td>
+<td>Keeps running</td>
+<td><code>A1</code> and the setpoint, alternately</td>
+</tr>
+</tbody>
+</table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">board</span><span class="o">.</span><span class="n">fault_code</span><span class="p">)</span>                  <span class="c1"># None</span>
+</code></pre></div>
+</details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
 <h3 id="pingoblin_lm5176.board.PowerBoard.fault" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">fault</span>
 
@@ -3957,7 +4152,8 @@ has been set on a new board (call
 
     <div class="doc doc-contents ">
 
-        <p>Check the DAC, recover from faults and write the EEPROM when due. Call every 1–5 s.</p>
+        <p>Check the DAC, recover from faults, update the display and write the EEPROM when due.
+Call about once a second.</p>
 <p>If the DAC stops answering (for example VLOGIC is disconnected) or no longer holds
 the setpoint, Channel B is switched off at once and the fault is raised <strong>once</strong>.
 A single failed read is retried before it counts.

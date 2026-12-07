@@ -2021,7 +2021,7 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <tr>
 <td><code>poll()</code></td>
 <td><code>LM5176Fault</code></td>
-<td>Checks the DAC, recovers from faults and writes the EEPROM when due. Call every 1–5 s</td>
+<td>Checks the DAC, recovers from faults, updates the display and writes the EEPROM when due. Call about once a second</td>
 </tr>
 <tr>
 <td><code>save()</code></td>
@@ -2062,6 +2062,11 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <td><code>fault()</code></td>
 <td><code>LM5176Fault</code></td>
 <td>The active fault</td>
+</tr>
+<tr>
+<td><code>faultCode()</code></td>
+<td>text</td>
+<td>The active fault's code (<code>"E1"</code>, <code>"E2"</code>, <code>"A1"</code>), or <code>nullptr</code> when there is none. <code>faultCodeOf(fault)</code> (static) gives the code of any fault</td>
 </tr>
 <tr>
 <td><code>lastError()</code></td>
@@ -2123,6 +2128,7 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <thead>
 <tr>
 <th>Fault</th>
+<th>Code</th>
 <th>Cause</th>
 <th>Channel B</th>
 </tr>
@@ -2130,26 +2136,31 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <tbody>
 <tr>
 <td><code>LM5176_OK</code></td>
+<td>—</td>
 <td>No fault</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>LM5176_DAC_NOT_FOUND</code></td>
+<td><code>E1</code></td>
 <td>The DAC does not answer: VLOGIC, SDA or SCL not connected</td>
 <td>Held off; restored automatically when the DAC answers</td>
 </tr>
 <tr>
 <td><code>LM5176_DAC_STATE</code></td>
+<td><code>E2</code></td>
 <td>The DAC does not hold the setpoint and rewriting it failed</td>
 <td>Held off; restored automatically</td>
 </tr>
 <tr>
 <td><code>LM5176_EEPROM_WRITE</code></td>
+<td><code>A1</code></td>
 <td>The setpoint could not be stored for the next power-up</td>
-<td>Keeps running; the write is retried after 10 minutes</td>
+<td>Keeps running; the write is retried after 10 minutes. The display alternates <code>A1</code> and the setpoint</td>
 </tr>
 <tr>
 <td><code>LM5176_CONFIG</code></td>
+<td>—</td>
 <td>A value the library cannot use: a setpoint outside 6–30 V, <code>vlogic</code> outside its range, a display brightness outside 0.5–5.0 mA, no EN_B pin, or no setpoint on a new board</td>
 <td>Unchanged</td>
 </tr>

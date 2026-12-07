@@ -879,6 +879,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#fault-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fault codes
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1876,6 +1887,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#fault-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fault codes
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1948,6 +1970,51 @@ rounded to the nearest volt: for example <code>24</code> for 23.7 V, or <code>6<
 <p>The display shows the setting, and D3 shows that the voltage is present. If the display shows a
 number but D3 is off, Channel B is switched on but has no output: check the adapter and the load
 (see <a href="../troubleshooting/">Troubleshooting</a>).</p>
+<h2 id="fault-codes">Fault codes<a class="headerlink" href="#fault-codes" title="Permanent link">&para;</a></h2>
+<p>Faults have a two-character code: a letter followed by a digit. The libraries report the code with
+each fault message, and the display shows it.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Fault</th>
+<th>Channel B</th>
+<th>Display</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>The setpoint DAC is not answering</td>
+<td>Switched off</td>
+<td>Dark</td>
+<td>Check VLOGIC (J3 pin 2) and SDA/SCL (J3 pins 3 and 4). Channel B switches back on by itself once the DAC answers</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>The setpoint DAC does not hold the setting</td>
+<td>Switched off</td>
+<td>Dark</td>
+<td>Channel B switches back on by itself once the DAC holds the setting. If the fault persists, contact PinGoblin support</td>
+</tr>
+<tr>
+<td>A1</td>
+<td>The setting could not be stored for the next power-up</td>
+<td>Keeps running</td>
+<td><code>A1</code> and the setting, alternately</td>
+<td>None needed: the library retries every 10 minutes. Until it succeeds, Channel B may start at an older setting after a power cut</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Codes starting with E</strong> switch Channel B off. The display is switched off with Channel B, so it
+  is dark; D3 is also off. The code is in the library's fault message.</li>
+<li><strong>Codes starting with A</strong> leave Channel B running. The display shows the code for one second,
+  then the setting for one second, and repeats. If more than one A fault is active, each code is
+  shown in turn, followed by the setting.</li>
+<li>Every fault clears by itself once the cause has gone, and the display returns to the setting.</li>
+</ul>
 <p>The display is controlled by the libraries; it needs no code in your program. To change its
 brightness, pass <code>display_brightness</code> (Python, MicroPython) or call <code>setDisplayBrightness()</code>
 (Arduino), from 0.5 to 5.0 mA per segment. The default is 1.5 mA.</p>

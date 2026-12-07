@@ -1700,6 +1700,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pingoblin_lm5176.display.LETTERS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;LETTERS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pingoblin_lm5176.display.Display" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1755,8 +1766,30 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#pingoblin_lm5176.display.Display.show_code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;show_code
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pingoblin_lm5176.display.segments_for_code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;segments_for_code
+      
+    </span>
+  </a>
   
 </li>
       
@@ -2089,6 +2122,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pingoblin_lm5176.display.LETTERS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;LETTERS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pingoblin_lm5176.display.Display" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2144,8 +2188,30 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#pingoblin_lm5176.display.Display.show_code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;show_code
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pingoblin_lm5176.display.segments_for_code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;segments_for_code
+      
+    </span>
+  </a>
   
 </li>
       
@@ -2205,7 +2271,9 @@
         <p>This module drives the board's two-digit display, which shows the Channel B setpoint.</p>
 <p>Most programs never use this module directly:
 <a class="autorefs autorefs-internal" title="            PowerBoard" href="../board/#pingoblin_lm5176.board.PowerBoard"><code>PowerBoard</code></a> finds the display and keeps it showing
-the setpoint, rounded to the nearest volt, whenever Channel B is on.</p>
+the setpoint, rounded to the nearest volt, whenever Channel B is on. While a fault that
+leaves Channel B running is active, the display alternates its two-character fault code
+(a letter then a digit, for example <code>A1</code>) with the setpoint, one second each.</p>
 <p>The display is driven by an AW9523B LED driver (Awinic). Each segment has its own
 constant-current output, so there is no multiplexing and no flicker. The driver is held
 in reset while EN_B is low, so the display is dark whenever Channel B is off, including
@@ -2422,6 +2490,31 @@ reset state and the library sets it up again.</p>
     <div class="doc doc-contents ">
 
         <p>Segments lit for 0–9: bit 0 = a … bit 6 = g.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="pingoblin_lm5176.display.LETTERS" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">LETTERS</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#pingoblin_lm5176.display.LETTERS" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">LETTERS</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'A'</span><span class="p">:</span> <span class="mi">119</span><span class="p">,</span> <span class="s1">'B'</span><span class="p">:</span> <span class="mi">124</span><span class="p">,</span> <span class="s1">'C'</span><span class="p">:</span> <span class="mi">57</span><span class="p">,</span> <span class="s1">'D'</span><span class="p">:</span> <span class="mi">94</span><span class="p">,</span> <span class="s1">'E'</span><span class="p">:</span> <span class="mi">121</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">:</span> <span class="mi">113</span><span class="p">,</span> <span class="s1">'G'</span><span class="p">:</span> <span class="mi">61</span><span class="p">,</span> <span class="s1">'H'</span><span class="p">:</span> <span class="mi">118</span><span class="p">,</span> <span class="s1">'J'</span><span class="p">:</span> <span class="mi">30</span><span class="p">,</span> <span class="s1">'L'</span><span class="p">:</span> <span class="mi">56</span><span class="p">,</span> <span class="s1">'N'</span><span class="p">:</span> <span class="mi">84</span><span class="p">,</span> <span class="s1">'O'</span><span class="p">:</span> <span class="mi">92</span><span class="p">,</span> <span class="s1">'P'</span><span class="p">:</span> <span class="mi">115</span><span class="p">,</span> <span class="s1">'R'</span><span class="p">:</span> <span class="mi">80</span><span class="p">,</span> <span class="s1">'T'</span><span class="p">:</span> <span class="mi">120</span><span class="p">,</span> <span class="s1">'U'</span><span class="p">:</span> <span class="mi">62</span><span class="p">,</span> <span class="s1">'Y'</span><span class="p">:</span> <span class="mi">110</span><span class="p">}</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Segments lit for the letters a 7-segment digit can show (as A b C d E F G H J L n o P r t U y).
+I, K, M, Q, S, V, W, X and Z cannot be told apart from digits or are not shown.</p>
 
     </div>
 
@@ -2850,6 +2943,101 @@ current range, then switches the display's power on. Called by
 
 </div>
 
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pingoblin_lm5176.display.Display.show_code" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">show_code</span>
+
+
+<a href="#pingoblin_lm5176.display.Display.show_code" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">show_code</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Show a two-character fault code, for example <code>"A1"</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>code</code>
+            </td>
+            <td>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A letter followed by a digit.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>True</code> if the driver answered.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            ConfigError (pingoblin_lm5176.bus.ConfigError)" href="../bus/#pingoblin_lm5176.bus.ConfigError">ConfigError</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>code</code> cannot be shown.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
 
 
   </div>
@@ -2858,6 +3046,109 @@ current range, then switches the display's power on. Called by
 
 </div>
 
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="pingoblin_lm5176.display.segments_for_code" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">segments_for_code</span>
+
+
+<a href="#pingoblin_lm5176.display.segments_for_code" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">segments_for_code</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The segment patterns for a two-character fault code: a letter then a digit.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>code</code>
+            </td>
+            <td>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For example <code>"A1"</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>(first, second)</code>, each a 7-bit pattern (bit 0 = segment a).</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            ConfigError (pingoblin_lm5176.bus.ConfigError)" href="../bus/#pingoblin_lm5176.bus.ConfigError">ConfigError</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>code</code> is not a showable letter followed by a digit.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pingoblin_lm5176.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">segments_for_code</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">segments_for_code</span><span class="p">(</span><span class="s2">"A1"</span><span class="p">))</span>               <span class="c1"># (119, 6)</span>
+</code></pre></div>
+</details>
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-function">
 
