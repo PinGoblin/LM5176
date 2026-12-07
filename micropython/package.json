@@ -17,6 +17,10 @@
       "github:PinGoblin/LM5176/pingoblin_lm5176/bus.py"
     ],
     [
+      "pingoblin_lm5176/display.py",
+      "github:PinGoblin/LM5176/pingoblin_lm5176/display.py"
+    ],
+    [
       "pingoblin_lm5176/mcp4725.py",
       "github:PinGoblin/LM5176/pingoblin_lm5176/mcp4725.py"
     ],

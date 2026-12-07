@@ -21,7 +21,39 @@ void delay(uint32_t ms) { mock::now += ms; }
 
 TwoWire Wire;
 
+bool SimAW9523::answers() {
+  bool on = fitted && (rstPin < 0 || mock::pinLevel[rstPin] != 0);
+  if (on && !wasOn) reset();
+  wasOn = on;
+  return on;
+}
+
+std::string SimAW9523::text() {
+  static const uint8_t tens[7] = {0x20, 0x21, 0x22, 0x23, 0x2C, 0x2D, 0x2E};
+  static const uint8_t units[7] = {0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A};
+  static const uint8_t pat[11] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F, 0x40};
+  if (!powered()) return "  ";
+  std::string out;
+  for (int d = 0; d < 2; d++) {
+    const uint8_t *r = d == 0 ? tens : units;
+    uint8_t mode = d == 0 ? regs[0x13] : regs[0x12];
+    uint8_t p = 0;
+    for (int i = 0; i < 7; i++) if (regs[r[i]] && !((mode >> i) & 1)) p |= (uint8_t)(1 << i);
+    char ch = '?';
+    if (p == 0) ch = ' ';
+    for (int k = 0; k < 11; k++) if (pat[k] == p) ch = k < 10 ? (char)('0' + k) : '-';
+    out += ch;
+  }
+  return out;
+}
+
 uint8_t TwoWire::endTransmission() {
+  if (addr_ == 0x5A) {
+    if (!disp.answers() || buf_.empty()) return 2;
+    disp.ptr = buf_[0];
+    for (size_t i = 1; i < buf_.size(); i++) disp.regs[(uint8_t)(disp.ptr + i - 1)] = buf_[i];
+    return 0;
+  }
   SimMCP4725 *d = sim(addr_);
   if (!d || !d->present) return 2;  /* NACK on address */
   SimMCP4725 &dac = *d;
@@ -45,6 +77,11 @@ uint8_t TwoWire::endTransmission() {
 
 uint8_t TwoWire::requestFrom(uint8_t a, uint8_t n) {
   rx_.clear(); pos_ = 0;
+  if (a == 0x5A) {
+    if (!disp.answers()) return 0;
+    for (uint8_t i = 0; i < n; i++) rx_.push_back(disp.regs[(uint8_t)(disp.ptr + i)]);
+    return n;
+  }
   SimMCP4725 *d = sim(a);
   if (!d || !d->present || n != 5) return 0;
   SimMCP4725 &dac = *d;

@@ -9,6 +9,7 @@
   restored at the next power-up.
 - **Switched by one GPIO (EN_B).** Off until the host switches it on, and off whenever the host's
   program stops or the host loses power.
+- **Two-digit display** of the Channel B setting while Channel B is on.
 - **Channel A: 5.1 V at 2 A** to power the host from the same adapter: 5.02–5.19 V across all
   component tolerances.
 
@@ -60,4 +61,4 @@ The PinGoblin LM5176 compared with typical adjustable buck-boost modules:
 | 5 V supply for the host | ✓ 2 A | Uncommon |
 | Back-feed protection on both outputs | ✓ Ideal diodes | Uncommon |
 | Reverse polarity protection | ✓ | Varies |
-| Documented library with fault handling | Python and MicroPython | Typically not provided |
+| Documented library with fault handling | Python, MicroPython and Arduino | Typically not provided |

@@ -40,7 +40,8 @@ Wire the board first: see [Connectors](connectors.md).
         ```
 
         The address **60** appears in the table. If it does not, check that VLOGIC (J3 pin 2) is
-        connected to the Pi's 3.3 V pin: the DAC is powered from it.
+        connected to the Pi's 3.3 V pin: the DAC is powered from it. The display, at **5a**,
+        appears only while Channel B is on.
 
 === "MicroPython (Pico, ESP32)"
 

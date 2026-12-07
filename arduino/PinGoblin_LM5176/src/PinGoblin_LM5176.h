@@ -3,7 +3,8 @@
  *
  * Channel B (6-30 V, 5 A) is set by the board's MCP4725 DAC (I2C address 0x60) and
  * switched by EN_B. This library converts volts to DAC codes, checks every write,
- * limits EEPROM wear and recovers from faults by itself.
+ * limits EEPROM wear and recovers from faults by itself. It also keeps the board's two-digit
+ * display (AW9523B, I2C address 0x5A) showing the setpoint while Channel B is on.
  *
  * Documentation: https://pingoblin.github.io/LM5176/api/reference/arduino/
  * MIT licence. Copyright (c) 2026 PinGoblin.
@@ -71,6 +72,7 @@ class LM5176PowerBoard {
   static constexpr uint8_t ADDRESS = 0x60;      /* ADDR jumper open (as supplied) */
   static constexpr uint8_t ADDRESS_ALT = 0x61;  /* ADDR jumper bridged: a second board on the same bus */
   static constexpr uint32_t EEPROM_INTERVAL_MS = 600000UL;  /* shortest time between EEPROM writes */
+  static constexpr uint8_t DISPLAY_ADDRESS = 0x5A;  /* setpoint display: 0x5A, or 0x5B with ADDR bridged */
 
   /**
    * enPin:   the Arduino pin wired to EN_B (J3 pin 5), or -1 if not wired (Channel B then cannot be switched on).
@@ -118,6 +120,15 @@ class LM5176PowerBoard {
   LM5176Fault lastError() const { return lastError_; }
   float vlogic() const { return vlogic_; }
 
+  /** The setpoint display answered at its last update. false until Channel B has been switched on
+   *  once, while it is off, or if the board has no display. A display that stops answering is
+   *  retried by poll(); Channel B is not affected. */
+  bool displayOk() const { return displayOk_; }
+
+  /** Display segment current, 0.5-5.0 mA (default 1.5). Takes effect at the next update.
+   *  Returns false (LM5176_CONFIG) if out of range. */
+  bool setDisplayBrightness(float mA);
+
   /** The message for the last error: its cause and what to do. Empty when there is none. */
   const __FlashStringHelper *lastErrorMessage() const { return message_; }
 
@@ -145,6 +156,9 @@ class LM5176PowerBoard {
   void switchOutput(bool on);
   void holdOff(LM5176Fault f, const __FlashStringHelper *msg);
   void setError(LM5176Fault f, const __FlashStringHelper *msg);
+  bool displayWrite(uint8_t reg, uint8_t value);
+  void startDisplay();
+  void showDisplay();
 
   TwoWire &wire_;
   int enPin_;
@@ -165,6 +179,9 @@ class LM5176PowerBoard {
   const __FlashStringHelper *message_ = nullptr;
   const __FlashStringHelper *reported_ = nullptr;
   Print *errorStream_ = nullptr;
+  int8_t displayFound_ = -1;     /* -1 not yet known, 0 no display, 1 found */
+  bool displayOk_ = false;
+  uint8_t displayStep_ = 41;     /* dimming step: 1.5 mA of 9.25 mA full scale */
 };
 
 #endif

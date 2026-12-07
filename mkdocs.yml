@@ -42,7 +42,7 @@ nav:
       - Using the board:
           - "Worked example: two motors": guide/worked-example.md
           - Using two boards: guide/two-boards.md
-          - LEDs: guide/leds.md
+          - LEDs and display: guide/leds.md
       - Reference:
           - Features: guide/features.md
           - Specifications: guide/specifications.md
@@ -62,6 +62,7 @@ nav:
       - Python and MicroPython reference:
           - PowerBoard: api/reference/board.md
           - MCP4725 DAC: api/reference/mcp4725.md
+          - Setpoint display: api/reference/display.md
           - EN_B pin: api/reference/pins.md
           - I²C bus and errors: api/reference/bus.md
           - Simulator: api/reference/mock.md

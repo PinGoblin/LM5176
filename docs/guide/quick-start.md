@@ -20,7 +20,7 @@ Wire the host and the load first, and connect the adapter last.
 2. Connect J2 to your load with an XT30 lead: the "+" contact is positive.
 3. Plug the 12 V or 24 V adapter into J1 and switch it on. The 5V LED (D2) lights. Channel B stays off.
 4. Install the library: see [Installing the software](installation.md).
-5. Switch Channel B on at the voltage your load needs, for example 24 V. The CH B LED (D3) lights.
+5. Switch Channel B on at the voltage your load needs, for example 24 V. The CH B LED (D3) lights and the display shows the setting, for example `24`.
 
     === "Raspberry Pi"
 

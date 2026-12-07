@@ -19,6 +19,7 @@ constexpr uint16_t LM5176PowerBoard::CODE_MAX;
 constexpr uint8_t LM5176PowerBoard::ADDRESS;
 constexpr uint8_t LM5176PowerBoard::ADDRESS_ALT;
 constexpr uint32_t LM5176PowerBoard::EEPROM_INTERVAL_MS;
+constexpr uint8_t LM5176PowerBoard::DISPLAY_ADDRESS;
 #endif
 
 namespace {
@@ -54,6 +55,14 @@ const char MSG_STUCK[] PROGMEM =
 const char MSG_EEPROM[] PROGMEM =
     "LM5176: the setpoint could not be stored for the next power-up. Channel B keeps running; "
     "the write is retried in 10 minutes";
+
+const char MSG_BRIGHTNESS[] PROGMEM = "LM5176: display brightness must be 0.5-5.0 mA. Nothing was changed";
+
+/* Setpoint display (AW9523B). Dimming registers of segments a-g:
+ * tens digit on P1_0-P1_6, units digit on P0_0-P0_6. */
+const uint8_t DISP_TENS[7] = {0x20, 0x21, 0x22, 0x23, 0x2C, 0x2D, 0x2E};
+const uint8_t DISP_UNITS[7] = {0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A};
+const uint8_t DISP_DIGITS[10] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
 
 inline const __FlashStringHelper *fs(const char *p) { return reinterpret_cast<const __FlashStringHelper *>(p); }
 
@@ -121,6 +130,7 @@ bool LM5176PowerBoard::setVoltage(float volts, LM5176Save save) {
   }
   if (!start()) return false;
   if (!writeCode(codeForVoltage(volts, vlogic_))) return false;
+  if (enLevel_ && displayFound_ == 1) showDisplay();
   int8_t r = 0;
   if (save == LM5176_SAVE_NOW) r = doSave();
   else if (save == LM5176_SAVE_AUTO) r = maybeSave();
@@ -182,6 +192,7 @@ LM5176Fault LM5176PowerBoard::poll() {
     }
   }
   if (wantOn_ && !enLevel_) switchOutput(true);
+  else if (enLevel_ && displayFound_ == 1 && !displayOk_) startDisplay();
   savedCode_ = s.eepromCode;
   fault_ = (prev == LM5176_EEPROM_WRITE && code_ != savedCode_) ? LM5176_EEPROM_WRITE : LM5176_OK;
   int8_t r = maybeSave();
@@ -352,8 +363,67 @@ void LM5176PowerBoard::switchOutput(bool on) {
     enLevel_ = false;
     return;
   }
+  bool wasOn = enLevel_;
   digitalWrite(enPin_, on ? HIGH : LOW);
   enLevel_ = on;
+  if (!on) displayOk_ = false;           /* EN_B low holds the display driver in reset */
+  else if (!wasOn) startDisplay();
+}
+
+/* ------------------------------------------------------------------ setpoint display */
+
+bool LM5176PowerBoard::setDisplayBrightness(float mA) {
+  if (isnan(mA) || mA < 0.5f || mA > 5.0f) {
+    setError(LM5176_CONFIG, fs(MSG_BRIGHTNESS));
+    return false;
+  }
+  long step = (long)(mA / 9.25f * 255.0f + 0.5f);
+  displayStep_ = (uint8_t)(step < 1 ? 1 : (step > 255 ? 255 : step));
+  if (enLevel_ && displayFound_ == 1) showDisplay();
+  return true;
+}
+
+bool LM5176PowerBoard::displayWrite(uint8_t reg, uint8_t value) {
+  wire_.beginTransmission((uint8_t)(DISPLAY_ADDRESS + (address_ & 1)));
+  wire_.write(reg);
+  wire_.write(value);
+  return wire_.endTransmission() == 0;
+}
+
+/* Called after EN_B rises: the driver has just left reset, with every output low and the
+ * display's power switch (P0_7) off. Set the segments to constant-current mode at zero, then
+ * switch the power on and show the setpoint. */
+void LM5176PowerBoard::startDisplay() {
+  uint8_t addr = (uint8_t)(DISPLAY_ADDRESS + (address_ & 1));
+  bool ok = false;
+  wire_.beginTransmission(addr);
+  wire_.write((uint8_t)0x10);
+  if (wire_.endTransmission() == 0 && wire_.requestFrom(addr, (uint8_t)1) == 1 && wire_.read() == 0x23) {
+    ok = displayWrite(0x12, 0x80) && displayWrite(0x13, 0x00) && displayWrite(0x11, 0x03);
+    for (uint8_t r = 0x20; ok && r <= 0x2F; r++) ok = displayWrite(r, 0);
+    ok = ok && displayWrite(0x02, 0x00);
+  }
+  if (ok) displayFound_ = 1;
+  else if (displayFound_ < 0) displayFound_ = 0;  /* no display: checked again at the next switch-on */
+  displayOk_ = ok;
+  if (ok) showDisplay();
+}
+
+void LM5176PowerBoard::showDisplay() {
+  long n = (long)(setpoint() + 0.5f);
+  uint8_t tens = 0, units = 0x40;
+  if (n >= 0 && n <= 99) {
+    tens = (n >= 10) ? DISP_DIGITS[n / 10] : 0;
+    units = DISP_DIGITS[n % 10];
+  } else {
+    tens = 0x40;
+  }
+  bool ok = true;
+  for (uint8_t i = 0; i < 7; i++) {
+    ok = displayWrite(DISP_TENS[i], (tens & (1 << i)) ? displayStep_ : 0) && ok;
+    ok = displayWrite(DISP_UNITS[i], (units & (1 << i)) ? displayStep_ : 0) && ok;
+  }
+  displayOk_ = ok;
 }
 
 void LM5176PowerBoard::holdOff(LM5176Fault f, const __FlashStringHelper *msg) {

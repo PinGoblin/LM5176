@@ -34,6 +34,7 @@ import json
 
 from .bus import ConfigError, DACNotFoundError, DACStateError, open_bus
 from .mcp4725 import ADDRESS, CODE_MAX, MCP4725
+from .display import BRIGHTNESS_MA, Display, address_for
 from .pins import OutputPin
 from ._compat import MICROPYTHON, clamp, now_s
 
@@ -201,6 +202,8 @@ class Status:
             is written when the 10-minute limit allows, or by
             [`save()`][pingoblin_lm5176.board.PowerBoard.save] or
             [`close()`][pingoblin_lm5176.board.PowerBoard.close].
+        display_ok (bool | None): The setpoint display answered at its last update. `None`
+            until Channel B has been switched on once, or if the board has no display.
 
     Example:
         ```python
@@ -209,7 +212,8 @@ class Status:
         ```
     """
 
-    def __init__(self, time, dac_ok, fault, enabled, output_on, setpoint, saved_setpoint, eeprom_pending):
+    def __init__(self, time, dac_ok, fault, enabled, output_on, setpoint, saved_setpoint, eeprom_pending,
+                 display_ok=None):
         self.time = time
         self.dac_ok = dac_ok
         self.fault = fault
@@ -218,6 +222,7 @@ class Status:
         self.setpoint = setpoint
         self.saved_setpoint = saved_setpoint
         self.eeprom_pending = eeprom_pending
+        self.display_ok = display_ok
 
     def to_dict(self):
         """Convert to a JSON-serialisable dictionary.
@@ -232,7 +237,8 @@ class Status:
         """
         return {"time": self.time, "dac_ok": self.dac_ok, "fault": self.fault, "enabled": self.enabled,
                 "output_on": self.output_on, "setpoint": self.setpoint,
-                "saved_setpoint": self.saved_setpoint, "eeprom_pending": self.eeprom_pending}
+                "saved_setpoint": self.saved_setpoint, "eeprom_pending": self.eeprom_pending,
+                "display_ok": self.display_ok}
 
     def __repr__(self):
         return "Status(output_on=%s, setpoint=%.2f V, fault=%s)" % (self.output_on, self.setpoint, self.fault)
@@ -247,6 +253,11 @@ class PowerBoard:
     recovers from faults and writes the EEPROM when due.
 
     Channel A (5.1 V) has no control: it is on whenever the 24 V supply is connected.
+
+    The board's two-digit display shows the Channel B setpoint, rounded to the nearest volt,
+    while Channel B is on, and is dark while it is off. The library finds the display the
+    first time Channel B is switched on and updates it on every change; nothing else is
+    needed. A board without a display works the same way.
 
     The object is not thread-safe: use it from one thread.
 
@@ -266,14 +277,17 @@ class PowerBoard:
             stopped.
         eeprom_interval_s: Shortest time between EEPROM writes (s).
         bus: I²C bus number when `i2c` is not given (Linux only).
+        display_brightness: Display segment current (mA), 0.5 to 5.0.
 
     Raises:
-        ConfigError: `vlogic` is outside 3.0–3.6 V, or `en_pin` is invalid.
+        ConfigError: `vlogic` is outside 3.0–3.6 V, `en_pin` is invalid, or
+            `display_brightness` is out of range.
         DACNotFoundError: The DAC did not answer. Channel B stays off.
         OSError: `i2c` was not given and `/dev/i2c-<bus>` cannot be opened.
 
     Attributes:
         dac (MCP4725): The low-level DAC driver.
+        display (Display): The low-level display driver.
         vlogic (float): The `vlogic` setting.
         state_file (str | None): The state file in use.
         restored (bool): Channel B was switched back on at start-up.
@@ -292,7 +306,7 @@ class PowerBoard:
     """
 
     def __init__(self, i2c=None, en_pin=None, vlogic=3.3, address=ADDRESS, state_file="auto",
-                 restore=True, eeprom_interval_s=EEPROM_INTERVAL_S, bus=1):
+                 restore=True, eeprom_interval_s=EEPROM_INTERVAL_S, bus=1, display_brightness=BRIGHTNESS_MA):
         vlogic = float(vlogic)
         if not (VLOGIC_RANGE[0] <= vlogic <= VLOGIC_RANGE[1]):
             raise ConfigError("vlogic=%.2f V: connect VLOGIC (J3 pin 2) to the host's 3.3 V pin and use vlogic=3.3. "
@@ -306,11 +320,14 @@ class PowerBoard:
         self._own_bus = i2c is None
         self._closed = False
         self._en = OutputPin(en_pin) if en_pin is not None else None
+        self._display_found = None
+        self._display_ok = False
         try:
             if i2c is None:
                 i2c = open_bus(bus)
             self._i2c = i2c
             self.dac = MCP4725(i2c, address)
+            self.display = Display(i2c, address_for(address), display_brightness)
             self._want_on = False
             self._fault = None
             self._last_save = None
@@ -387,6 +404,21 @@ class PowerBoard:
         return bool(self._en is not None and self._en.level)
 
     @property
+    def display_ok(self):
+        """`True` if the setpoint display answered at its last update, `False` if it did not,
+        `None` until Channel B has been switched on once or if the board has no display.
+
+        A display that stops answering is retried by
+        [`poll()`][pingoblin_lm5176.board.PowerBoard.poll]; Channel B is not affected.
+
+        Example:
+            ```python
+            print(board.display_ok)                    # True
+            ```
+        """
+        return self._display_ok if self._display_found else None
+
+    @property
     def fault(self):
         """The active fault, or `None`.
 
@@ -437,6 +469,8 @@ class PowerBoard:
         """
         code = code_for_voltage(volts, self.vlogic)
         self._write_code(code)
+        if self.output_on and self._display_found:
+            self._display_ok = self.display.show(self.setpoint)
         if save is True:
             self.save()
         elif save is None:
@@ -536,6 +570,8 @@ class PowerBoard:
             return self.status()
         if self._want_on and self._en is not None and not self._en.level:
             self._switch(True)
+        elif self.output_on and self._display_found and not self._display_ok:
+            self._start_display()
         self._saved_code = s.eeprom_code
         self._fault = "EEPROM_WRITE" if prev == "EEPROM_WRITE" and self._code != self._saved_code else None
         try:
@@ -562,7 +598,7 @@ class PowerBoard:
             ```
         """
         return Status(now_s(), self._fault not in _OFF_FAULTS, self._fault, self._want_on, self.output_on,
-                      self.setpoint, self.saved_setpoint, self._code != self._saved_code)
+                      self.setpoint, self.saved_setpoint, self._code != self._saved_code, self.display_ok)
 
     def read_dac(self):
         """Read the DAC directly.
@@ -650,8 +686,23 @@ class PowerBoard:
 
     # ------------------------------------------------------------------ internals
     def _switch(self, on):
-        if self._en is not None:
-            self._en.set(on)
+        if self._en is None:
+            return
+        was_on = self._en.level
+        self._en.set(on)
+        if not on:
+            self._display_ok = False            # EN_B low holds the display driver in reset
+        elif not was_on:
+            self._start_display()
+
+    def _start_display(self):
+        """Set the display up after EN_B rises (the driver leaves reset) and show the setpoint."""
+        ok = self.display.start() and self.display.show(self.setpoint)
+        if ok:
+            self._display_found = True
+        elif self._display_found is None:
+            self._display_found = False         # no display on this board: checked again at the next switch-on
+        self._display_ok = ok
 
     def _store_enabled(self, on):
         if self.state_file:

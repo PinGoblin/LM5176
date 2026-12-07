@@ -34,7 +34,7 @@ import helpers
 from helpers import BoardTestCase
 import pingoblin_lm5176
 from pingoblin_lm5176 import board as board_mod, pins as pins_mod
-from pingoblin_lm5176.mock import MockI2C, MockPin
+from pingoblin_lm5176.mock import MockAW9523, MockI2C, MockPin
 from pingoblin_lm5176 import MCP4725, OutputPin
 
 MODULES = ("__init__", "board", "mcp4725", "pins", "bus", "mock")
@@ -93,6 +93,7 @@ class DocstringExampleTests(BoardTestCase):
     def _run(self, code):
         i2c = MockI2C()
         en = MockPin()
+        i2c.devices[0x5A] = MockAW9523(rst=en)
         with mock.patch.object(board_mod, "open_bus", return_value=i2c), \
                 mock.patch.object(pingoblin_lm5176, "open_bus", return_value=i2c), \
                 mock.patch.object(pingoblin_lm5176, "LinuxI2C", return_value=i2c), \

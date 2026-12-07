@@ -11,7 +11,7 @@ together, see [Programming concepts](../guide/concepts.md); for installation, se
 | `enPin` | The pin wired to EN_B (J3 pin 5). `-1` if not wired: Channel B then cannot be switched on |
 | `vlogic` | The voltage on VLOGIC (J3 pin 2), 3.0–5.5 V: `5.0` on a 5 V Arduino, `3.3` on a 3.3 V board |
 | `wire` | The I²C bus. Default `Wire` |
-| `address` | DAC address: `0x60` with the ADDR jumper open (as supplied), `0x61` with it bridged |
+| `address` | DAC address: `0x60` with the ADDR jumper open (as supplied), `0x61` with it bridged. The display is at `0x5A` or `0x5B` to match |
 
 ## Functions
 
@@ -33,6 +33,8 @@ together, see [Programming concepts](../guide/concepts.md); for installation, se
 | `lastError()` | `LM5176Fault` | The result of the last call that failed, including `LM5176_CONFIG` |
 | `lastErrorMessage()` | text | The cause and action for the last error, for `Serial.println()` |
 | `setErrorStream(Print *out)` | — | Prints each new fault once, with its cause and action, to `out` (for example `&Serial`) |
+| `setDisplayBrightness(float mA)` | `bool` | Display segment current, 0.5–5.0 mA (default 1.5). `false` (`LM5176_CONFIG`) if out of range |
+| `displayOk()` | `bool` | The setpoint display answered at its last update. `false` while Channel B is off, before it is first switched on, or on a board without a display |
 | `codeForVoltage(volts, vlogic)` / `voltageForCode(code, vlogic)` | | Conversions between volts and DAC codes (static) |
 
 ## Save options
@@ -51,7 +53,7 @@ together, see [Programming concepts](../guide/concepts.md); for installation, se
 | `LM5176_DAC_NOT_FOUND` | The DAC does not answer: VLOGIC, SDA or SCL not connected | Held off; restored automatically when the DAC answers |
 | `LM5176_DAC_STATE` | The DAC does not hold the setpoint and rewriting it failed | Held off; restored automatically |
 | `LM5176_EEPROM_WRITE` | The setpoint could not be stored for the next power-up | Keeps running; the write is retried after 10 minutes |
-| `LM5176_CONFIG` | A value the library cannot use: a setpoint outside 6–30 V, `vlogic` outside its range, no EN_B pin, or no setpoint on a new board | Unchanged |
+| `LM5176_CONFIG` | A value the library cannot use: a setpoint outside 6–30 V, `vlogic` outside its range, a display brightness outside 0.5–5.0 mA, no EN_B pin, or no setpoint on a new board | Unchanged |
 
 Each fault is printed once to the error stream. When the cause has gone, `poll()` restores the
 setpoint and switches Channel B back on if it was enabled; the sketch needs no recovery code.

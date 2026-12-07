@@ -13,6 +13,8 @@ uses the Python code with an I²C object (see [MicroPython notes](micropython.md
 | Store the voltage now | `board.save()` | `board.save();` |
 | Read the setpoint | `board.setpoint` | `board.setpoint()` |
 | Active fault | `board.fault` | `board.fault()` |
+| Display brightness | `PowerBoard(..., display_brightness=1.5)` | `board.setDisplayBrightness(1.5);` |
+| Display answering | `board.display_ok` | `board.displayOk()` |
 | Release at exit | `board.close()` | Not needed |
 
 ## Setpoint
@@ -48,13 +50,29 @@ and 30 V. `disable()` drives it low. The voltage can be changed while Channel B 
 A new board has no stored setpoint: pass a voltage to the first `enable()`, or call `set_voltage()`
 (`setVoltage()`) first.
 
+## Setpoint display
+
+The libraries keep the board's two-digit display showing the setpoint, rounded to the nearest volt,
+whenever Channel B is on; your program needs no display code. The display driver is held in reset
+while EN_B is low, so the display is dark whenever Channel B is off, including when the program
+stops. Each time Channel B is switched on, the library sets the driver up again and shows the
+setpoint, and it updates the display on every change of setpoint.
+
+A display that stops answering never affects Channel B: `display_ok` (`displayOk()`) becomes
+false, and `poll()` sets the display up again when it answers. A board without a display works
+the same way.
+
+Brightness is 0.5–5.0 mA per segment (default 1.5 mA). The display draws its current from VLOGIC:
+up to 22 mA at the default with `88` shown.
+
 ## Polling
 
 Call `poll()` every 1–5 s. It:
 
 1. reads the DAC and rewrites the setpoint if the DAC has lost it;
 2. switches Channel B off if the DAC stops responding, and back on when it responds again;
-3. writes the setpoint to the DAC EEPROM when due.
+3. sets the display up again if it stopped answering;
+4. writes the setpoint to the DAC EEPROM when due.
 
 Python returns a [`Status`][pingoblin_lm5176.board.Status]; Arduino returns the active fault.
 

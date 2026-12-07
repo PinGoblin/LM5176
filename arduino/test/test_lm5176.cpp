@@ -338,6 +338,66 @@ static void test_jumper_mismatch_message() {
   CHECK(printed(log3, "not answering") && !printed(log3, "ADDR"));
 }
 
+static void test_display_follows_channel_b() {
+  mock::reset();
+  Wire.disp.fitted = true;
+  Wire.disp.rstPin = EN;
+  B board(EN, 5.0f);
+  CHECK(board.begin());
+  CHECK(Wire.disp.text() == "  ");
+  CHECK(!board.displayOk());
+  CHECK(board.enable(12.0f));
+  CHECK(Wire.disp.text() == "12");
+  CHECK(board.displayOk());
+  CHECK(Wire.disp.maxStep() == 41);           /* 1.5 mA */
+  CHECK(board.setVoltage(23.7f));
+  CHECK(Wire.disp.text() == "24");
+  board.disable();
+  CHECK(Wire.disp.text() == "  ");            /* held in reset by EN_B */
+  CHECK(board.setVoltage(8.0f));
+  CHECK(Wire.disp.text() == "  ");
+  CHECK(board.enable());
+  CHECK(Wire.disp.text() == " 8");
+  CHECK(board.setDisplayBrightness(4.0f));
+  CHECK(Wire.disp.maxStep() == 110);
+  CHECK(!board.setDisplayBrightness(9.0f));
+  CHECK(board.lastError() == LM5176_CONFIG);
+}
+
+static void test_display_fault_and_retry() {
+  mock::reset();
+  Wire.disp.fitted = true;
+  Wire.disp.rstPin = EN;
+  B board(EN, 5.0f);
+  CHECK(board.begin());
+  CHECK(board.enable(15.0f));
+  Wire.dac.present = false;                   /* DAC lost: Channel B and display off */
+  board.poll();
+  CHECK(Wire.disp.text() == "  ");
+  Wire.dac.present = true;
+  board.poll();
+  CHECK(mock::pinLevel[EN] == HIGH);
+  CHECK(Wire.disp.text() == "15");
+  Wire.disp.fitted = false;                   /* display stops answering: Channel B unaffected */
+  CHECK(board.setVoltage(13.0f));
+  CHECK(!board.displayOk());
+  CHECK(mock::pinLevel[EN] == HIGH);
+  Wire.disp.fitted = true;
+  board.poll();
+  CHECK(board.displayOk());
+  CHECK(Wire.disp.text() == "13");
+}
+
+static void test_board_without_display() {
+  mock::reset();
+  B board(EN, 5.0f);
+  CHECK(board.begin());
+  CHECK(board.enable(12.0f));
+  CHECK(!board.displayOk());
+  CHECK(board.poll() == LM5176_OK);
+  CHECK(board.setVoltage(14.0f));
+}
+
 int main() {
   test_two_boards_on_one_bus();
   test_jumper_mismatch_message();
@@ -356,6 +416,9 @@ int main() {
   test_dac_missing_at_begin_then_found();
   test_without_begin();
   test_begin_without_wire();
+  test_display_follows_channel_b();
+  test_display_fault_and_retry();
+  test_board_without_display();
   printf("%d checks, %d failures\n", checks, failures);
   return failures ? 1 : 0;
 }

@@ -175,6 +175,103 @@ class MockMCP4725:
         return self.code * vdd / 4096.0
 
 
+class MockAW9523:
+    """A simulated AW9523B display driver, as fitted to the board's setpoint display.
+
+    It answers only while its reset line (EN_B) is high, and starts from its reset state
+    each time the line rises, as the real chip does.
+
+    Args:
+        rst: The [`MockPin`][pingoblin_lm5176.mock.MockPin] used as EN_B, or `None` for
+            a driver that is never in reset.
+
+    Attributes:
+        regs (dict): Register contents.
+
+    Example:
+        ```python
+        from pingoblin_lm5176.mock import MockI2C, MockAW9523, MockPin
+
+        en = MockPin()
+        i2c = MockI2C()
+        i2c.devices[0x5A] = MockAW9523(rst=en)
+        ```
+    """
+
+    _TENS = (0x20, 0x21, 0x22, 0x23, 0x2C, 0x2D, 0x2E)
+    _UNITS = (0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A)
+    _GLYPHS = {0x3F: "0", 0x06: "1", 0x5B: "2", 0x4F: "3", 0x66: "4", 0x6D: "5", 0x7D: "6", 0x07: "7",
+               0x7F: "8", 0x6F: "9", 0x40: "-", 0x00: " "}
+
+    def __init__(self, rst=None):
+        self.rst = rst
+        self._was_on = None
+        self.regs = {}
+        self._ptr = 0
+        self._reset()
+
+    def _reset(self):
+        self.regs = {0x02: 0xF0, 0x03: 0x00, 0x04: 0x00, 0x05: 0x00, 0x10: 0x23, 0x11: 0x00, 0x12: 0xFF, 0x13: 0xFF}
+        for r in range(0x20, 0x30):
+            self.regs[r] = 0
+
+    @property
+    def present(self):
+        """`True` while the reset line is high (the chip answers)."""
+        on = True if self.rst is None else bool(self.rst.level)
+        if on and self._was_on is False:
+            self._reset()
+        self._was_on = on
+        return on
+
+    def write(self, buf):
+        """Handle a write: register pointer, then data bytes."""
+        if not self.present:
+            raise OSError(19, "ENODEV")
+        buf = bytes(buf)
+        self._ptr = buf[0]
+        for i, b in enumerate(buf[1:]):
+            self.regs[self._ptr + i] = b
+
+    def read(self, n):
+        """Return `n` bytes from the register pointer."""
+        if not self.present:
+            raise OSError(19, "ENODEV")
+        return bytes(self.regs.get(self._ptr + i, 0) for i in range(n))
+
+    @property
+    def powered(self):
+        """`True` if the display's power switch (P0_7, GPIO mode, driven low) is on."""
+        return bool(self.present and self.regs[0x12] & 0x80 and not self.regs[0x02] & 0x80)
+
+    def text(self):
+        """What the display shows, as two characters (`"  "` when dark).
+
+        Example:
+            ```python
+            print(repr(i2c.devices[0x5A].text()))          # '12'
+            ```
+        """
+        if not self.powered:
+            return "  "
+        out = ""
+        for regs, mode_reg in ((self._TENS, 0x13), (self._UNITS, 0x12)):
+            pattern = 0
+            for i, r in enumerate(regs):
+                if self.regs[r] and not (self.regs[mode_reg] >> i) & 1:
+                    pattern |= 1 << i
+            out += self._GLYPHS.get(pattern, "?")
+        return out
+
+    def current_ma(self):
+        """Segment current (mA) of the lit segments, from the current range and dimming step."""
+        steps = [v for r, v in self.regs.items() if 0x20 <= r <= 0x2F and v]
+        if not steps:
+            return 0.0
+        scale = (1.0, 0.75, 0.5, 0.25)[self.regs[0x11] & 0x03]
+        return max(steps) / 255.0 * 37.0 * scale
+
+
 class MockI2C:
     """A simulated I²C bus with the board's DAC on it, compatible with `machine.I2C`.
 

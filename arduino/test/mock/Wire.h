@@ -2,6 +2,7 @@
 #ifndef MOCK_WIRE_H
 #define MOCK_WIRE_H
 #include "Arduino.h"
+#include <string>
 
 struct SimMCP4725 {
   bool present = true;
@@ -14,8 +15,29 @@ struct SimMCP4725 {
   int writes = 0, eepromWrites = 0;
 };
 
+/* AW9523B setpoint display: answers only while its reset pin (EN_B) is high, and starts
+ * from its reset state each time the pin rises. */
+struct SimAW9523 {
+  bool fitted = false;         /* the board has a display */
+  int rstPin = -1;             /* EN_B pin; -1 = never in reset */
+  bool wasOn = false;
+  uint8_t regs[256];
+  uint8_t ptr = 0;
+  SimAW9523() { reset(); }
+  void reset() {
+    for (int i = 0; i < 256; i++) regs[i] = 0;
+    regs[0x02] = 0xF0; regs[0x10] = 0x23; regs[0x12] = 0xFF; regs[0x13] = 0xFF;
+  }
+  bool answers();
+  bool powered() { return answers() && (regs[0x12] & 0x80) && !(regs[0x02] & 0x80); }
+  /* The two characters shown, "  " when dark. */
+  std::string text();
+  uint8_t maxStep() { uint8_t m = 0; for (int r = 0x20; r <= 0x2F; r++) if (regs[r] > m) m = regs[r]; return m; }
+};
+
 class TwoWire {
  public:
+  SimAW9523 disp;    /* at 0x5A when disp.fitted */
   SimMCP4725 dac;    /* at 0x60 */
   SimMCP4725 dac2;   /* at 0x61; absent unless a test sets dac2.present */
   TwoWire() { dac2.present = false; }

@@ -135,7 +135,8 @@ class LinuxI2C:
         from pingoblin_lm5176 import LinuxI2C
 
         with LinuxI2C(1) as i2c:
-            print([hex(a) for a in i2c.scan()])     # ['0x60']
+            # 0x5a is the setpoint display, which answers only while Channel B is on
+            print([hex(a) for a in i2c.scan()])     # ['0x5a', '0x60']
         ```
     """
 
@@ -218,7 +219,8 @@ class LinuxI2C:
 
         Example:
             ```python
-            print([hex(a) for a in i2c.scan()])       # ['0x60']
+            # 0x5a is the setpoint display, which answers only while Channel B is on
+            print([hex(a) for a in i2c.scan()])       # ['0x5a', '0x60']
             ```
         """
         found = []

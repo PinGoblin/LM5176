@@ -419,7 +419,7 @@ class PollTests(BoardTestCase):
         self.assertAlmostEqual(s.setpoint, 12.0, delta=0.004)
         d = s.to_dict()
         self.assertEqual(set(d), {"time", "dac_ok", "fault", "enabled", "output_on", "setpoint",
-                                  "saved_setpoint", "eeprom_pending"})
+                                  "saved_setpoint", "eeprom_pending", "display_ok"})
         self.assertIn("output_on=True", repr(s))
 
     def test_vlogic_lost_switches_off_raises_once_and_recovers(self):
