@@ -1100,6 +1100,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -1116,6 +1134,36 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#diagnostic-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagnostic report
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -1503,6 +1551,8 @@
       
         
       
+        
+      
     
     
     
@@ -1647,6 +1697,34 @@
     
   
     Calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reference/diagnose/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diagnostic report
   
 
     
@@ -1871,6 +1949,25 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#diagnostic-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagnostic report
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -1924,7 +2021,7 @@ explained in <a href="../leds/#fault-codes">Fault codes</a>.</p>
 <td>Fault E2: library raises <code>DACStateError</code>, or the Arduino prints "LM5176 E2: the DAC does not hold the setpoint"</td>
 <td>1. With the board's J3 lead unplugged, scan the I²C bus (<code>i2cdetect -y 1</code> on a Raspberry Pi): nothing should appear at 60 or 61. 2. The I²C wires to J3. 3. VLOGIC (J3 pin 2) while the load starts</td>
 <td>Another device on the bus uses the board's address; long or noisy I²C wires; or VLOGIC dips when the load starts</td>
-<td>Bridge ADDR (JP1) to move the board to 0x61, or move the other device. Keep the I²C wires under 30 cm, twisted with GND, and away from the Channel B leads. Power VLOGIC from the host's 3.3 V pin. Channel B restarts automatically. If E2 persists, contact PinGoblin support by email with the full message and the scan result</td>
+<td>Bridge ADDR (JP1) to move the board to 0x61, or move the other device. Keep the I²C wires under 30 cm, twisted with GND, and away from the Channel B leads. Power VLOGIC from the host's 3.3 V pin. Channel B restarts automatically. If E2 persists, run the <a href="#diagnostic-report">diagnostic report</a> and email it to PinGoblin support</td>
 </tr>
 <tr>
 <td>The library reports that a DAC answers at the other address (0x60/0x61)</td>
@@ -2030,6 +2127,42 @@ explained in <a href="../leds/#fault-codes">Fault codes</a>.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="diagnostic-report">Diagnostic report<a class="headerlink" href="#diagnostic-report" title="Permanent link">&para;</a></h2>
+<p>If a fault persists, the diagnostic report checks the board's I²C connection and prints a short
+report to email to PinGoblin support. It never switches Channel B on or changes its voltage.
+Stop any program that is using the board first. The report asks you to unplug the lead from J3
+and plug it back in, to find other devices at the board's address. It then tests the connection
+for 30 seconds.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Raspberry Pi</label><label for="__tabbed_1_2">MicroPython (Pico)</label><label for="__tabbed_1_3">Arduino</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>python3 -m pingoblin_lm5176.diagnose
+</code></pre></div>
+<p>Add <code>--address 0x61</code> if the board's ADDR jumper is bridged. The report is also saved as
+<code>pingoblin-report.txt</code>.</p>
+<p>If a fault appears only while your load is running, start your program with the load
+running, then in a second window run:</p>
+<div class="highlight"><pre><span></span><code>python3 -m pingoblin_lm5176.diagnose --read-only
+</code></pre></div>
+<p>This only reads the board, so it does not disturb your program.</p>
+</div>
+<div class="tabbed-block">
+<p>In the REPL (for example in Thonny):</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">machine</span><span class="w"> </span><span class="kn">import</span> <span class="n">I2C</span><span class="p">,</span> <span class="n">Pin</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pingoblin_lm5176.diagnose</span><span class="w"> </span><span class="kn">import</span> <span class="n">run</span>
+
+<span class="n">run</span><span class="p">(</span><span class="n">I2C</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">sda</span><span class="o">=</span><span class="n">Pin</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="n">scl</span><span class="o">=</span><span class="n">Pin</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span> <span class="n">freq</span><span class="o">=</span><span class="mi">400000</span><span class="p">))</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<p>Open <strong>File › Examples › PinGoblin LM5176 › Diagnose</strong>, set <code>ADDRESS</code> if the ADDR jumper is
+bridged, and upload it. Open the Serial Monitor at 115200 baud with <strong>Newline</strong> line endings
+and follow the prompts.</p>
+</div>
+</div>
+</div>
+<p>Send the report to PinGoblin support by email, with a photo of the wiring to J3. The report
+also lists the likely cause and what to do, so it is worth reading first.</p>
 
 
 
