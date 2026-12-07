@@ -265,6 +265,20 @@ class ScreenedCalibrateTests(BoardTestCase):
 
 
 class InteractiveTests(BoardTestCase):
+    def test_slipped_probe_is_set_and_read_again(self):
+        b, i2c, pin = self.make(MockI2C(error=bowed))
+        out, n = [], [0]
+
+        def read(prompt):                                           # the same wrong value, twice
+            n[0] += 1
+            v = i2c.channel_b(pin)
+            return "%.3f" % (v - 0.4 if n[0] in (3, 4) else v)
+
+        run(b, 3, read=read, write=out.append, settle_s=0)
+        self.assertTrue(any("Check:" in line for line in out))
+        b.enable(20.0)
+        self.assertAlmostEqual(i2c.channel_b(pin), 20.0, delta=0.01)
+
     def test_typo_is_asked_again_and_corrected(self):
         b, i2c, pin = self.make(MockI2C(error=bowed))
         asked, out = [], []
@@ -280,8 +294,8 @@ class InteractiveTests(BoardTestCase):
             return "%.3f" % v
 
         run(b, 3, read=read, write=out.append, settle_s=0)
-        self.assertGreater(len(asked), 3)
-        self.assertTrue(any("Check" in line for line in out))
+        self.assertEqual(len(asked), 7)                             # 3 x 2, plus one after the typo
+        self.assertTrue(any("differ" in line for line in out))
         b.enable(20.0)
         self.assertAlmostEqual(i2c.channel_b(pin), 20.0, delta=0.01)
 
@@ -303,7 +317,7 @@ class InteractiveTests(BoardTestCase):
             return "%.3f" % i2c.channel_b(pin)
 
         cal = run(b, 3, read=read, write=out.append, settle_s=0)
-        self.assertEqual(len(asked), 3)
+        self.assertEqual(len(asked), 6)                              # each reading typed twice
         self.assertIn("7 V", asked[0])
         self.assertIs(b.calibration, cal)
         self.assertFalse(b.output_on)                               # was off: left off
@@ -314,7 +328,8 @@ class InteractiveTests(BoardTestCase):
     def test_run_retries_bad_text_and_keeps_old_on_rejection(self):
         b, i2c, pin = self.make(MockI2C(error=bowed))
         b.enable(12.0)
-        answers = iter(["abc", "7,0", "18", "35", "18", "35"])       # impossible at 20 and 29 V, confirmed
+        answers = iter(["abc", "7,0", "7.0", "18", "18", "35", "35",  # impossible at 20 and 29 V
+                        "18", "18", "35", "35"])                     # set again: the same
         out = []
         with self.assertRaises(ConfigError):
             run(b, 3, read=lambda p: next(answers), write=out.append, settle_s=0)

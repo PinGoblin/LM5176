@@ -3,7 +3,7 @@
 Without calibration, Channel B is within about ±0.8 V of the setting (see
 [Channel B accuracy](accuracy.md)). Calibration measures Channel B with your meter at a few
 settings and stores a correction, so that every later setting is within about ±0.06 V. It takes
-about a minute and a half and is needed only once per board.
+about two minutes and is needed only once per board.
 
 ## What you need
 
@@ -15,9 +15,9 @@ about a minute and a half and is needed only once per board.
 
 | Calibration | Settings (V) | Time | Channel B within (V) |
 |---|---|---|---|
-| 2-point | 9, 28 | about 1 min | ±0.08 |
-| 3-point (recommended) | 7, 20, 29 | about 1.5 min | ±0.06 |
-| 4-point | 6, 14, 24, 30 | about 2 min | ±0.05 |
+| 2-point | 9, 28 | about 1.5 min | ±0.08 |
+| 3-point (recommended) | 7, 20, 29 | about 2 min | ±0.06 |
+| 4-point | 6, 14, 24, 30 | about 2.5 min | ±0.05 |
 
 The figures are for almost every board, with a ±(0.1 % + 2 digits) meter, from 6 V to 30 V with no
 load. The settings shown give the best accuracy for each number of points.
@@ -30,7 +30,8 @@ load. The settings shown give the best accuracy for each number of points.
 3. Set the meter to DC volts and hold or clip its probes on J2: red on "+", black on "−".
 4. Run the calibration. It switches Channel B on at each setting in turn and asks for the meter
     reading. Wait until the reading is steady, then type it as shown on the meter, for example
-    `20.04`, and press Enter.
+    `20.04`, and press Enter. Each reading is asked for twice: look at the meter again and type it
+    again. This catches typing mistakes.
 
     === "Raspberry Pi"
 
@@ -91,9 +92,9 @@ of the board's parts:
 - **Same as before:** when the board is calibrated again, each reading agrees with the calibration
   it replaces, allowing for a different meter.
 
-A reading that fails is not used until it has been read again. The checks catch a mistyped
-reading or a slipped probe; the more readings, the smaller the mistake they catch, so take care
-with a 2-point calibration.
+A reading that fails is not used until its voltage has been set and read again. Typing each
+reading twice catches typing mistakes of any size; the checks above catch a slipped probe or a
+misread meter, and the more readings, the smaller the mistake they catch.
 
 ## Repeating or removing the calibration
 

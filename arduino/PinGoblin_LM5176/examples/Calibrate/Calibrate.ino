@@ -8,7 +8,8 @@
  * 1. Wire the board as in the Basic example and connect the main supply.
  * 2. Disconnect the load from J2 and connect a meter, on DC volts, to J2.
  * 3. Upload this sketch, open the Serial Monitor at 115200 baud with "Newline" line endings,
- *    and type each meter reading when asked.
+ *    and type each meter reading when asked. Each reading is asked for twice, to catch typing
+ *    mistakes.
  *
  * For 2 points use {9, 28}; for 4 points use {6, 14, 24, 30}.
  */
@@ -22,11 +23,17 @@ const float SETTINGS[POINTS] = {7.0, 20.0, 29.0};
 
 LM5176PowerBoard board(EN_B_PIN, VLOGIC);
 
-float askReading(float setting) {
+float typeNumber(float setting, bool again) {
   while (true) {
-    Serial.print(F("Channel B set to "));
-    Serial.print(setting, 0);
-    Serial.println(F(" V. Type the meter reading (V) and press Enter:"));
+    if (again) {
+      Serial.print(F("Check the meter and type the "));
+      Serial.print(setting, 0);
+      Serial.println(F(" V reading again:"));
+    } else {
+      Serial.print(F("Channel B set to "));
+      Serial.print(setting, 0);
+      Serial.println(F(" V. Type the meter reading (V) and press Enter:"));
+    }
     while (!Serial.available()) {
       board.poll();
       delay(100);
@@ -37,6 +44,17 @@ float askReading(float setting) {
     float v = text.toFloat();
     if (v > 1.0) return v;
     Serial.println(F("Type the reading as a number, for example 20.04"));
+  }
+}
+
+// Each reading is typed twice; it is used once two entries in a row agree.
+float askReading(float setting) {
+  float first = typeNumber(setting, false);
+  while (true) {
+    float again = typeNumber(setting, true);
+    if (fabs(again - first) <= 0.03 + 0.001 * fabs(again)) return again;
+    Serial.println(F("The two readings differ."));
+    first = again;
   }
 }
 

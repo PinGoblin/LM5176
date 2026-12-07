@@ -50,9 +50,9 @@ meter and corrects every later setting. The table shows the result with a meter 
 
 | Calibration | Settings (V) | Time | Largest difference over 6–30 V, average board (V) | Largest difference over 6–30 V, almost every board (V) |
 |---|---|---|---|---|
-| 2-point | 9, 28 | about 1 min | ±0.04 | ±0.08 |
-| 3-point | 7, 20, 29 | about 1.5 min | ±0.03 | ±0.06 |
-| 4-point | 6, 14, 24, 30 | about 2 min | ±0.03 | ±0.05 |
+| 2-point | 9, 28 | about 1.5 min | ±0.04 | ±0.08 |
+| 3-point | 7, 20, 29 | about 2 min | ±0.03 | ±0.06 |
+| 4-point | 6, 14, 24, 30 | about 2.5 min | ±0.03 | ±0.05 |
 
 - The result can be no more accurate than the meter. With a meter accurate to ±(0.5 % + 2 digits)
   the difference after calibration is up to about ±0.17 V, whichever calibration is used.

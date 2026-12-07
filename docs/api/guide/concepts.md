@@ -57,7 +57,9 @@ from the worst-case datasheet values:
 | Consistent | It departs from a straight line through the others by more than 0.10 V (3.3 V logic; more at 5 V) | 3–4 readings |
 | Previous | It differs from the calibration being replaced by more than 0.15 V, after removing a meter gain difference | Python, when recalibrating |
 
-A flagged reading is not used. With 4 readings, and with the previous calibration, a single wrong
+The interactive routine and the Arduino Calibrate example ask for each reading twice and use it
+once two entries in a row agree, which catches typing mistakes of any size. A flagged reading is
+not used. With 4 readings, and with the previous calibration, a single wrong
 reading is identified; with 3 the set is flagged as a whole. The interactive routine and the
 Arduino Calibrate example set each flagged voltage again and ask for the reading again: a
 reading that comes back the same (within 0.03 V + 0.1 %) is confirmed and used, unless no board
@@ -75,8 +77,9 @@ One wrong reading is caught as follows:
 | 0.5 V | 0 % | 97 % | 100 % (96 %) |
 | 1.0 V | 24 % | 100 % | 100 % (97 %) |
 
-Smaller errors cannot be told apart from the board's own tolerance with so few readings. No
-reading was ever wrongly identified. A calibrated board whose output
+Smaller errors cannot be told apart from the board's own tolerance with so few readings; typing
+mistakes of that size are caught by the double entry instead. No reading was ever wrongly
+identified. A calibrated board whose output
 tops out below 30 V runs at its highest voltage when set above it and reports `A2`.
 
 Set Channel B to the voltage your load needs. It can be changed at any time, with Channel B on or off.

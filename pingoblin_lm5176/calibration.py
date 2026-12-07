@@ -308,8 +308,9 @@ class Calibration:
 def run(board, points=3, read=None, write=print, settle_s=2.0):
     """Calibrate Channel B interactively, with a meter on J2.
 
-    Switches Channel B on at each calibration setting in turn and asks for the meter reading.
-    The readings are then screened (see [`screen()`][pingoblin_lm5176.calibration.screen]):
+    Switches Channel B on at each calibration setting in turn and asks for the meter reading,
+    twice: a reading is used once two entries in a row agree (within 0.03 V + 0.1 %), which
+    catches typing mistakes of any size. The readings are then screened (see [`screen()`][pingoblin_lm5176.calibration.screen]):
     each flagged reading is set again and asked for again. A reading that comes back the same
     is confirmed and used; one that comes back different replaces the first and is screened
     again. Readings no board can produce are never used. Channel B is left at its previous
@@ -345,15 +346,25 @@ def run(board, points=3, read=None, write=print, settle_s=2.0):
     write("Channel B calibration, %d points. Disconnect the load from J2 and connect a meter (DC volts)." % points)
     write("Channel B will switch on at %s V." % ", ".join("%g" % v for v in ROUTINES[points]))
 
-    def ask(v, prompt):
-        board.enable(v)
-        time.sleep(settle_s)
+    def number(v, prompt):
         while True:
             text = read(prompt % v).strip().replace(",", ".")
             try:
                 return float(text)
             except ValueError:
                 write("Type the reading as a number, for example %.2f" % v)
+
+    def ask(v, prompt):
+        """Each reading is typed twice; it is used once two entries in a row agree."""
+        board.enable(v)
+        time.sleep(settle_s)
+        first = number(v, prompt)
+        while True:
+            again = number(v, "Check the meter and type the %g V reading again: ")
+            if abs(again - first) <= CONFIRM_TOLERANCE + 0.001 * abs(again):
+                return again
+            write("The two readings differ (%.3f V and %.3f V)." % (first, again))
+            first = again
 
     board.clear_calibration()
     try:
