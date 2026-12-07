@@ -758,7 +758,7 @@
   <span class="md-ellipsis">
     
   
-    Worked example: two fans
+    Worked example: two motors
   
 
     
@@ -1811,9 +1811,9 @@
 <ul>
 <li><strong>Channel A: 5.1 V at 2 A</strong> for the host (Raspberry Pi, Pico, ESP32 or Arduino). On whenever the
   adapter is connected.</li>
-<li><strong>Channel B: 6–30 V at 5 A</strong> for the PinGoblin motor board, set by the host over I²C and switched
-  on and off by one GPIO. The motor board drives the fans and controls their speed; this board
-  supplies its power.</li>
+<li><strong>Channel B: 6–30 V at 5 A</strong> for your load, set by the host over I²C and switched on and off by
+  one GPIO. Typical loads are motors and motor driver boards such as the PinGoblin DRV8874, LED
+  lighting, pumps and solenoids.</li>
 </ul>
 <p>A 24 V 10 A adapter gives full performance.</p>
 <p>Channel B uses a TI LM5176 buck-boost controller, so its output can be below, equal to or above the
@@ -1824,7 +1824,7 @@ adapter voltage.</p>
 <li>Channel B restored at its last voltage when the program restarts, including after a power
   interruption, and restarted automatically after a short circuit</li>
 <li>Current limit, short-circuit protection with automatic restart, and over-voltage protection</li>
-<li>Ideal diodes on both outputs to prevent back-feed from the host and the motor board</li>
+<li>Ideal diodes on both outputs to prevent back-feed from the host and the load</li>
 <li>Reverse polarity protection, surge suppressor and 15 A fuse on the input</li>
 <li>Python and MicroPython library with the same interface on both, and an Arduino library</li>
 </ul>
@@ -1842,7 +1842,7 @@ adapter voltage.</p>
 </ol>
 </li>
 <li><strong>Using the board</strong><ol>
-<li><a href="worked-example/">Worked example: two fans</a>: the three PinGoblin boards working together.</li>
+<li><a href="worked-example/">Worked example: two motors</a>: the three PinGoblin boards working together.</li>
 <li><a href="two-boards/">Using two boards</a>: two boards on one host.</li>
 <li><a href="leds/">LEDs</a>: what each LED shows.</li>
 </ol>

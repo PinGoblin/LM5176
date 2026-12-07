@@ -747,7 +747,7 @@
   <span class="md-ellipsis">
     
   
-    Worked example: two fans
+    Worked example: two motors
   
 
     
@@ -2518,8 +2518,8 @@
 <p><a class="autorefs autorefs-internal" title="            PowerBoard" href="#pingoblin_lm5176.board.PowerBoard"><code>PowerBoard</code></a> is the class most programs use. It sets
 the Channel B voltage through the MCP4725 DAC, switches Channel B with EN_B, and brings
 Channel B back at its last voltage when your program restarts.</p>
-<p>Channel B is the supply for the motor board, which controls the fans itself. Set the
-voltage once for your fans, switch Channel B on, and call
+<p>Channel B is a general-purpose 6–30 V, 5 A supply. Set the voltage your load needs,
+switch Channel B on, and call
 <a class="autorefs autorefs-internal" title="            poll" href="#pingoblin_lm5176.board.PowerBoard.poll"><code>poll()</code></a> every few seconds.</p>
 <h3 id="pingoblin_lm5176.board--how-the-setpoint-works">How the setpoint works<a class="headerlink" href="#pingoblin_lm5176.board--how-the-setpoint-works" title="Permanent link">&para;</a></h3>
 <p>The LM5176 regulates its feedback pin (FB) to 0.8 V. The DAC injects a current into FB
@@ -2698,7 +2698,7 @@ The library accepts setpoints from 6.0 V to 30.0 V.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Lowest Channel B setpoint the library accepts (V). The motor board runs from 6 V.</p>
+        <p>Lowest Channel B setpoint the library accepts (V).</p>
 
     </div>
 
@@ -3044,7 +3044,7 @@ is written when the 10-minute limit allows, or by
 
 
 
-        <p>Channel B of the PinGoblin LM5176 power board: the motor board's 6–30 V, 5 A supply, set by the host.</p>
+        <p>Channel B of the PinGoblin LM5176 power board: a 6–30 V, 5 A supply set by the host.</p>
 <p>Creating the object checks that the DAC answers. With <code>restore=True</code>, if Channel B was
 on when your program last stopped, it is switched back on at its last voltage. Call
 <a class="autorefs autorefs-internal" title="            poll" href="#pingoblin_lm5176.board.PowerBoard.poll"><code>poll()</code></a> every 1–5 s: it checks the DAC,

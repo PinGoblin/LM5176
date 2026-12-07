@@ -27,7 +27,7 @@
     
     
       
-        <title>Worked example: two fans - PinGoblin LM5176</title>
+        <title>Worked example: two motors - PinGoblin LM5176</title>
       
     
     
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#worked-example-two-24-v-fans-on-a-raspberry-pi" class="md-skip">
+        <a href="#worked-example-two-24-v-motors-on-a-raspberry-pi" class="md-skip">
           Skip to content
         </a>
       
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Worked example: two fans
+              Worked example: two motors
             
           </span>
         </div>
@@ -769,7 +769,7 @@
   <span class="md-ellipsis">
     
   
-    Worked example: two fans
+    Worked example: two motors
   
 
     
@@ -787,7 +787,7 @@
   <span class="md-ellipsis">
     
   
-    Worked example: two fans
+    Worked example: two motors
   
 
     
@@ -2032,10 +2032,11 @@
   
 
 
-<h1 id="worked-example-two-24-v-fans-on-a-raspberry-pi">Worked example: two 24 V fans on a Raspberry Pi<a class="headerlink" href="#worked-example-two-24-v-fans-on-a-raspberry-pi" title="Permanent link">&para;</a></h1>
-<p>This example runs two 24 V fans, <strong>rear-left</strong> and <strong>rear-right</strong>, from a Raspberry Pi. The
-fans are driven by a PinGoblin DRV8874 motor board, powered at 24 V by the PinGoblin LM5176. A
-PinGoblin ADS1115 board measures each fan's current, so that a jammed fan is detected and stopped.</p>
+<h1 id="worked-example-two-24-v-motors-on-a-raspberry-pi">Worked example: two 24 V motors on a Raspberry Pi<a class="headerlink" href="#worked-example-two-24-v-motors-on-a-raspberry-pi" title="Permanent link">&para;</a></h1>
+<p>This example runs two 24 V DC motors, <strong>rear-left</strong> and <strong>rear-right</strong>, from a Raspberry Pi. The
+motors are driven by a PinGoblin DRV8874 motor board, powered at 24 V by the PinGoblin LM5176. A
+PinGoblin ADS1115 board measures each motor's current, so that a stalled motor is detected and
+stopped.</p>
 <h2 id="parts">Parts<a class="headerlink" href="#parts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2051,11 +2052,11 @@ PinGoblin ADS1115 board measures each fan's current, so that a jammed fan is det
 </tr>
 <tr>
 <td>PinGoblin DRV8874 motor board</td>
-<td>Drives both fans</td>
+<td>Drives both motors</td>
 </tr>
 <tr>
 <td>PinGoblin ADS1115 board</td>
-<td>Measures the fan currents. Address 0x48 (default)</td>
+<td>Measures the motor currents. Address 0x48 (default)</td>
 </tr>
 <tr>
 <td>Raspberry Pi</td>
@@ -2066,7 +2067,7 @@ PinGoblin ADS1115 board measures each fan's current, so that a jammed fan is det
 <td>5.5 × 2.1 mm plug, centre positive</td>
 </tr>
 <tr>
-<td>Two 24 V DC fans or motors</td>
+<td>Two 24 V DC motors</td>
 <td>Up to 2 A each</td>
 </tr>
 <tr>
@@ -2079,7 +2080,7 @@ PinGoblin ADS1115 board measures each fan's current, so that a jammed fan is det
 </tr>
 <tr>
 <td>Two 100 nF ceramic capacitors</td>
-<td>One across each fan's terminals, to reduce electrical noise</td>
+<td>One across each motor's terminals, to reduce electrical noise</td>
 </tr>
 </tbody>
 </table>
@@ -2088,9 +2089,9 @@ PinGoblin ADS1115 board measures each fan's current, so that a jammed fan is det
 <h3 id="power">Power<a class="headerlink" href="#power" title="Permanent link">&para;</a></h3>
 <ol>
 <li>Connect the <strong>LM5176 J2</strong> (XT30 socket) to the <strong>motor board J1</strong> (XT30) with the XT30 lead.</li>
-<li>Connect the <strong>rear-left</strong> fan to the motor board's <strong>J4 (motor A)</strong>, and the <strong>rear-right</strong> fan to
-   <strong>J5 (motor B)</strong>. Solder a 100 nF capacitor across each fan's own terminals, and twist each pair
-   of fan wires together.</li>
+<li>Connect the <strong>rear-left</strong> motor to the motor board's <strong>J4 (motor A)</strong>, and the <strong>rear-right</strong> motor
+   to <strong>J5 (motor B)</strong>. Solder a 100 nF capacitor across each motor's own terminals, and twist each
+   pair of motor wires together.</li>
 </ol>
 <h3 id="raspberry-pi-to-the-boards">Raspberry Pi to the boards<a class="headerlink" href="#raspberry-pi-to-the-boards" title="Permanent link">&para;</a></h3>
 <p>The Pi's 3.3 V, GND and I²C pins are shared by several boards. Use the spare 3V3 and GND pins on the
@@ -2234,27 +2235,27 @@ LM5176's J4: do not connect J4 to any VLOGIC or VDD pin.</p>
 <li>Check the I²C wiring: <code>i2cdetect -y 1</code> shows <strong>48</strong> (ADS1115) and <strong>60</strong> (LM5176).</li>
 <li>
 <p>Install the three libraries in a virtual environment (gpiozero comes from Raspberry Pi OS):</p>
-<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>--system-site-packages<span class="w"> </span>~/fans
-~/fans/bin/pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/PinGoblin/LM5176<span class="w"> </span><span class="se">\</span>
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>--system-site-packages<span class="w"> </span>~/motors
+~/motors/bin/pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/PinGoblin/LM5176<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span><span class="s2">"git+https://github.com/PinGoblin/DRV8874#subdirectory=python"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span><span class="s2">"git+https://github.com/PinGoblin/ADS1115#subdirectory=python"</span>
 </code></pre></div>
 </li>
 <li>
-<p>Save the program below as <code>~/fans.py</code>. Set <code>SUPPLY_VOLTS</code> to your fans' rated voltage and
-   <code>FAN_AMPS</code> to the current on the fan's label.</p>
+<p>Save the program below as <code>~/motors.py</code>. Set <code>SUPPLY_VOLTS</code> to your motors' rated voltage and
+   <code>MOTOR_AMPS</code> to the rated current on the motor's label.</p>
 </li>
 </ol>
-<div class="highlight"><pre><span></span><code><span class="sd">"""Run the rear-left and rear-right fans at a set speed until Ctrl+C."""</span>
+<div class="highlight"><pre><span></span><code><span class="sd">"""Run the rear-left and rear-right motors at a set speed until Ctrl+C."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pingoblin_ads1115</span><span class="w"> </span><span class="kn">import</span> <span class="n">ADS1115</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pingoblin_lm5176</span><span class="w"> </span><span class="kn">import</span> <span class="n">LM5176Error</span><span class="p">,</span> <span class="n">PowerBoard</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pingoblin_motor</span><span class="w"> </span><span class="kn">import</span> <span class="n">MotorBoard</span><span class="p">,</span> <span class="n">MotorError</span>
 
-<span class="n">SUPPLY_VOLTS</span> <span class="o">=</span> <span class="mf">24.0</span>    <span class="c1"># Channel B voltage: the fans' rated voltage</span>
-<span class="n">FAN_AMPS</span> <span class="o">=</span> <span class="mf">1.5</span>         <span class="c1"># each fan's rated current, from its label</span>
-<span class="n">SPEED_PC</span> <span class="o">=</span> <span class="mi">80</span>          <span class="c1"># fan speed, 0-100 %</span>
+<span class="n">SUPPLY_VOLTS</span> <span class="o">=</span> <span class="mf">24.0</span>    <span class="c1"># Channel B voltage: the motors' rated voltage</span>
+<span class="n">MOTOR_AMPS</span> <span class="o">=</span> <span class="mf">1.5</span>       <span class="c1"># each motor's rated current, from its label</span>
+<span class="n">SPEED_PC</span> <span class="o">=</span> <span class="mi">80</span>          <span class="c1"># motor speed, 0-100 %</span>
 
 <span class="c1"># 1. Supply the motor board: Channel B on at 24 V.</span>
 <span class="n">power</span> <span class="o">=</span> <span class="n">PowerBoard</span><span class="p">(</span><span class="n">en_pin</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
@@ -2263,41 +2264,41 @@ LM5176's J4: do not connect J4 to any VLOGIC or VDD pin.</p>
 
 <span class="c1"># 2. The motor board, with current sensing through the ADS1115.</span>
 <span class="n">adc</span> <span class="o">=</span> <span class="n">ADS1115</span><span class="p">(</span><span class="n">bus</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">address</span><span class="o">=</span><span class="mh">0x48</span><span class="p">,</span> <span class="n">rate</span><span class="o">=</span><span class="mi">860</span><span class="p">)</span>
-<span class="n">fans</span> <span class="o">=</span> <span class="n">MotorBoard</span><span class="p">(</span><span class="s2">"rear"</span><span class="p">,</span> <span class="n">a_en</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">a_ph</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">b_en</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">b_ph</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">sleep_pin</span><span class="o">=</span><span class="mi">26</span><span class="p">,</span> <span class="n">fault_pin</span><span class="o">=</span><span class="mi">19</span><span class="p">,</span>
-                  <span class="n">adc</span><span class="o">=</span><span class="n">adc</span><span class="p">,</span> <span class="n">a_sense_channel</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">b_sense_channel</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-                  <span class="n">motor_names</span><span class="o">=</span><span class="p">(</span><span class="s2">"rear-left"</span><span class="p">,</span> <span class="s2">"rear-right"</span><span class="p">),</span>
-                  <span class="n">motor_options</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">ramp_time</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">continuous_current</span><span class="o">=</span><span class="n">FAN_AMPS</span><span class="p">))</span>
-<span class="n">fans</span><span class="o">.</span><span class="n">start_monitor</span><span class="p">(</span><span class="n">on_fault</span><span class="o">=</span><span class="k">lambda</span> <span class="n">fault</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"Fan fault:"</span><span class="p">,</span> <span class="n">fault</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<span class="n">motors</span> <span class="o">=</span> <span class="n">MotorBoard</span><span class="p">(</span><span class="s2">"rear"</span><span class="p">,</span> <span class="n">a_en</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">a_ph</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">b_en</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">b_ph</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">sleep_pin</span><span class="o">=</span><span class="mi">26</span><span class="p">,</span> <span class="n">fault_pin</span><span class="o">=</span><span class="mi">19</span><span class="p">,</span>
+                    <span class="n">adc</span><span class="o">=</span><span class="n">adc</span><span class="p">,</span> <span class="n">a_sense_channel</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">b_sense_channel</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                    <span class="n">motor_names</span><span class="o">=</span><span class="p">(</span><span class="s2">"rear-left"</span><span class="p">,</span> <span class="s2">"rear-right"</span><span class="p">),</span>
+                    <span class="n">motor_options</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">ramp_time</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">continuous_current</span><span class="o">=</span><span class="n">MOTOR_AMPS</span><span class="p">))</span>
+<span class="n">motors</span><span class="o">.</span><span class="n">start_monitor</span><span class="p">(</span><span class="n">on_fault</span><span class="o">=</span><span class="k">lambda</span> <span class="n">fault</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"Motor fault:"</span><span class="p">,</span> <span class="n">fault</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
 
-<span class="c1"># 3. Keep both fans running, and report their currents every 5 s.</span>
+<span class="c1"># 3. Keep both motors running, and report their currents every 5 s.</span>
 <span class="k">try</span><span class="p">:</span>
     <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">power</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span>                       <span class="c1"># checks the LM5176 and recovers from faults</span>
         <span class="k">except</span> <span class="n">LM5176Error</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
             <span class="nb">print</span><span class="p">(</span><span class="s2">"Power board:"</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">fan</span> <span class="ow">in</span> <span class="n">fans</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">motor</span> <span class="ow">in</span> <span class="n">motors</span><span class="p">:</span>
             <span class="k">try</span><span class="p">:</span>
-                <span class="k">if</span> <span class="ow">not</span> <span class="n">fan</span><span class="o">.</span><span class="n">is_running</span><span class="p">:</span>
-                    <span class="n">fan</span><span class="o">.</span><span class="n">forward</span><span class="p">(</span><span class="n">SPEED_PC</span><span class="p">)</span>      <span class="c1"># start, or restart after a fault has cleared</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">motor</span><span class="o">.</span><span class="n">is_running</span><span class="p">:</span>
+                    <span class="n">motor</span><span class="o">.</span><span class="n">forward</span><span class="p">(</span><span class="n">SPEED_PC</span><span class="p">)</span>    <span class="c1"># start, or restart after a fault has cleared</span>
             <span class="k">except</span> <span class="n">MotorError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fan</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="n">currents</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fan</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">fan</span><span class="o">.</span><span class="n">current</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="mi">0</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> A"</span> <span class="k">for</span> <span class="n">fan</span> <span class="ow">in</span> <span class="n">fans</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">motor</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">currents</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">m</span><span class="o">.</span><span class="n">current</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="mi">0</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> A"</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">motors</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">currents</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
     <span class="k">pass</span>
 <span class="k">finally</span><span class="p">:</span>
-    <span class="n">fans</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>        <span class="c1"># stops both fans</span>
+    <span class="n">motors</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>      <span class="c1"># stops both motors</span>
     <span class="n">power</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>       <span class="c1"># Channel B off; restored at 24 V when the program starts again</span>
     <span class="n">adc</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 </code></pre></div>
 <ol>
 <li>
 <p>Run it:</p>
-<div class="highlight"><pre><span></span><code>~/fans/bin/python<span class="w"> </span>~/fans.py
+<div class="highlight"><pre><span></span><code>~/motors/bin/python<span class="w"> </span>~/motors.py
 </code></pre></div>
-<p>Both fans ramp up to 80 % over about 2 seconds, and the program prints their currents every
+<p>Both motors ramp up to 80 % over about 2 seconds, and the program prints their currents every
 5 seconds. Press <strong>Ctrl+C</strong> to stop.</p>
 </li>
 </ol>
@@ -2311,27 +2312,27 @@ LM5176's J4: do not connect J4 to any VLOGIC or VDD pin.</p>
 </thead>
 <tbody>
 <tr>
-<td>A fan jams</td>
-<td>The motor board library detects the stall from the ADS1115 reading and brakes that fan. The program tries to restart it every 5 s and reports the fault</td>
+<td>A motor stalls</td>
+<td>The motor board library detects the stall from the ADS1115 reading and brakes that motor. The program tries to restart it every 5 s and reports the fault</td>
 </tr>
 <tr>
-<td>A fan draws more than <code>FAN_AMPS</code> for 5 s</td>
-<td>Reported as an overload, and the fan is stopped and restarted as above</td>
+<td>A motor draws more than <code>MOTOR_AMPS</code> for 5 s</td>
+<td>Reported as an overload, and the motor is stopped and restarted as above</td>
 </tr>
 <tr>
 <td>The LM5176's 3.3 V or I²C wires come loose</td>
-<td>Channel B switches off, which stops both fans. When the wires are reconnected, Channel B and the fans restart</td>
+<td>Channel B switches off, which stops both motors. When the wires are reconnected, Channel B and the motors restart</td>
 </tr>
 <tr>
 <td>The program stops</td>
-<td>Both fans stop and Channel B switches off</td>
+<td>Both motors stop and Channel B switches off</td>
 </tr>
 </tbody>
 </table>
 <h2 id="starting-at-boot">Starting at boot<a class="headerlink" href="#starting-at-boot" title="Permanent link">&para;</a></h2>
 <p>To run the program as a service, follow <a href="../../api/guide/service/">Running as a service</a>, with this
 <code>ExecStart</code> line (replace <code>pi</code> with your user name):</p>
-<div class="highlight"><pre><span></span><code><span class="na">ExecStart</span><span class="o">=</span><span class="s">/home/pi/fans/bin/python /home/pi/fans.py</span>
+<div class="highlight"><pre><span></span><code><span class="na">ExecStart</span><span class="o">=</span><span class="s">/home/pi/motors/bin/python /home/pi/motors.py</span>
 </code></pre></div>
 
 

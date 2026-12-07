@@ -747,7 +747,7 @@
   <span class="md-ellipsis">
     
   
-    Worked example: two fans
+    Worked example: two motors
   
 
     
@@ -1797,12 +1797,12 @@
 
 
 <h1 id="running-as-a-service">Running as a service<a class="headerlink" href="#running-as-a-service" title="Permanent link">&para;</a></h1>
-<p>To keep the motor board powered whenever the Pi is running, run a small program as a systemd
+<p>To keep Channel B on whenever the Pi is running, run a small program as a systemd
 service. The program restores Channel B at start-up and polls the board; systemd restarts it if it
 stops.</p>
 <ol>
 <li>
-<p>Save this as <code>/usr/local/bin/lm5176-supply.py</code> (set the voltage your fans need):</p>
+<p>Save this as <code>/usr/local/bin/lm5176-supply.py</code> (set the voltage your load needs):</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pingoblin_lm5176</span><span class="w"> </span><span class="kn">import</span> <span class="n">PowerBoard</span><span class="p">,</span> <span class="n">LM5176Error</span>
 

@@ -758,7 +758,7 @@
   <span class="md-ellipsis">
     
   
-    Worked example: two fans
+    Worked example: two motors
   
 
     
@@ -1975,7 +1975,7 @@
   a power cycle.</li>
 <li><strong>Over-voltage and over-temperature shutdown</strong> in the LM5176, with automatic recovery.</li>
 <li><strong>Ideal diodes on both outputs</strong>, which prevent back-feed from the host's own USB supply into
-  Channel A and from the motor board into Channel B.</li>
+  Channel A and from the load into Channel B.</li>
 <li><strong>Reverse polarity protection</strong> on the input, using an ideal diode with almost no voltage loss.</li>
 <li><strong>Surge suppressor (TVS) and 15 A fuse</strong> on the input.</li>
 <li><strong>Off by default.</strong> Channel B has a pull-down on its enable line, so it remains off until a
@@ -1987,7 +1987,7 @@
 <h2 id="connections">Connections<a class="headerlink" href="#connections" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>5.5 × 2.1 mm DC jack</strong> (10 A) for a 12 V or 24 V adapter.</li>
-<li><strong>XT30 socket</strong> for Channel B, connected to the motor board with an XT30 lead.</li>
+<li><strong>XT30 socket</strong> for Channel B, connected to the load with an XT30 lead.</li>
 <li><strong>5-pin 2.54 mm header</strong> for the host: GND, logic supply (3.3 V or 5 V), I²C and EN_B.</li>
 <li><strong>2-pin 2.54 mm header</strong> for Channel A: 5.1 V and GND to power the host.</li>
 <li><strong>Four M2.5 mounting holes.</strong></li>

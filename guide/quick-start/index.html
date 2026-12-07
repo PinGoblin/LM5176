@@ -770,7 +770,7 @@
   <span class="md-ellipsis">
     
   
-    Worked example: two fans
+    Worked example: two motors
   
 
     
@@ -1800,7 +1800,7 @@
 
 
 <h1 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h1>
-<p>Wire the host and the motor board first, and connect the adapter last.</p>
+<p>Wire the host and the load first, and connect the adapter last.</p>
 <ol>
 <li>
 <p>With everything unpowered, connect J3 to the host. Pin 1 (square pad) is the pin nearest the
@@ -1858,12 +1858,12 @@
 Other hosts are listed in <a href="../connectors/">Connectors</a>.</p>
 </li>
 <li>
-<p>Connect J2 to the motor board's XT30 input with an XT30 lead.</p>
+<p>Connect J2 to your load with an XT30 lead: the "+" contact is positive.</p>
 </li>
 <li>Plug the 12 V or 24 V adapter into J1 and switch it on. The 5V LED (D2) lights. Channel B stays off.</li>
 <li>Install the library: see <a href="../installation/">Installing the software</a>.</li>
 <li>
-<p>Switch Channel B on at the voltage your fans need, for example 24 V. The CH B LED (D3) lights.</p>
+<p>Switch Channel B on at the voltage your load needs, for example 24 V. The CH B LED (D3) lights.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Raspberry Pi</label><label for="__tabbed_1_2">MicroPython (Pico)</label><label for="__tabbed_1_3">Arduino</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -1913,7 +1913,7 @@ Other hosts are listed in <a href="../connectors/">Connectors</a>.</p>
 </ol>
 <p>Channel B stays on while the program runs. The board remembers the voltage for the next power-up.</p>
 <ul>
-<li><strong>Raspberry Pi:</strong> Channel B goes off when the program stops. To keep the motor board powered
+<li><strong>Raspberry Pi:</strong> Channel B goes off when the program stops. To keep Channel B on
   whenever the Pi is running, set the program up as a service: see
   <a href="../../api/guide/service/">Running as a service</a>. The library switches Channel B back on at its
   last voltage when the program starts again.</li>
@@ -1972,13 +1972,13 @@ Other hosts are listed in <a href="../connectors/">Connectors</a>.</p>
         
         
           
-          <a href="../worked-example/" class="md-footer__link md-footer__link--next" aria-label="Next: Worked example: two fans">
+          <a href="../worked-example/" class="md-footer__link md-footer__link--next" aria-label="Next: Worked example: two motors">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Worked example: two fans
+                Worked example: two motors
               </div>
             </div>
             <div class="md-footer__button md-icon">
