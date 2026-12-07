@@ -37,7 +37,7 @@ with the ADDR jumper bridged: make sure no other device on the same I²C bus use
 
 ## ADDR: I²C address jumper
 
-Solder jumper on the back of the board, marked ADDR. Open (as supplied): address 0x60. Bridged with
+Solder jumper on the front of the board, beside the J3 header, marked JP1. The addresses are printed on the back of the board. Open (as supplied): address 0x60. Bridged with
 solder: address 0x61, for a second board on the same bus. See [Using two boards](two-boards.md).
 
 ## J4: Channel A output

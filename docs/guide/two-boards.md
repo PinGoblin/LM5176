@@ -6,14 +6,14 @@ board needs its own adapter and its own EN_B pin.
 ## Setting the second board's address
 
 Each board's setpoint DAC answers at one of two I²C addresses, chosen by the **ADDR** solder
-jumper on the back of the board:
+jumper (JP1, on the front of the board beside the J3 header):
 
 | ADDR jumper | Address |
 |---|---|
 | Open (as supplied) | 0x60 |
 | Bridged with solder | 0x61 |
 
-Leave the first board as supplied. On the second board, bridge the two ADDR pads with a small blob
+Leave the first board as supplied. On the second board, bridge the two JP1 pads with a small blob
 of solder. To return a board to 0x60, remove the solder with desoldering braid.
 
 ## Wiring
