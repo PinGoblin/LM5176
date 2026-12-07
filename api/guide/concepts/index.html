@@ -686,6 +686,8 @@
       
         
       
+        
+      
     
     
     
@@ -746,6 +748,34 @@
     
   
     Worked example: two fans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guide/two-boards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using two boards
   
 
     
@@ -2049,7 +2079,7 @@ last stored voltage. Whether it comes back <strong>on</strong> depends on the ho
 <tbody>
 <tr>
 <td>Raspberry Pi, MicroPython</td>
-<td>Creating a <a class="autorefs autorefs-internal" title="            PowerBoard" href="../../reference/board/#pingoblin_lm5176.board.PowerBoard"><code>PowerBoard</code></a> switches Channel B back on if it was on when the previous program stopped. The on/off state is kept in a file: <code>~/.local/state/pingoblin-lm5176/state.json</code> on Linux (<code>/root/...</code> when run as root), <code>/pingoblin_lm5176.json</code> on MicroPython. Pass <code>state_file=None</code> or <code>restore=False</code> to turn this off. <code>disable()</code> records "off"</td>
+<td>Creating a <a class="autorefs autorefs-internal" title="            PowerBoard" href="../../reference/board/#pingoblin_lm5176.board.PowerBoard"><code>PowerBoard</code></a> switches Channel B back on if it was on when the previous program stopped. The on/off state is kept in a file, one per board address: <code>~/.local/state/pingoblin-lm5176/state.json</code> on Linux (<code>/root/...</code> when run as root; <code>state-0x61.json</code> for a board at 0x61), <code>/pingoblin_lm5176.json</code> on MicroPython (<code>/pingoblin_lm5176-0x61.json</code> for 0x61). Pass <code>state_file=None</code> or <code>restore=False</code> to turn this off. <code>disable()</code> records "off"</td>
 </tr>
 <tr>
 <td>Arduino</td>

@@ -663,6 +663,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#addr-i2c-address-jumper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADDR: I²C address jumper
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#j4-channel-a-output" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -787,6 +798,8 @@
       
         
       
+        
+      
     
     
     
@@ -850,6 +863,34 @@
     
   
     Worked example: two fans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../two-boards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using two boards
   
 
     
@@ -1872,6 +1913,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#addr-i2c-address-jumper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADDR: I²C address jumper
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#j4-channel-a-output" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1991,8 +2043,11 @@
 and 5 V only for a 5 V Arduino. On an Arduino Mega, SDA and SCL are pins 20 and 21.</p>
 <p>EN_B can use any free GPIO; the table shows the one the examples use. It has a 10 kΩ pull-down on
 the board, so Channel B stays off until your program drives it high.</p>
-<p>The board has 10 kΩ I²C pull-ups to VLOGIC. The MCP4725 DAC is at address <strong>0x60</strong>: make sure no
-other device on the same I²C bus uses it.</p>
+<p>The board has 10 kΩ I²C pull-ups to VLOGIC. The MCP4725 DAC is at address <strong>0x60</strong>, or <strong>0x61</strong>
+with the ADDR jumper bridged: make sure no other device on the same I²C bus uses it.</p>
+<h2 id="addr-i2c-address-jumper">ADDR: I²C address jumper<a class="headerlink" href="#addr-i2c-address-jumper" title="Permanent link">&para;</a></h2>
+<p>Solder jumper on the back of the board, below J3. Open (as supplied): address 0x60. Bridged with
+solder: address 0x61, for a second board on the same bus. See <a href="../two-boards/">Using two boards</a>.</p>
 <h2 id="j4-channel-a-output">J4: Channel A output<a class="headerlink" href="#j4-channel-a-output" title="Permanent link">&para;</a></h2>
 <p>2-pin, 2.54 mm pitch, below J3 and in the same orientation: pin 1 (square pad) is the pin nearest
 the bottom edge of the board. 5.1 V at up to 2 A, to power the host. See <a href="../power/">Powering the board</a>.</p>

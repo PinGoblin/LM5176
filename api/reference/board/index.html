@@ -686,6 +686,8 @@
       
         
       
+        
+      
     
     
     
@@ -746,6 +748,34 @@
     
   
     Worked example: two fans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guide/two-boards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using two boards
   
 
     
@@ -3090,7 +3120,8 @@ DAC, so it scales the setpoint. Must be 3.0–3.6 V: this library's hosts are 3.
             </td>
             <td>
               <div class="doc-md-description">
-                <p>DAC I²C address.</p>
+                <p>DAC I²C address: 0x60 with the ADDR jumper open (as supplied), 0x61 with it
+bridged for a second board on the same bus.</p>
               </div>
             </td>
             <td>
@@ -4363,12 +4394,53 @@ the ends so that it never gives a nominal voltage outside 6.0–30.0 V.</p>
 
 
 <a href="#pingoblin_lm5176.board.default_state_file" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">default_state_file</span><span class="p">()</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">default_state_file</span><span class="p">(</span><span class="n">address</span><span class="o">=</span><span class="n"><a class="autorefs autorefs-internal" title="            ADDRESS
+
+
+  
+      module-attribute
+   (pingoblin_lm5176.mcp4725.ADDRESS)" href="../mcp4725/#pingoblin_lm5176.mcp4725.ADDRESS">ADDRESS</a></span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
         <p>Where the library stores whether Channel B was on, so it can restore it at start-up.</p>
+<p>Each board address has its own file, so two boards on one host keep separate states.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>address</code>
+            </td>
+            <td>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The board's DAC address, 0x60 or 0x61.</p>
+              </div>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            ADDRESS
+
+
+  
+      module-attribute
+   (pingoblin_lm5176.mcp4725.ADDRESS)" href="../mcp4725/#pingoblin_lm5176.mcp4725.ADDRESS">ADDRESS</a></code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -4394,7 +4466,7 @@ the ends so that it never gives a nominal voltage outside 6.0–30.0 V.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>~/.local/state/pingoblin-lm5176/state.json</code>). On MicroPython,</p>
+                <p><code>~/.local/state/pingoblin-lm5176/state.json</code>) for 0x60, and <code>state-0x61.json</code> in the</p>
               </div>
             </td>
           </tr>
@@ -4403,7 +4475,16 @@ the ends so that it never gives a nominal voltage outside 6.0–30.0 V.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>/pingoblin_lm5176.json</code> in flash.</p>
+                <p>same folder for 0x61. On MicroPython, <code>/pingoblin_lm5176.json</code> in flash for 0x60 and</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>/pingoblin_lm5176-0x61.json</code> for 0x61.</p>
               </div>
             </td>
           </tr>

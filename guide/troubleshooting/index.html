@@ -694,6 +694,8 @@
       
         
       
+        
+      
     
     
     
@@ -757,6 +759,34 @@
     
   
     Worked example: two fans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../two-boards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using two boards
   
 
     
@@ -1798,6 +1828,18 @@
 <td>Same as above</td>
 <td>The DAC is not answering</td>
 <td>As above. Channel B restarts automatically once the wiring is corrected</td>
+</tr>
+<tr>
+<td>The library reports that a DAC answers at the other address (0x60/0x61)</td>
+<td>The ADDR jumper on the back of the board</td>
+<td>The jumper does not match the address in the program</td>
+<td>Leave ADDR open for 0x60 or bridge it for 0x61, or change the address in the program. See <a href="../two-boards/">Using two boards</a></td>
+</tr>
+<tr>
+<td>With two boards, changing one board's voltage also changes the other's</td>
+<td>Both ADDR jumpers</td>
+<td>Both boards have the same address</td>
+<td>Bridge ADDR on one board only</td>
 </tr>
 <tr>
 <td>Library runs, CH B LED (D3) stays off</td>

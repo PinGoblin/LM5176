@@ -686,6 +686,8 @@
       
         
       
+        
+      
     
     
     
@@ -746,6 +748,34 @@
     
   
     Worked example: two fans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guide/two-boards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using two boards
   
 
     
@@ -1574,6 +1604,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pingoblin_lm5176.mcp4725.ADDRESS_ALT" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;ADDRESS_ALT
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pingoblin_lm5176.mcp4725.CODE_MAX" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1991,6 +2032,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pingoblin_lm5176.mcp4725.ADDRESS_ALT" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;ADDRESS_ALT
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pingoblin_lm5176.mcp4725.CODE_MAX" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2278,7 +2330,31 @@ which would reset or wake every chip on the bus.</p>
 
     <div class="doc doc-contents ">
 
-        <p>I²C address of the MCP4725A0 on this board (its A0 pin is tied to GND).</p>
+        <p>I²C address of the MCP4725A0 with the board's ADDR jumper open (as supplied).</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="pingoblin_lm5176.mcp4725.ADDRESS_ALT" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">ADDRESS_ALT</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#pingoblin_lm5176.mcp4725.ADDRESS_ALT" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">ADDRESS_ALT</span> <span class="o">=</span> <span class="mi">97</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>I²C address with the ADDR jumper bridged, for a second board on the same bus.</p>
 
     </div>
 
@@ -2703,7 +2779,7 @@ chip does not answer.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>7-bit address. 0x60 on this board.</p>
+                <p>7-bit address: 0x60 with the ADDR jumper open, 0x61 with it bridged.</p>
               </div>
             </td>
             <td>
