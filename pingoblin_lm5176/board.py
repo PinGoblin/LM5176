@@ -305,7 +305,7 @@ class PowerBoard:
         state_file (str | None): The state file in use.
         restored (bool): Channel B was switched back on at start-up.
         repaired (bool): The DAC was found in a power-down mode at start-up and was reset to
-            normal mode. This should never happen; if it does, report it to PinGoblin support.
+            normal mode. This should never happen; if it does, contact PinGoblin support.
 
     Example:
         ```python
@@ -728,8 +728,9 @@ class PowerBoard:
         except DACStateError as e:
             self._hold_off("DAC_STATE")
             if prev != "DAC_STATE":
-                raise DACStateError("E2: %s. Channel B restarts automatically when the DAC holds the setpoint again"
-                                    % e)
+                raise DACStateError("E2: %s. Check for another I2C device at the board's address and keep the I2C "
+                                    "wires short and away from the Channel B leads (see Troubleshooting). Channel B "
+                                    "restarts automatically when the DAC holds the setpoint again" % e)
             return self.status()
         if self._want_on and self._en is not None and not self._en.level:
             self._switch(True)

@@ -49,7 +49,9 @@ const char MSG_OTHER_ADDRESS[] PROGMEM =
     "jumper (JP1) does not match the program. Leave it open for 0x60 or bridge it for 0x61, or change "
     "the address passed to LM5176PowerBoard. Channel B stays off";
 const char MSG_STATE[] PROGMEM =
-    "LM5176 E2: the DAC does not hold the setpoint. Channel B is off and restarts automatically once it does";
+    "LM5176 E2: the DAC does not hold the setpoint. Check for another I2C device at the board's address and "
+    "keep the I2C wires short and away from the Channel B leads. Channel B is off and restarts automatically "
+    "once it does";
 const char MSG_STUCK[] PROGMEM =
     "LM5176: the DAC is stuck in a power-down mode. Channel B stays off: contact PinGoblin support";
 const char MSG_EEPROM[] PROGMEM =

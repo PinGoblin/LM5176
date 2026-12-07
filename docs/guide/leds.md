@@ -31,7 +31,7 @@ each fault message, and the display shows it.
 | Code | Fault | Channel B | Display | What to do |
 |---|---|---|---|---|
 | E1 | The setpoint DAC is not answering | Switched off | Dark | Check VLOGIC (J3 pin 2) and SDA/SCL (J3 pins 3 and 4). Channel B switches back on by itself once the DAC answers |
-| E2 | The setpoint DAC does not hold the setting | Switched off | Dark | Channel B switches back on by itself once the DAC holds the setting. If the fault persists, contact PinGoblin support |
+| E2 | The setpoint DAC does not hold the setting | Switched off | Dark | Channel B switches back on by itself once the DAC holds the setting. If the fault persists, see [Troubleshooting](troubleshooting.md), then contact PinGoblin support |
 | A1 | The setting could not be stored for the next power-up | Keeps running | `A1` and the setting, alternately | None needed: the library retries every 10 minutes. Until it succeeds, Channel B may start at an older setting after a power cut |
 | A2 | The setting is above this board's highest voltage (calibrated boards only) | Runs at its highest voltage, just below 30 V | `A2` and the setting, alternately | Set a lower voltage, for example 29.5 V. See [Calibrating Channel B](calibration.md) |
 
