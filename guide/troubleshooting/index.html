@@ -1983,13 +1983,13 @@ explained in <a href="../leds/#fault-codes">Fault codes</a>.</p>
 <tr>
 <td>Calibration asks for a reading again</td>
 <td>The meter display</td>
-<td>The reading did not fit the others, usually a mistyped value or a probe that slipped</td>
+<td>The reading was outside 120 % of the expected range, or did not fit the other readings: usually a mistyped value or a probe that slipped</td>
 <td>Type what the meter shows. A reading that comes back the same is used</td>
 </tr>
 <tr>
 <td>Calibration readings rejected</td>
 <td>The meter: DC volts, probes on J2, no load</td>
-<td>A load on J2, the meter on the wrong range or function, or a value no board can produce</td>
+<td>A load on J2, or the meter on the wrong range or function, so that the readings kept changing</td>
 <td>Disconnect the load, check the meter and repeat. The previous calibration stays in use until new readings are accepted</td>
 </tr>
 <tr>

@@ -2084,90 +2084,90 @@ at J2 differs slightly from the setting. The table shows the voltage for each se
   <a href="../../api/guide/arduino/">Arduino notes</a>.</li>
 </ul>
 <h2 id="after-calibration">After calibration<a class="headerlink" href="#after-calibration" title="Permanent link">&para;</a></h2>
-<p><a href="../calibration/">Calibrating Channel B</a> measures the output at two to four settings with a
-meter and corrects every later setting. The table shows the result with a meter accurate to
-±(0.1 % + 2 digits) on a 0.01 V scale, with no load.</p>
+<p><a href="../calibration/">Calibrating Channel B</a> measures the output with a meter at 8 V and 29 V, and
+optionally at more settings, and corrects every later setting. The table shows the result with
+a meter accurate to ±(0.1 % + 2 digits) on a 0.01 V scale, with no load.</p>
 <table>
 <thead>
 <tr>
 <th>Setting (V)</th>
 <th>Expected average (V)</th>
-<th>2-point difference (V)</th>
-<th>3-point difference (V)</th>
-<th>4-point difference (V)</th>
+<th>2 readings: difference (V)</th>
+<th>3 readings: difference (V)</th>
+<th>4 readings: difference (V)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>6</td>
 <td>6.00</td>
+<td>±0.05</td>
+<td>±0.06</td>
+<td>±0.06</td>
+</tr>
+<tr>
+<td>9</td>
+<td>9.00</td>
+<td>±0.04</td>
+<td>±0.03</td>
+<td>±0.03</td>
+</tr>
+<tr>
+<td>12</td>
+<td>12.00</td>
 <td>±0.06</td>
 <td>±0.04</td>
 <td>±0.03</td>
 </tr>
 <tr>
-<td>9</td>
-<td>9.00</td>
-<td>±0.03</td>
-<td>±0.04</td>
-<td>±0.04</td>
-</tr>
-<tr>
-<td>12</td>
-<td>12.00</td>
-<td>±0.05</td>
-<td>±0.05</td>
-<td>±0.04</td>
-</tr>
-<tr>
 <td>15</td>
 <td>15.00</td>
-<td>±0.07</td>
+<td>±0.08</td>
 <td>±0.05</td>
 <td>±0.04</td>
 </tr>
 <tr>
 <td>18</td>
 <td>18.00</td>
-<td>±0.08</td>
+<td>±0.09</td>
 <td>±0.04</td>
 <td>±0.04</td>
 </tr>
 <tr>
 <td>21</td>
 <td>21.00</td>
-<td>±0.08</td>
+<td>±0.09</td>
 <td>±0.04</td>
 <td>±0.05</td>
 </tr>
 <tr>
 <td>24</td>
 <td>24.00</td>
+<td>±0.08</td>
+<td>±0.05</td>
+<td>±0.06</td>
+</tr>
+<tr>
+<td>27</td>
+<td>27.00</td>
 <td>±0.07</td>
 <td>±0.05</td>
 <td>±0.05</td>
 </tr>
 <tr>
-<td>27</td>
-<td>27.00</td>
-<td>±0.05</td>
-<td>±0.06</td>
-<td>±0.05</td>
-</tr>
-<tr>
 <td>30</td>
 <td>30.00</td>
-<td>±0.08</td>
 <td>±0.06</td>
-<td>±0.05</td>
+<td>±0.06</td>
+<td>±0.06</td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Calibration</th>
-<th>Settings (V)</th>
+<th>Readings</th>
+<th>Settings (V), in order</th>
 <th>Time</th>
 <th>Largest difference over 6–30 V, average board (V)</th>
 <th>Largest difference over 6–30 V, almost every board (V)</th>
@@ -2175,29 +2175,31 @@ meter and corrects every later setting. The table shows the result with a meter 
 </thead>
 <tbody>
 <tr>
-<td>2-point</td>
-<td>9, 28</td>
-<td>about 1.5 min</td>
+<td>2</td>
+<td>8, 29</td>
+<td>about 1 min</td>
 <td>±0.04</td>
-<td>±0.08</td>
+<td>±0.09</td>
 </tr>
 <tr>
-<td>3-point</td>
-<td>7, 20, 29</td>
-<td>about 2 min</td>
+<td>3</td>
+<td>8, 29, then 20</td>
+<td>about 1.5 min</td>
 <td>±0.03</td>
 <td>±0.06</td>
 </tr>
 <tr>
-<td>4-point</td>
-<td>6, 14, 24, 30</td>
-<td>about 2.5 min</td>
+<td>4</td>
+<td>8, 29, 20, then 13</td>
+<td>about 2 min</td>
 <td>±0.03</td>
-<td>±0.05</td>
+<td>±0.07</td>
 </tr>
 </tbody>
 </table>
 <ul>
+<li>A third reading improves the accuracy. A fourth adds little accuracy, but lets a reading that
+  does not fit be identified and left out.</li>
 <li>The result can be no more accurate than the meter. With a meter accurate to ±(0.5 % + 2 digits)
   the difference after calibration is up to about ±0.17 V, whichever calibration is used.</li>
 <li>A board whose highest output is below 30 V runs at its highest voltage when set above it, and
@@ -2205,7 +2207,7 @@ meter and corrects every later setting. The table shows the result with a meter 
 </ul>
 <h2 id="graphs">Graphs<a class="headerlink" href="#graphs" title="Permanent link">&para;</a></h2>
 <p>Each graph shows the voltage measured at J2 against the setting, before and after a
-3-point calibration. The line is the average board; the shaded band holds almost every board
+calibration with 3 readings. The line is the average board; the shaded band holds almost every board
 (99.7 %). The small graph shows the same results as the difference from the setting, where the
 two bands can be told apart. VLOGIC is the host's logic voltage: 3.3 V for a Raspberry Pi, Pico
 or ESP32, 5 V for an Arduino Uno, Nano or Mega.</p>

@@ -4298,19 +4298,19 @@ leave it for later, <code>None</code> for the interval rule.</p>
     <div class="doc doc-contents ">
 
         <p>Apply and save a calibration from meter readings of Channel B.</p>
-<p>Take the readings at J2, with no load, at the settings in
-<a class="autorefs autorefs-internal" title="            ROUTINES
+<p>Take the readings at J2, with no load, after
+<a class="autorefs autorefs-internal" title="            clear_calibration" href="#pingoblin_lm5176.board.PowerBoard.clear_calibration"><code>clear_calibration()</code></a>, at the
+settings in <a class="autorefs autorefs-internal" title="            SEQUENCE
 
 
   
       module-attribute
-  " href="../calibration/#pingoblin_lm5176.calibration.ROUTINES"><code>ROUTINES</code></a> (3 points recommended: 7, 20
-and 29 V), after <a class="autorefs autorefs-internal" title="            clear_calibration" href="#pingoblin_lm5176.board.PowerBoard.clear_calibration"><code>clear_calibration()</code></a>.
-The interactive <a class="autorefs autorefs-internal" title="            run" href="../calibration/#pingoblin_lm5176.calibration.run"><code>calibration.run()</code></a> does all of this
-and asks again for any reading that is flagged.</p>
-<p>The readings are screened first (see <a class="autorefs autorefs-internal" title="            screen" href="../calibration/#pingoblin_lm5176.calibration.screen"><code>screen()</code></a>),
-against the board's worst-case limits and against the calibration being replaced. A
-flagged reading is not used: if the other readings still span at least 10 V and pass,
+  " href="../calibration/#pingoblin_lm5176.calibration.SEQUENCE"><code>SEQUENCE</code></a>: 8 and 29 V, then 20 and
+13 V for higher accuracy. The interactive <a class="autorefs autorefs-internal" title="            run" href="../calibration/#pingoblin_lm5176.calibration.run"><code>calibration.run()</code></a>
+does all of this and asks again for any reading that is flagged.</p>
+<p>The readings are screened first (see <a class="autorefs autorefs-internal" title="            screen" href="../calibration/#pingoblin_lm5176.calibration.screen"><code>screen()</code></a>):
+a reading outside 120 % of the expected range, or a clear outlier in the leave-one-out
+test, is flagged. A flagged reading is not used: if the other readings still span at least 10 V and pass,
 the calibration is made from them and a warning names the reading left out; otherwise
 nothing changes and <code>CalibrationError</code> is raised. The present setting is re-applied
 with the new calibration.</p>
@@ -4335,7 +4335,7 @@ with the new calibration.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>2 to 4 pairs <code>(setting, reading)</code> in volts.</p>
+                <p>2 to 6 pairs <code>(setting, reading)</code> in volts.</p>
               </div>
             </td>
             <td>
@@ -4410,8 +4410,8 @@ use. Its <code>flags</code> say which readings and why.</p>
 <details class="example" open>
   <summary>Example</summary>
   <div class="highlight"><pre><span></span><code><span class="n">board</span><span class="o">.</span><span class="n">clear_calibration</span><span class="p">()</span>
-<span class="c1"># ... set 9 V and 28 V in turn and read a meter on J2 ...</span>
-<span class="n">board</span><span class="o">.</span><span class="n">calibrate</span><span class="p">([(</span><span class="mf">9.0</span><span class="p">,</span> <span class="mf">8.81</span><span class="p">),</span> <span class="p">(</span><span class="mf">28.0</span><span class="p">,</span> <span class="mf">27.61</span><span class="p">)])</span>
+<span class="c1"># ... set 8 V and 29 V in turn and read a meter on J2 ...</span>
+<span class="n">board</span><span class="o">.</span><span class="n">calibrate</span><span class="p">([(</span><span class="mf">8.0</span><span class="p">,</span> <span class="mf">7.82</span><span class="p">),</span> <span class="p">(</span><span class="mf">29.0</span><span class="p">,</span> <span class="mf">28.61</span><span class="p">)])</span>
 </code></pre></div>
 </details>
 

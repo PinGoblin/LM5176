@@ -2166,8 +2166,8 @@ uses the Python code with an I²C object (see <a href="../micropython/">MicroPyt
 </tr>
 <tr>
 <td>Calibrate</td>
-<td><code>python3 -m pingoblin_lm5176.calibration</code>, or <code>board.calibrate([(7, r1), (20, r2), (29, r3)])</code></td>
-<td>Calibrate example, then <code>board.setCalibration(settings, readings, 3);</code></td>
+<td><code>python3 -m pingoblin_lm5176.calibration</code>, or <code>board.calibrate([(8, r1), (29, r2), (20, r3)])</code></td>
+<td>Calibrate example, then <code>board.setCalibration(settings, readings, n);</code></td>
 </tr>
 <tr>
 <td>Display brightness</td>
@@ -2196,7 +2196,7 @@ VLOGIC (<code>vlogic</code>, default 3.3 V in Python; the second constructor arg
 is nominal: the real voltage also depends on part tolerances. See <a href="../../../guide/accuracy/">Channel B accuracy</a>.</p>
 <h2 id="calibration">Calibration<a class="headerlink" href="#calibration" title="Permanent link">&para;</a></h2>
 <p>Calibration replaces the nominal conversion with one fitted to meter readings of this board's
-Channel B: a straight line through 2 readings, a quadratic through 3 or a cubic through 4. The
+Channel B: a straight line through 2 readings, a least-squares quadratic through 3 to 6. The
 library then chooses the DAC code whose calibrated voltage is nearest the setting, and <code>setpoint</code>
 reports that calibrated voltage. The customer procedure is
 <a href="../../../guide/calibration/">Calibrating Channel B</a>.</p>
@@ -2236,9 +2236,18 @@ reports that calibrated voltage. The customer procedure is
 </tr>
 </tbody>
 </table>
-<p>Readings are screened before use by
-<a class="autorefs autorefs-internal" title="            screen" href="../../reference/calibration/#pingoblin_lm5176.calibration.screen"><code>screen()</code></a> (Arduino: <code>screenCalibration()</code>), against limits
-from the worst-case datasheet values:</p>
+<p>Readings are taken in the order 8, 29, 20 and 13 V
+(<a class="autorefs autorefs-internal" title="            SEQUENCE
+
+
+  
+      module-attribute
+  " href="../../reference/calibration/#pingoblin_lm5176.calibration.SEQUENCE"><code>SEQUENCE</code></a>): the first two always, the others as the
+customer chooses to add them (up to 6 readings, at any settings at least 3 V apart). A straight
+line is fitted through 2 readings and a least-squares quadratic through 3 or more, so extra
+readings average out meter error rather than chasing it.</p>
+<p>A reading is asked for again only if <a class="autorefs autorefs-internal" title="            screen" href="../../reference/calibration/#pingoblin_lm5176.calibration.screen"><code>screen()</code></a> (Arduino:
+<code>screenCalibration()</code>) flags it:</p>
 <table>
 <thead>
 <tr>
@@ -2249,78 +2258,73 @@ from the worst-case datasheet values:</p>
 </thead>
 <tbody>
 <tr>
-<td>Plausible</td>
-<td>It is outside the range any board can produce at its setting, widened for a ±0.5 % meter</td>
+<td>a. Expected range</td>
+<td>It is outside 120 % of the expected range at its setting (<a class="autorefs autorefs-internal" title="            expected_range" href="../../reference/calibration/#pingoblin_lm5176.calibration.expected_range"><code>expected_range()</code></a>; Arduino: <code>expectedRange()</code>), the range in the <a href="../../../guide/accuracy/">accuracy table</a></td>
 <td>Any number of readings</td>
 </tr>
 <tr>
-<td>Gain</td>
-<td>The slope between the end readings is one no board can have</td>
-<td>2–4 readings</td>
-</tr>
-<tr>
-<td>Consistent</td>
-<td>It departs from a straight line through the others by more than 0.10 V (3.3 V logic; more at 5 V)</td>
-<td>3–4 readings</td>
-</tr>
-<tr>
-<td>Previous</td>
-<td>It differs from the calibration being replaced by more than 0.15 V, after removing a meter gain difference</td>
-<td>Python, when recalibrating</td>
+<td>b. Leave one out</td>
+<td>With each reading dropped in turn and a line fitted through the others (<a class="autorefs autorefs-internal" title="            leave_one_out" href="../../reference/calibration/#pingoblin_lm5176.calibration.leave_one_out"><code>leave_one_out()</code></a>): its % error from the line exceeds the limit, and the others fit together (slope within the range a board can have, % slope error from the uncalibrated 1.000 V/V reported, R² no lower than a real board's) clearly better than without any other reading</td>
+<td>3 or more readings</td>
 </tr>
 </tbody>
 </table>
-<p>The interactive routine and the Arduino Calibrate example ask for each reading twice and use it
-once two entries in a row agree, which catches typing mistakes of any size. A flagged reading is
-not used. With 4 readings, and with the previous calibration, a single wrong
-reading is identified; with 3 the set is flagged as a whole. The interactive routine and the
-Arduino Calibrate example set each flagged voltage again and ask for the reading again: a
-reading that comes back the same (within 0.03 V + 0.1 %) is confirmed and used, unless no board
-can produce it. <code>calibrate()</code> (Arduino: <code>setCalibration()</code>) leaves out flagged readings and
-calibrates from the rest if they still span 10 V, with a warning; otherwise it raises
-<code>CalibrationError</code> (Arduino: returns <code>false</code>) and nothing changes.</p>
-<p>Simulated on 3,000 boards (<code>tools/calibration_study.py --screen</code>), no real board was flagged.
-One wrong reading is caught as follows:</p>
+<p>The leave-one-out limit is 0.5 × (the DAC's non-linearity limit, 14.5 steps, plus 0.03 V of meter
+counts) × (1 + the sum of the line's weights at the dropped setting): above every one of 8,000
+simulated boards. When the test cannot tell which reading is wrong (usually with 3), every reading
+over the limit is flagged.</p>
+<p>A flagged reading is not used. The interactive routine and the Arduino Calibrate example set each
+flagged voltage again and ask for the reading again: a repeat that matches the first (within
+0.03 V + 0.1 %) confirms it, and a confirmed reading is used. <code>calibrate()</code> (Arduino:
+<code>setCalibration()</code>) leaves out flagged readings and calibrates from the rest if they still span
+10 V, with a warning; otherwise it raises <code>CalibrationError</code> (Arduino: returns <code>false</code>) and
+nothing changes.</p>
+<p>Simulated on 2,000 boards (<code>tools/calibration_study.py --screen</code>, ±(0.1 % + 2 digit) meter), a good
+reading was asked for again in 0.1 % of calibrations or fewer. One wrong reading is flagged as
+follows (in brackets: identified on its own):</p>
 <table>
 <thead>
 <tr>
 <th>Wrong by</th>
 <th>2 readings</th>
 <th>3 readings</th>
-<th>4 readings (identified)</th>
+<th>4 readings</th>
+<th>5 readings</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>0.2 V</td>
 <td>0 %</td>
-<td>34 %</td>
-<td>58 % (34 %)</td>
+<td>47 %</td>
+<td>70 % (64 %)</td>
+<td>84 % (82 %)</td>
 </tr>
 <tr>
 <td>0.3 V</td>
-<td>0 %</td>
-<td>68 %</td>
-<td>96 % (76 %)</td>
+<td>1 %</td>
+<td>82 %</td>
+<td>96 % (91 %)</td>
+<td>100 % (98 %)</td>
 </tr>
 <tr>
 <td>0.5 V</td>
-<td>0 %</td>
-<td>97 %</td>
-<td>100 % (96 %)</td>
+<td>7 %</td>
+<td>100 %</td>
+<td>100 % (99 %)</td>
+<td>100 % (100 %)</td>
 </tr>
 <tr>
 <td>1.0 V</td>
-<td>24 %</td>
-<td>100 %</td>
-<td>100 % (97 %)</td>
+<td>79 %</td>
+<td>100 % (87 %)</td>
+<td>100 % (100 %)</td>
+<td>100 % (100 %)</td>
 </tr>
 </tbody>
 </table>
-<p>Smaller errors cannot be told apart from the board's own tolerance with so few readings; typing
-mistakes of that size are caught by the double entry instead. No reading was ever wrongly
-identified. A calibrated board whose output
-tops out below 30 V runs at its highest voltage when set above it and reports <code>A2</code>.</p>
+<p>With 2 readings only the expected-range check applies, because there is nothing to compare a
+reading with: smaller errors cannot be told apart from the board's own tolerance.</p>
 <p>Set Channel B to the voltage your load needs. It can be changed at any time, with Channel B on or off.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Python</label><label for="__tabbed_1_2">Arduino</label></div>
 <div class="tabbed-content">

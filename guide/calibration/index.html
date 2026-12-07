@@ -755,10 +755,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#choosing-a-calibration" class="md-nav__link">
+  <a href="#how-many-readings" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Choosing a calibration
+        How many readings
       
     </span>
   </a>
@@ -770,6 +770,17 @@
     <span class="md-ellipsis">
       
         Calibrating
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adding-readings-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding readings later
       
     </span>
   </a>
@@ -2003,10 +2014,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#choosing-a-calibration" class="md-nav__link">
+  <a href="#how-many-readings" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Choosing a calibration
+        How many readings
       
     </span>
   </a>
@@ -2018,6 +2029,17 @@
     <span class="md-ellipsis">
       
         Calibrating
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adding-readings-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding readings later
       
     </span>
   </a>
@@ -2090,48 +2112,50 @@
 
 <h1 id="calibrating-channel-b-optional">Calibrating Channel B (optional)<a class="headerlink" href="#calibrating-channel-b-optional" title="Permanent link">&para;</a></h1>
 <p>Without calibration, Channel B is within about ±0.8 V of the setting (see
-<a href="../accuracy/">Channel B accuracy</a>). Calibration measures Channel B with your meter at a few
-settings and stores a correction, so that every later setting is within about ±0.06 V. It takes
-about two minutes and is needed only once per board.</p>
+<a href="../accuracy/">Channel B accuracy</a>). Calibration measures Channel B with your meter and stores a
+correction. It starts with two readings, at 8 V and 29 V, which take about a minute; you can then
+add more readings, one at a time, to improve the accuracy. It is needed only once per board.</p>
 <h2 id="what-you-need">What you need<a class="headerlink" href="#what-you-need" title="Permanent link">&para;</a></h2>
 <ul>
 <li>A digital multimeter on its DC volts range. The result can be no more accurate than the meter:
   use one accurate to ±(0.1 % + 2 digits) or better, reading to 0.01 V.</li>
 <li>The board wired and working as in <a href="../quick-start/">Quick start</a>.</li>
 </ul>
-<h2 id="choosing-a-calibration">Choosing a calibration<a class="headerlink" href="#choosing-a-calibration" title="Permanent link">&para;</a></h2>
+<h2 id="how-many-readings">How many readings<a class="headerlink" href="#how-many-readings" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Calibration</th>
-<th>Settings (V)</th>
+<th>Readings</th>
+<th>Settings (V), in order</th>
 <th>Time</th>
 <th>Channel B within (V)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>2-point</td>
-<td>9, 28</td>
-<td>about 1.5 min</td>
-<td>±0.08</td>
+<td>2</td>
+<td>8, 29</td>
+<td>about 1 min</td>
+<td>±0.09</td>
 </tr>
 <tr>
-<td>3-point (recommended)</td>
-<td>7, 20, 29</td>
-<td>about 2 min</td>
+<td>3 (recommended)</td>
+<td>8, 29, then 20</td>
+<td>about 1.5 min</td>
 <td>±0.06</td>
 </tr>
 <tr>
-<td>4-point</td>
-<td>6, 14, 24, 30</td>
-<td>about 2.5 min</td>
-<td>±0.05</td>
+<td>4</td>
+<td>8, 29, 20, then 13</td>
+<td>about 2 min</td>
+<td>±0.06</td>
 </tr>
 </tbody>
 </table>
 <p>The figures are for almost every board, with a ±(0.1 % + 2 digits) meter, from 6 V to 30 V with no
-load. The settings shown give the best accuracy for each number of points.</p>
+load. A fourth reading adds little accuracy, but lets a reading that does not fit be identified
+and left out. You can also add a reading at a voltage of your own, such as the one your load uses,
+up to six readings in all.</p>
 <h2 id="calibrating">Calibrating<a class="headerlink" href="#calibrating" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Stop any program that is using the board. On a Raspberry Pi running the supply as a service,
@@ -2139,10 +2163,9 @@ load. The settings shown give the best accuracy for each number of points.</p>
 <li>Disconnect the load from J2.</li>
 <li>Set the meter to DC volts and hold or clip its probes on J2: red on "+", black on "−".</li>
 <li>
-<p>Run the calibration. It switches Channel B on at each setting in turn and asks for the meter
-    reading. Wait until the reading is steady, then type it as shown on the meter, for example
-    <code>20.04</code>, and press Enter. Each reading is asked for twice: look at the meter again and type it
-    again. This catches typing mistakes.</p>
+<p>Run the calibration. It switches Channel B on at 8 V and asks for the meter reading. Wait until
+    the reading is steady, then type it as shown on the meter, for example <code>8.04</code>, and press Enter.
+    It does the same at 29 V, then saves the calibration.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Raspberry Pi</label><label for="__tabbed_1_2">MicroPython (Pico)</label><label for="__tabbed_1_3">Arduino</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2151,8 +2174,8 @@ load. The settings shown give the best accuracy for each number of points.</p>
 <p>If your program runs as a service (see <a href="../../api/guide/service/">Running as a service</a>),
 start the command with <code>sudo</code>, so that the service uses the calibration:
 <code>sudo python3 -m pingoblin_lm5176.calibration</code>.</p>
-<p>Add <code>--points 2</code> or <code>--points 4</code> for the other calibrations, <code>--en-pin</code> if EN_B is not on
-GPIO17, and <code>--address 0x61</code> for a board with its ADDR jumper bridged.</p>
+<p>Add <code>--en-pin</code> if EN_B is not on GPIO17, and <code>--address 0x61</code> for a board with its ADDR
+jumper bridged.</p>
 </div>
 <div class="tabbed-block">
 <p>In the REPL (for example in Thonny):</p>
@@ -2161,7 +2184,7 @@ GPIO17, and <code>--address 0x61</code> for a board with its ADDR jumper bridged
 <span class="kn">from</span><span class="w"> </span><span class="nn">pingoblin_lm5176.calibration</span><span class="w"> </span><span class="kn">import</span> <span class="n">run</span>
 
 <span class="n">board</span> <span class="o">=</span> <span class="n">PowerBoard</span><span class="p">(</span><span class="n">I2C</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">sda</span><span class="o">=</span><span class="n">Pin</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="n">scl</span><span class="o">=</span><span class="n">Pin</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span> <span class="n">freq</span><span class="o">=</span><span class="mi">400000</span><span class="p">),</span> <span class="n">en_pin</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
-<span class="n">run</span><span class="p">(</span><span class="n">board</span><span class="p">)</span>                      <span class="c1"># run(board, 2) or run(board, 4) for the other calibrations</span>
+<span class="n">run</span><span class="p">(</span><span class="n">board</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -2174,37 +2197,57 @@ three lines: paste them into your own sketch's <code>setup()</code>, after <code
 </div>
 </li>
 <li>
-<p>If a reading does not fit, the calibration says so, sets that voltage again and asks for the
-    reading again. Check the meter and type what it shows. A reading that comes back the same is
-    used; a reading no board can produce is never used.</p>
+<p>The calibration then asks whether to add a reading. Press Enter to add one at the suggested
+    voltage (20 V, then 13 V), type another voltage from 6 V to 30 V, or type <code>D</code> when done. The
+    calibration is saved after every reading, so you can stop at any point.</p>
 </li>
+<li>If a reading does not fit, the calibration says so, sets that voltage again and asks for the
+    reading again. Check the meter and type what it shows. A reading that comes back the same is
+    used.</li>
 <li>When the calibration finishes, Channel B returns to its previous setting and on/off state.
     Reconnect the load, and restart the service if you stopped it.</li>
 </ol>
 <p>On a Raspberry Pi or Pico, the calibration is stored with the board's other settings and is used
 automatically every time a program starts. A second board, with its ADDR jumper bridged, has its
 own calibration.</p>
+<h2 id="adding-readings-later">Adding readings later<a class="headerlink" href="#adding-readings-later" title="Permanent link">&para;</a></h2>
+<p>To add readings to a saved calibration without taking the first ones again:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:3"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Raspberry Pi</label><label for="__tabbed_2_2">MicroPython (Pico)</label><label for="__tabbed_2_3">Arduino</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>python3 -m pingoblin_lm5176.calibration --add
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="n">run</span><span class="p">(</span><span class="n">board</span><span class="p">,</span> <span class="n">add</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<p>Run the Calibrate example again: it starts from the beginning.</p>
+</div>
+</div>
+</div>
 <h2 id="checking-the-result">Checking the result<a class="headerlink" href="#checking-the-result" title="Permanent link">&para;</a></h2>
 <p>Set Channel B to a voltage your load uses, with the meter still on J2 and no load. The meter shows
 the setting within the figure in the table above.</p>
 <h2 id="how-readings-are-checked">How readings are checked<a class="headerlink" href="#how-readings-are-checked" title="Permanent link">&para;</a></h2>
-<p>Every reading is checked before it is used, against limits worked out from the worst-case values
-of the board's parts:</p>
+<p>A reading is asked for again only if:</p>
 <ul>
-<li><strong>Possible:</strong> the reading is within the range any board can produce at that setting.</li>
-<li><strong>Consistent:</strong> the readings rise with the setting at a rate a board can have, and each lies
-  close to a straight line through the others (3 and 4 readings).</li>
-<li><strong>Same as before:</strong> when the board is calibrated again, each reading agrees with the calibration
-  it replaces, allowing for a different meter.</li>
+<li><strong>it is outside 120 % of the expected range</strong> at its setting. The expected range is the one in
+  the <a href="../accuracy/">Channel B accuracy</a> table, which holds almost every board; or</li>
+<li><strong>it is a clear outlier</strong>, with 3 or more readings. Each reading is left out in turn and a
+  straight line is drawn through the others. A reading is a clear outlier when it is further from
+  that line than any board could be, and the readings left without it fit together: their slope
+  is one a board can have and they lie on a straight line as closely as a real board's do.</li>
 </ul>
-<p>A reading that fails is not used until its voltage has been set and read again. Typing each
-reading twice catches typing mistakes of any size; the checks above catch a slipped probe or a
-misread meter, and the more readings, the smaller the mistake they catch.</p>
+<p>With 4 or more readings the outlier is identified; with 3, each reading that could be the outlier
+is asked for again. A wrong reading of 0.5 V or more is caught almost every time with 3 or more
+readings; a good reading is asked for again very rarely (about 1 calibration in 1,000).</p>
 <h2 id="repeating-or-removing-the-calibration">Repeating or removing the calibration<a class="headerlink" href="#repeating-or-removing-the-calibration" title="Permanent link">&para;</a></h2>
 <p>Run the calibration again at any time: the new readings replace the old ones. If the readings are
 rejected, the calibration in use is kept and the calibration can be repeated straight away.</p>
 <p>To remove the calibration:</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="2:3"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Raspberry Pi</label><label for="__tabbed_2_2">MicroPython (Pico)</label><label for="__tabbed_2_3">Arduino</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:3"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><input id="__tabbed_3_3" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Raspberry Pi</label><label for="__tabbed_3_2">MicroPython (Pico)</label><label for="__tabbed_3_3">Arduino</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code>python3 -m pingoblin_lm5176.calibration --clear

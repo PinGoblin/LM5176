@@ -2156,12 +2156,17 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <tr>
 <td><code>setCalibration(const float settings[], const float readings[], uint8_t n, uint8_t confirmed = 0)</code></td>
 <td><code>bool</code></td>
-<td>Corrects Channel B from <code>n</code> (2–4) meter readings at J2. The readings are screened first: a flagged reading is left out if the others still span 10 V. The Calibrate example takes the readings, asks again for any that are flagged, and prints the line to paste into <code>setup()</code>, after <code>begin()</code>. <code>false</code> (<code>LM5176_CONFIG</code>) if the readings are rejected; the previous calibration stays</td>
+<td>Corrects Channel B from <code>n</code> (2–6) meter readings at J2: 8 and 29 V, then 20 and 13 V or any others. A line through 2 readings, a least-squares quadratic through 3 or more. Flagged readings are left out if the others still span 10 V. The Calibrate example takes the readings, asks again for any that are flagged, and prints the line to paste into <code>setup()</code>, after <code>begin()</code>. <code>false</code> (<code>LM5176_CONFIG</code>) if the readings are rejected; the previous calibration stays</td>
 </tr>
 <tr>
-<td><code>screenCalibration(settings, readings, n, confirmed = 0, uint8_t *impossible = nullptr)</code></td>
+<td><code>screenCalibration(settings, readings, n, confirmed = 0)</code></td>
 <td><code>uint8_t</code></td>
-<td>Checks readings without applying them: one bit per flagged reading. Bits in <code>confirmed</code> (readings read twice with the same result) are flagged only if no board can produce them; those are also set in <code>*impossible</code></td>
+<td>Checks readings without applying them: one bit per reading to take again (bit 0 = <code>settings[0]</code>): (a) outside 120 % of the expected range, or (b) with 3 or more readings, a clear outlier in the leave-one-out test. Readings whose bit is set in <code>confirmed</code> (read again with the same result) are never flagged</td>
+</tr>
+<tr>
+<td><code>expectedRange(setting, &amp;average, &amp;low, &amp;high)</code></td>
+<td>—</td>
+<td>The expected Channel B voltage at a setting on an uncalibrated board, as in the accuracy table</td>
 </tr>
 <tr>
 <td><code>calibrationFlags()</code></td>
