@@ -13,8 +13,10 @@ Read these before connecting power.
 - **Never connect Channel B or the adapter to J3 or J4.** J3 and J4 are for the host only.
 - **Connect the XT30 lead before switching the supply on**, and switch the supply off before
   unplugging it. Connecting to a live output can cause arcing at the contacts.
-- **Setpoint tolerance.** The Channel B output can differ from the setting by up to ±0.9 V. See
-  [Setpoint accuracy](../api/guide/accuracy.md).
+- **Setpoint tolerance.** The Channel B output can differ from the setting by up to 0.8 V on a
+  typical board, and by up to 1.7 V when every part tolerance adds up. If your load has a maximum
+  voltage, keep the setting at least 1.7 V below it, or measure the output before connecting the
+  load. See [Channel B accuracy](accuracy.md).
 - **Wire gauge.** Use 16–18 AWG wire for Channel B (5 A), as short as practical.
 - **Hot surfaces.** At full load the inductor and transistors near the centre of the board can
   become hot. Allow airflow and do not touch them during operation.

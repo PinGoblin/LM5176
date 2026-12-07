@@ -30,7 +30,7 @@ Read these in order:
     - [Running as a service](guide/service.md): Raspberry Pi, keep Channel B on whenever the Pi runs.
     - [MicroPython notes](guide/micropython.md): Pico and ESP32.
     - [Arduino notes](guide/arduino.md): 5 V hosts, setpoint accuracy, custom I²C pins.
-3. [Setpoint accuracy](guide/accuracy.md): worst-case Channel B voltage at each setting.
+3. [Channel B accuracy](../guide/accuracy.md): the measured Channel B voltage against the setting.
 4. [Safety and limits](guide/safety.md): limits the libraries enforce.
 5. [Testing without hardware](guide/testing.md): the Python simulator.
 

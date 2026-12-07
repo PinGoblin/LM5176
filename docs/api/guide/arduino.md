@@ -20,7 +20,7 @@ Connect VLOGIC (J3 pin 2) to the board's logic supply and pass the same voltage 
 ## Setpoint accuracy with 5 V logic
 
 The DAC runs from VLOGIC, so the Channel B voltage scales with it. A 1 % error in the `vlogic`
-figure moves Channel B by the amount in the last column of [Setpoint accuracy](accuracy.md): about
+figure moves Channel B by the amount in the last column of [Channel B accuracy](../../guide/accuracy.md): about
 0.24 V at 6 V and 0.06 V at 24 V.
 
 | VLOGIC source | VLOGIC range | Pass as `vlogic` | Channel B shift at 6 V | At 12 V | At 24 V |
@@ -28,7 +28,7 @@ figure moves Channel B by the amount in the last column of [Setpoint accuracy](a
 | Channel A, from J4 | 5.02–5.19 V | `5.1` | ±0.4 V | ±0.3 V | ±0.1 V |
 | A computer's USB port | 4.75–5.25 V | `5.0` | ±1.2 V | ±0.9 V | ±0.3 V |
 
-These add to the part tolerances in [Setpoint accuracy](accuracy.md). For the best accuracy, power
+These add to the part tolerances in [Channel B accuracy](../../guide/accuracy.md). For the best accuracy, power
 the Arduino from J4, measure its 5V pin, and pass the measured value. On an Uno or Mega, disconnect
 J4 before plugging in the USB cable: see
 [Powering the host from the board](../../guide/power.md#powering-the-host-from-the-board).

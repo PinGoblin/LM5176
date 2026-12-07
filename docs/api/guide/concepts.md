@@ -24,7 +24,7 @@ step is about 6.7 mV with 3.3 V logic and 10 mV with 5 V logic.
 
 The DAC is powered from VLOGIC, so the setpoint scales with it: tell the library the voltage on
 VLOGIC (`vlogic`, default 3.3 V in Python; the second constructor argument in Arduino). The setpoint
-is nominal: the real voltage also depends on part tolerances. See [Setpoint accuracy](accuracy.md).
+is nominal: the real voltage also depends on part tolerances. See [Channel B accuracy](../../guide/accuracy.md).
 
 Set Channel B to the voltage your load needs. It can be changed at any time, with Channel B on or off.
 

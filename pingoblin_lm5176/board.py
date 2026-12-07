@@ -50,7 +50,7 @@ V_MIN = 6.0
 """Lowest Channel B setpoint the library accepts (V)."""
 V_MAX = 30.0
 """Highest Channel B setpoint the library accepts (V), nominal. With worst-case part
-tolerances the output can be up to about 31 V at this setpoint."""
+tolerances the output can be up to 31.4 V at this setpoint (see the Channel B accuracy page)."""
 VLOGIC_RANGE = (3.0, 3.6)
 """Accepted `vlogic` (V). This library runs on Raspberry Pi, Pico and ESP32, whose GPIO are 3.3 V
 only, so a higher setting is a wiring mistake. The board itself accepts 3.0–5.5 V: 5 V Arduino

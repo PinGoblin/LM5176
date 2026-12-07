@@ -12,7 +12,7 @@ The board is 83 × 60.5 mm. With the DC jack at the top:
 | D3 | Right side, below D2 | Green LED: Channel B has voltage |
 | F1 | Near J1 | 15 A input fuse (soldered, not user-serviceable) |
 | H1–H4 | Corners | 2.7 mm mounting holes for M2.5 screws |
-| ADDR | Back, below J3 | Solder jumper: I²C address 0x60 (open) or 0x61 (bridged) |
+| ADDR | Back, marked ADDR | Solder jumper: I²C address 0x60 (open) or 0x61 (bridged) |
 
 The large inductor at the centre of the board and the four power transistors beside it form
 Channel B's converter. They become warm at full load; allow clearance around them for airflow.

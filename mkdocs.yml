@@ -46,6 +46,7 @@ nav:
       - Reference:
           - Features: guide/features.md
           - Specifications: guide/specifications.md
+          - Channel B accuracy: guide/accuracy.md
       - Help:
           - Troubleshooting: guide/troubleshooting.md
           - Glossary: guide/glossary.md
@@ -56,7 +57,6 @@ nav:
           - Running as a service (Raspberry Pi): api/guide/service.md
           - MicroPython notes: api/guide/micropython.md
           - Arduino notes: api/guide/arduino.md
-          - Setpoint accuracy: api/guide/accuracy.md
           - Safety and limits: api/guide/safety.md
           - Testing without hardware: api/guide/testing.md
       - Python and MicroPython reference:

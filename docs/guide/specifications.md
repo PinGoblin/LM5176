@@ -7,7 +7,7 @@
 | Channel A output | 5.1 V nominal, 5.02–5.19 V worst case, 2 A continuous |
 | Channel B output | 6.0–30.0 V set by the host, 5 A continuous at any setting (150 W at 30 V) |
 | Channel B setpoint step | About 6.7 mV with 3.3 V logic, 10 mV with 5 V logic |
-| Channel B setpoint accuracy | ±0.9 V worst case across all part tolerances (see [Setpoint accuracy](../api/guide/accuracy.md)) |
+| Channel B setpoint accuracy | ±0.8 V at 6 V, ±0.6 V at 24 V (expected range, no load); see [Channel B accuracy](accuracy.md) |
 | Channel B current limit | 5.3–7.2 A |
 | Channel B short-circuit protection | Automatic restart once the short is removed |
 | Channel B switching frequency | 212 kHz nominal |
