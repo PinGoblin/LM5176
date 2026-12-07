@@ -5,6 +5,8 @@ Wire the host and the load first, and connect the adapter last.
 1. With everything unpowered, connect J3 to the host. Pin 1 (square pad) is the pin nearest the
     bottom edge of the board:
 
+    ![Pinout of J3 and J4](../images/pinout-headers.png){ width="520" }
+
     | J3 pin | Signal | Raspberry Pi | Pico | Arduino Uno / Nano |
     |---|---|---|---|---|
     | 1 | GND | pin 6 (GND) | GND | GND |

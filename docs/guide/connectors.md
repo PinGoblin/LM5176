@@ -14,6 +14,10 @@ XT30 input (for example the DRV8874 motor board).
 | + | Channel B, 6–30 V |
 | − | GND |
 
+## J3 and J4 pinout
+
+![Pinout of J3 (host connection) and J4 (Channel A 5 V output)](../images/pinout-headers.png){ width="620" }
+
 ## J3: Host header
 
 5-pin, 2.54 mm pitch. Pin 1 (square pad) is the pin nearest the bottom edge of the board.

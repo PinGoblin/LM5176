@@ -2,6 +2,8 @@
 
 The board is 83 × 60.5 mm. With the DC jack at the top:
 
+![The board with the DC jack at the top](../images/board.png){ width="680" }
+
 | Item | Position | Description |
 |---|---|---|
 | J1 | Top edge, right | 5.5 × 2.1 mm DC jack: 12 V or 24 V adapter input |
