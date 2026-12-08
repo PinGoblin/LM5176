@@ -150,7 +150,7 @@ def default_state_file(address=ADDRESS):
         ```python
         from pingoblin_lm5176 import default_state_file
 
-        print(default_state_file())
+        print(default_state_file())    # e.g. /home/pi/.local/state/pingoblin-lm5176/state.json
         ```
     """
     suffix = "" if address == ADDRESS else "-0x%02x" % address
@@ -215,7 +215,7 @@ class Status:
     Example:
         ```python
         s = board.poll()
-        print(s.output_on, s.setpoint, s.fault)
+        print(s.output_on, "%.2f V" % s.setpoint, s.fault)    # True 12.00 V None
         ```
     """
 
@@ -241,6 +241,10 @@ class Status:
         Example:
             ```python
             print(board.poll().to_dict())
+            # e.g. {'time': 68.478, 'dac_ok': True, 'fault': None, 'enabled': True, 'output_on': True,
+            #       'setpoint': 11.99723554970562,
+            #       'saved_setpoint': 11.99723554970562, 'eeprom_pending': False,
+            #       'display_ok': True, 'fault_code': None}
             ```
         """
         return {"time": self.time, "dac_ok": self.dac_ok, "fault": self.fault, "enabled": self.enabled,
@@ -395,7 +399,7 @@ class PowerBoard:
 
         Example:
             ```python
-            print("%.2f V" % board.setpoint)
+            print("%.2f V" % board.setpoint)               # 12.00 V
             ```
         """
         return self._volts(self._code)
@@ -406,7 +410,7 @@ class PowerBoard:
 
         Example:
             ```python
-            print("%.2f V" % board.saved_setpoint)
+            print("%.2f V" % board.saved_setpoint)         # 12.00 V
             ```
         """
         return self._volts(self._saved_code)
@@ -444,7 +448,7 @@ class PowerBoard:
 
         Example:
             ```python
-            print(board.enabled)
+            print(board.enabled)                       # True
             ```
         """
         return self._want_on
@@ -455,7 +459,7 @@ class PowerBoard:
 
         Example:
             ```python
-            print(board.output_on)
+            print(board.output_on)                     # True
             ```
         """
         return bool(self._en is not None and self._en.level)
@@ -710,7 +714,7 @@ class PowerBoard:
         Example:
             ```python
             s = board.poll()
-            print(s.output_on, "%.2f V" % s.setpoint)
+            print(s.output_on, "%.2f V" % s.setpoint)     # True 12.00 V
             ```
         """
         prev = self._fault
@@ -761,6 +765,10 @@ class PowerBoard:
         Example:
             ```python
             print(board.status().to_dict())
+            # e.g. {'time': 68.635, 'dac_ok': True, 'fault': None, 'enabled': True, 'output_on': True,
+            #       'setpoint': 11.99723554970562,
+            #       'saved_setpoint': 11.99723554970562, 'eeprom_pending': False,
+            #       'display_ok': True, 'fault_code': None}
             ```
         """
         return Status(now_s(), self._fault not in _OFF_FAULTS, self.fault, self._want_on, self.output_on,
@@ -779,6 +787,7 @@ class PowerBoard:
         Example:
             ```python
             print(board.read_dac())
+            # DacStatus(code=2779, eeprom_code=2779, pd=0, eeprom_pd=0, ready=True, por=True)
             ```
         """
         return self.dac.read()
@@ -960,12 +969,12 @@ class PowerBoard:
     def _verify(self):
         try:
             s = self._read_retry()
-        except DACNotFoundError:
+        except DACNotFoundError as e:
             self._hold_off("DAC_NOT_FOUND")
-            raise
+            raise DACNotFoundError("E1: %s" % e)
         if s.powered_down or s.code != self._code:
             self._hold_off("DAC_STATE")
-            raise DACStateError("MCP4725 holds code %d (power-down %d), expected %d: Channel B switched off"
+            raise DACStateError("E2: MCP4725 holds code %d (power-down %d), expected %d: Channel B switched off"
                                 % (s.code, s.pd, self._code))
         return s
 
@@ -973,12 +982,12 @@ class PowerBoard:
         try:
             self.dac.write_dac(code)
             s = self.dac.read()
-        except DACNotFoundError:
+        except DACNotFoundError as e:
             self._hold_off("DAC_NOT_FOUND")
-            raise
+            raise DACNotFoundError("E1: %s" % e)
         if s.code != code or s.pd != 0:
             self._hold_off("DAC_STATE")
-            raise DACStateError("MCP4725 read back code %d (power-down %d) after writing %d: Channel B switched off"
+            raise DACStateError("E2: MCP4725 read back code %d (power-down %d) after writing %d: Channel B switched off"
                                 % (s.code, s.pd, code))
         self._code = code
         self._saved_code = s.eeprom_code

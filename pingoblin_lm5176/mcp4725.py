@@ -71,7 +71,7 @@ class DacStatus:
         from pingoblin_lm5176 import MCP4725
 
         status = MCP4725(i2c).read()
-        print(status.code, status.eeprom_code, status.ready)
+        print(status.code, status.eeprom_code, status.ready)    # 2779 2779 True
         ```
     """
 
@@ -154,6 +154,7 @@ class MCP4725:
 
         dac = MCP4725(i2c)
         print(dac.read())
+        # DacStatus(code=2779, eeprom_code=2779, pd=0, eeprom_pd=0, ready=True, por=True)
         ```
     """
 
@@ -175,8 +176,8 @@ class MCP4725:
         if self._other_answers():
             raise DACNotFoundError(
                 "MCP4725 setpoint DAC did not answer at 0x%02X during %s, but a DAC answers at 0x%02X: the "
-                "board's ADDR jumper does not match the address in the program. Leave the ADDR jumper (on the "
-                "back of the board) open for 0x60 or bridge it for 0x61, or pass address=0x%02X"
+                "board's ADDR jumper does not match the address in the program. Leave the ADDR jumper (JP1, on the "
+                "front of the board) open for 0x60 or bridge it for 0x61, or pass address=0x%02X"
                 % (self.address, what, self.address ^ 1, self.address ^ 1))
         raise DACNotFoundError(
             "MCP4725 setpoint DAC (0x%02X) did not answer during %s (%s): check that VLOGIC (J3 pin 2) is "
@@ -195,7 +196,7 @@ class MCP4725:
         Example:
             ```python
             s = dac.read()
-            print(s.code, s.eeprom_code)
+            print(s.code, s.eeprom_code)                   # 2779 2779
             ```
         """
         try:

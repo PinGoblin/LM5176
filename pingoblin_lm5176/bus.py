@@ -23,7 +23,7 @@ class LM5176Error(Exception):
         try:
             board.set_voltage(12.0)
         except LM5176Error as e:
-            print(e)
+            print(e)          # only on a fault, e.g. E1: MCP4725 setpoint DAC (0x60) did not answer ...
         ```
     """
 
@@ -53,8 +53,9 @@ class BusError(LM5176Error):
 
         try:
             print(board.read_dac())
+            # DacStatus(code=2779, eeprom_code=2779, pd=0, eeprom_pd=0, ready=True, por=True)
         except BusError as e:
-            print(e)
+            print(e)          # only on a fault, e.g. MCP4725 setpoint DAC (0x60) did not answer ...
         ```
     """
 
@@ -75,6 +76,9 @@ class DACNotFoundError(BusError):
             board.enable()
         except DACNotFoundError as e:
             print(e)
+            # only on a fault, e.g. E1: MCP4725 setpoint DAC (0x60) did not answer during a read
+            # ([Errno 19] ENODEV): check that VLOGIC (J3 pin 2) is connected to the host's 3.3 V
+            # and that SDA and SCL (J3 pins 3 and 4) are wired
         ```
     """
 
@@ -92,7 +96,7 @@ class DACStateError(LM5176Error):
         try:
             board.set_voltage(12.0)
         except DACStateError as e:
-            print(e)
+            print(e)          # only on a fault, e.g. E2: MCP4725 read back code 4095 (power-down 0) ...
         ```
     """
 
@@ -110,7 +114,7 @@ class NotSupported(LM5176Error):
         try:
             i2c = open_bus(1)
         except NotSupported as e:
-            print(e)
+            print(e)          # e.g. on MicroPython: PowerBoard() cannot open the I2C bus on MicroPython ...
         ```
     """
 
@@ -202,7 +206,7 @@ class LinuxI2C:
 
         Example:
             ```python
-            print(i2c.readfrom(0x60, 5))
+            print(i2c.readfrom(0x60, 5))               # b'\\xc0\\xad\\xb0\\n\\xdb'
             ```
         """
         self._select(addr)

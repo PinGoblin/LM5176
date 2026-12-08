@@ -236,6 +236,9 @@ def leave_one_out(points, vlogic=3.3):
 
         for r in leave_one_out([(8.0, 8.05), (20.0, 20.45), (29.0, 29.10)]):
             print(r)
+        # LeaveOneOut(8.00 V: error -9.720 % (limit 3.333 %), R² 1.000000, slope 0.9611 (-3.89 %))
+        # LeaveOneOut(20.00 V: error +1.850 % (limit 0.634 %), R² 1.000000, slope 1.0024 (+0.24 %))
+        # LeaveOneOut(29.00 V: error -2.185 % (limit 0.749 %), R² 1.000000, slope 1.0333 (+3.33 %))
         ```
     """
     pts = sorted((float(x), float(y)) for x, y in points)
@@ -324,7 +327,7 @@ def screen(points, vlogic=3.3, confirmed=()):
         from pingoblin_lm5176.calibration import screen
 
         print(screen([(8.0, 8.05), (13.0, 13.40), (20.0, 20.07), (29.0, 29.10)]))
-        # [Flag(13.00 V: 13.400 V, clear outlier: ...)]
+        # [Flag(13.00 V: 13.400 V, clear outlier: +2.61 % from the line through the others ...)]
         ```
     """
     pts = sorted((float(x), float(y)) for x, y in points)

@@ -47,8 +47,9 @@ up to six readings in all.
 
 1. Stop any program that is using the board. On a Raspberry Pi running the supply as a service,
     stop the service first: `sudo systemctl stop lm5176-supply`.
-2. Unplug the adapter. Disconnect the load from J2 and J4 from the host, and power the host from
-    its own USB supply. Then plug the adapter back in.
+2. Unplug the adapter. Disconnect the load from J2, and power the host as described in
+    [Powering the host during calibration](#powering-the-host-during-calibration). Then plug the
+    adapter back in.
 3. Set the meter to DC volts and connect it to J2: red on "+", black on "−". The probes can touch
     the contacts inside the J2 socket, or the free ends of a spare XT30 lead plugged into J2.
 4. Run the calibration. It first asks you to confirm that only the meter is connected to J2 (type
@@ -84,7 +85,7 @@ up to six readings in all.
 
     === "Arduino"
 
-        Open **File › Examples › PinGoblin LM5176 › Calibrate**, set `EN_B_PIN` and `VLOGIC` to the
+        Open **File → Examples → PinGoblin_LM5176 → Calibrate**, set `EN_B_PIN` and `VLOGIC` to the
         values in your own sketch, and upload it. Open the Serial Monitor at 115200 baud with
         **Newline** line endings and type each reading when asked. At the end the sketch prints
         three lines: paste them into your own sketch's `setup()`, after `board.begin()`.
@@ -171,7 +172,6 @@ To remove the calibration:
 
 ## The highest setting after calibration
 
-A very few boards (fewer than 2 in 1,000) reach slightly less than 30 V. On a calibrated board set
-above its highest voltage,
-Channel B runs at its highest voltage and the display alternates **A2** with the setting. Set a
-lower voltage, for example 29.5 V, to clear it. See [Fault codes](leds.md#fault-codes).
+A very few boards (fewer than 2 in 1,000) reach slightly less than 30 V. Set above that, a
+calibrated board runs at its highest voltage and shows fault A2: see
+[Fault codes](leds.md#fault-codes).

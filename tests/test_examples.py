@@ -37,7 +37,7 @@ from pingoblin_lm5176 import board as board_mod, pins as pins_mod
 from pingoblin_lm5176.mock import MockAW9523, MockI2C, MockPin
 from pingoblin_lm5176 import MCP4725, OutputPin
 
-MODULES = ("__init__", "board", "mcp4725", "pins", "bus", "mock")
+MODULES = ("__init__", "board", "mcp4725", "pins", "bus", "mock", "calibration", "display", "diagnose")
 BLOCK = re.compile(r"```python\n(.*?)```", re.S)
 
 
@@ -61,6 +61,46 @@ def docstring_examples():
             section = doc[doc.index("Example"):]
             for i, code in enumerate(BLOCK.findall(section)):
                 yield "%s.%s[%d]" % (mod, getattr(node, "name", "<module>"), i), _dedent(code)
+
+
+def print_comments(code):
+    """The comment showing each print's output: on the print line, or on the comment lines that
+    follow it. Yields None for a print without one."""
+    lines = code.splitlines()
+    for i, line in enumerate(lines):
+        if "print(" not in line:
+            continue
+        tail = line.split("print(", 1)[1]
+        parts = [tail.split("#", 1)[1].strip()] if "#" in tail else []
+        j = i + 1
+        while j < len(lines) and lines[j].lstrip().startswith("#"):
+            parts.append(lines[j].lstrip()[1:].strip())
+            j += 1
+        yield " ".join(parts) if parts else None
+
+
+def doc_page_examples():
+    """Yield (name, code) for every ```python block in the documentation pages."""
+    docs = os.path.join(helpers.ROOT, "docs")
+    for folder, _, files in os.walk(docs):
+        for f in sorted(files):
+            if f.endswith(".md"):
+                path = os.path.join(folder, f)
+                with open(path) as fh:
+                    text = fh.read()
+                for i, code in enumerate(re.findall(r"```python\n(.*?)```", text, re.S)):
+                    yield "%s[%d]" % (os.path.relpath(path, docs), i), _dedent(code)
+
+
+def meter(prompt=""):
+    """Answers for interactive examples: confirm, read the set voltage exactly, then finish."""
+    p = prompt.lower()
+    if "only the meter" in p or "y/n" in p:
+        return "y"
+    if "add" in p or "done" in p:
+        return "d"
+    m = re.search(r"(\d+(?:\.\d+)?) ?v", p)
+    return m.group(1) if m else ""
 
 
 def fake_machine(i2c):
@@ -100,7 +140,8 @@ class DocstringExampleTests(BoardTestCase):
                 mock.patch.object(pins_mod, "_make_gpio", return_value=en), \
                 mock.patch.object(board_mod, "default_state_file", return_value=self.state), \
                 mock.patch("pingoblin_lm5176.mcp4725.sleep_ms"), \
-                mock.patch.dict(sys.modules, {"machine": fake_machine(i2c)}):
+                mock.patch.dict(sys.modules, {"machine": fake_machine(i2c)}), \
+                mock.patch("builtins.input", side_effect=meter):
             board = pingoblin_lm5176.PowerBoard(en_pin=17)
             board.enable(12.0)
             ns = {"board": board, "i2c": i2c, "dac": MCP4725(i2c), "en": en, "chip": i2c.dac,
@@ -113,12 +154,32 @@ class DocstringExampleTests(BoardTestCase):
                 for obj in list(ns.values()) + [board]:
                     if isinstance(obj, pingoblin_lm5176.PowerBoard):
                         obj.close()
-        # A comment after print(...) shows the output: it must appear in what was printed.
-        printed = out.getvalue()
-        for line in code.splitlines():
-            if line.lstrip().startswith("print(") and "#" in line:
-                expected = line.split("#", 1)[1].strip()
-                self.assertIn(expected, printed, "example comment does not match the output")
+        # The comment after print(...) shows the output: it must appear in what was printed,
+        # except a comment containing "e.g." (output that varies, or appears only on a fault).
+        printed = " ".join(out.getvalue().split())
+        for expected in print_comments(code):
+            if expected is None or "e.g." in expected:
+                continue
+            if ": " in expected and " ".join(expected.split()) not in printed and "..." not in expected:
+                expected = expected.split(": ", 1)[0]       # "output: explanation"
+            pos = 0
+            for part in expected.split("..."):
+                part = part.strip()
+                found = printed.find(part, pos)
+                self.assertGreaterEqual(found, 0, "example comment %r does not match the output %r"
+                                        % (expected, printed))
+                pos = found + len(part)
+
+
+class PrintCommentTests(unittest.TestCase):
+    """Every print() in a Python example is followed by a comment showing what it prints."""
+
+    def test_every_print_has_its_output(self):
+        examples = list(docstring_examples()) + list(doc_page_examples())
+        for name, code in examples:
+            for i, comment in enumerate(print_comments(code)):
+                with self.subTest(example=name, print=i):
+                    self.assertTrue(comment, "print() without a comment showing its output")
 
 
 class ExampleScriptTests(unittest.TestCase):

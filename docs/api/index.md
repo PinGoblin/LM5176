@@ -11,11 +11,12 @@ supply. They have the same functions and behave the same way:
 The Python library needs no third-party packages apart from gpiozero on a Raspberry Pi, which
 Raspberry Pi OS includes. The Arduino library needs only `Wire`.
 
-The board has one chip on the I²C bus:
+The board has two chips on the I²C bus:
 
 | Chip | Function | Address |
 |---|---|---|
 | MCP4725 | 12-bit DAC that sets the Channel B voltage, with EEPROM for the power-up value | 0x60, or 0x61 with the ADDR jumper bridged |
+| AW9523B | Drives the setpoint display. Answers only while Channel B is on | 0x5A, or 0x5B with the ADDR jumper bridged |
 
 The LM5176 converter itself has no I²C connection. The host switches it on and off through EN_B
 (J3 pin 5).
@@ -37,6 +38,7 @@ Read these in order:
 Reference:
 
 - **Python and MicroPython:** [PowerBoard](reference/board.md), [MCP4725 DAC](reference/mcp4725.md),
-  [EN_B pin](reference/pins.md), [I²C bus and errors](reference/bus.md),
-  [Simulator](reference/mock.md).
+  [Setpoint display](reference/display.md), [Calibration](reference/calibration.md),
+  [Diagnostic report](reference/diagnose.md), [EN_B pin](reference/pins.md),
+  [I²C bus and errors](reference/bus.md), [Simulator](reference/mock.md).
 - **Arduino:** [LM5176PowerBoard](reference/arduino.md).

@@ -17,6 +17,7 @@ stops.
             board.poll()
         except LM5176Error as e:
             print("Fault:", e, flush=True)
+            # e.g. Fault: E1: MCP4725 setpoint DAC (0x60) did not answer ...
         time.sleep(1)
     ```
 

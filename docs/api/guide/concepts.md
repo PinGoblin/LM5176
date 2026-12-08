@@ -30,6 +30,20 @@ The DAC is powered from VLOGIC, so the setpoint scales with it: tell the library
 VLOGIC (`vlogic`, default 3.3 V in Python; the second constructor argument in Arduino). The setpoint
 is nominal: the real voltage also depends on part tolerances. See [Channel B accuracy](../../guide/accuracy.md).
 
+Set Channel B to the voltage your load needs. It can be changed at any time, with Channel B on or off.
+
+=== "Python"
+
+    ```python
+    board.set_voltage(24.0)          # returns the nominal voltage set, 24.002 V
+    ```
+
+=== "Arduino"
+
+    ```cpp
+    if (!board.setVoltage(24.0)) Serial.println(board.lastErrorMessage());
+    ```
+
 ## Calibration
 
 Calibration replaces the nominal conversion with one fitted to meter readings of this board's
@@ -72,7 +86,7 @@ flagged voltage again and ask for the reading again: a repeat that matches the f
 10 V, with a warning; otherwise it raises `CalibrationError` (Arduino: returns `false`) and
 nothing changes.
 
-Simulated on 2,000 boards (`tools/calibration_study.py --screen`, ±(0.1 % + 2 digit) meter), a good
+Simulated on 2,000 boards with a ±(0.1 % + 2 digits) meter, a good
 reading was asked for again in 0.1 % of calibrations or fewer. One wrong reading is flagged as
 follows (in brackets: identified on its own):
 
@@ -85,20 +99,6 @@ follows (in brackets: identified on its own):
 
 With 2 readings only the expected-range check applies, because there is nothing to compare a
 reading with: smaller errors cannot be told apart from the board's own tolerance.
-
-Set Channel B to the voltage your load needs. It can be changed at any time, with Channel B on or off.
-
-=== "Python"
-
-    ```python
-    board.set_voltage(24.0)          # returns the nominal voltage set, 24.002 V
-    ```
-
-=== "Arduino"
-
-    ```cpp
-    if (!board.setVoltage(24.0)) Serial.println(board.lastErrorMessage());
-    ```
 
 ## Switching Channel B
 

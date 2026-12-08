@@ -26,7 +26,7 @@ disconnect anything.
 
     See [Powering the host from the board](power.md#powering-the-host-from-the-board).
 
-3. Plug the 12 V or 24 V adapter into J1 and switch it on. The 5V LED (D2) lights. Channel B stays
+3. Plug the 12 V or 24 V adapter into J1 and switch it on. The Channel A LED (D2) lights. Channel B stays
     off.
 4. Install the software and check that the host finds the board: see
     [Installing the software](installation.md).
@@ -34,7 +34,7 @@ disconnect anything.
     [Calibrating Channel B](calibration.md). Calibration switches J2 on at up to 29 V.
 6. Unplug the adapter, connect J2 to your load with an XT30 lead (the "+" contact is positive),
     then plug the adapter back in.
-7. Switch Channel B on at the voltage your load needs, for example 24 V. The CH B LED (D3) lights and the display shows the setting, for example `24`.
+7. Switch Channel B on at the voltage your load needs, for example 24 V. The Channel B LED (D3) lights and the display shows the setting, for example `24`.
 
     === "Raspberry Pi"
 

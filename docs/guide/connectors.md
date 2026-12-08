@@ -46,8 +46,12 @@ with the ADDR jumper bridged: make sure no other device on the same I²C bus use
 
 ## ADDR: I²C address jumper
 
-Solder jumper on the front of the board, at the upper left above the J3 labels, marked JP1. The addresses are printed on the back of the board. Open (as supplied): addresses 0x60 (setpoint DAC) and
-0x5A (display). Bridged with solder: 0x61 and 0x5B, for a second board on the same bus. See [Using two boards](two-boards.md).
+Solder jumper on the front of the board, at the upper left above the J3 labels, marked JP1 (see
+[Board overview](board-overview.md)). The addresses are printed on the back of the board.
+
+- **Open (as supplied):** 0x60 (setpoint DAC) and 0x5A (display).
+- **Bridged with solder:** 0x61 and 0x5B, for a second board on the same bus. See
+  [Using two boards](two-boards.md).
 
 ## J4: Channel A output
 

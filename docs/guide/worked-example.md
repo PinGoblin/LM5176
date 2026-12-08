@@ -61,15 +61,15 @@ Pi header, or join the wires with a small splice or breadboard.
 Only the SIG pins are used on the ADS1115 sensor headers: leave their GND and VDD pins unconnected.
 
 !!! warning "3.3 V only"
-    Connect every VLOGIC and VDD pin to the Pi's **3V3** pins, never to 5V. The Pi is powered from the
-    LM5176's J4: do not connect J4 to any VLOGIC or VDD pin.
+    Connect every VLOGIC and VDD pin to the Pi's **3V3** pins, never to 5V or to J4. See
+    [Important safety information](safety.md).
 
 ## Software
 
-1. Plug in the 24 V adapter. The LM5176's 5V LED lights and the Pi starts.
-2. Enable I²C: run `sudo raspi-config`, choose **Interface Options → I2C**, and reboot.
-3. Check the I²C wiring: `i2cdetect -y 1` shows **48** (ADS1115) and **60** (LM5176).
-4. Install the three libraries in a virtual environment (gpiozero comes from Raspberry Pi OS):
+1. Plug in the 24 V adapter. The LM5176's Channel A LED (D2) lights and the Pi starts.
+2. Enable I²C and check the wiring as in [Installing the software](installation.md):
+   `i2cdetect -y 1` shows **48** (ADS1115) and **60** (LM5176).
+3. Install the three libraries in a virtual environment (gpiozero comes from Raspberry Pi OS):
 
     ```sh
     python3 -m venv --system-site-packages ~/motors
@@ -78,7 +78,7 @@ Only the SIG pins are used on the ADS1115 sensor headers: leave their GND and VD
         "git+https://github.com/PinGoblin/ADS1115#subdirectory=python"
     ```
 
-5. Save the program below as `~/motors.py`. Set `SUPPLY_VOLTS` to your motors' rated voltage and
+4. Save the program below as `~/motors.py`. Set `SUPPLY_VOLTS` to your motors' rated voltage and
    `MOTOR_AMPS` to the rated current on the motor's label.
 
 ```python
@@ -105,22 +105,25 @@ motors = MotorBoard("rear", a_en=12, a_ph=5, b_en=13, b_ph=6, sleep_pin=26, faul
                     motor_names=("rear-left", "rear-right"),
                     motor_options=dict(ramp_time=2.0, continuous_current=MOTOR_AMPS))
 motors.start_monitor(on_fault=lambda fault: print("Motor fault:", fault, flush=True))
+# e.g. Motor fault: [stall] rear.rear-left: motor stalled (3.10 A for 0.5 s): check for a jam or too much load
 
-# 3. Keep both motors running, and report their currents every 5 s.
+# 3. Keep both motors running, and report their currents every second.
 try:
     while True:
         try:
             power.poll()                       # checks the LM5176 and recovers from faults
         except LM5176Error as e:
             print("Power board:", e, flush=True)
+            # e.g. Power board: E1: MCP4725 setpoint DAC (0x60) did not answer ...
         for motor in motors:
             try:
                 if not motor.is_running:
                     motor.forward(SPEED_PC)    # start, or restart after a fault has cleared
             except MotorError as e:
                 print(f"{motor.name}: {e}", flush=True)
+                # e.g. rear-left: [stall] rear.rear-left: motor stalled (3.10 A for 0.5 s): ...
         currents = ", ".join(f"{m.name} {m.current or 0:.2f} A" for m in motors)
-        print(currents, flush=True)
+        print(currents, flush=True)      # e.g. rear-left 1.12 A, rear-right 1.08 A
         time.sleep(1)
 except KeyboardInterrupt:
     pass
@@ -130,7 +133,7 @@ finally:
     adc.close()
 ```
 
-6. Run it:
+5. Run it:
 
     ```sh
     ~/motors/bin/python ~/motors.py
@@ -141,12 +144,12 @@ finally:
 
 ## Fault behaviour
 
-| Event | What happens |
-|---|---|
-| A motor stalls | The motor board library detects the stall from the ADS1115 reading and brakes that motor. The program tries to restart it every 5 s and reports the fault |
-| A motor draws more than `MOTOR_AMPS` for 5 s | Reported as an overload, and the motor is stopped and restarted as above |
-| The LM5176's 3.3 V or I²C wires come loose | Channel B switches off, which stops both motors. When the wires are reconnected, Channel B and the motors restart |
-| The program stops | Both motors stop and Channel B switches off |
+- **A motor stalls or is overloaded:** the motor board library stops that motor and reports the
+  fault. The program restarts it once the fault has cleared. See
+  [Faults](https://pingoblin.github.io/DRV8874/api/guide/faults/) in the motor board manual.
+- **The power board reports a fault:** see [Fault codes](leds.md#fault-codes). An E fault switches
+  Channel B off, which stops both motors; they restart when Channel B comes back.
+- **The program stops:** both motors stop and Channel B switches off.
 
 ## Starting at boot
 

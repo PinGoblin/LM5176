@@ -60,7 +60,7 @@ connected to J2.
 
         ```python
         from machine import I2C, Pin
-        print([hex(a) for a in I2C(0, sda=Pin(4), scl=Pin(5)).scan()])    # includes 0x60
+        print([hex(a) for a in I2C(0, sda=Pin(4), scl=Pin(5)).scan()])    # ['0x60']
         ```
 
     !!! tip "Precompiled files use less RAM"
