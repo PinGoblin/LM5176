@@ -529,7 +529,7 @@ def pinout():
     SS = 2
     u = SS                                # 1 final pixel
     K = 30.0 * SS                         # px per mm
-    x0, x1, y0, y1 = 94.2, 107.0, 99.0, 124.6
+    x0, x1, y0, y1 = 94.2, 107.0, 99.0, 123.9
     col_w = 560 * u                       # label column
     W = int((x1 - x0) * K) + col_w
     H = int((y1 - y0) * K) + 70 * u

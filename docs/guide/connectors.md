@@ -1,12 +1,17 @@
 # Connectors
 
+## J1 and J2 pinout
+
+![J1 DC input polarity and J2 Channel B output polarity](../images/pinout-power.png){ width="620" }
+
 ## J1: Power input
 
-5.5 × 2.1 mm DC jack, centre positive, rated 10 A, for a 12 V or 24 V adapter. See [Powering the board](power.md).
+5.5 × 2.1 mm DC jack, centre positive, rated 10 A, for a 12 V or 24 V adapter. The plug enters from
+the top edge of the board. See [Powering the board](power.md).
 
 ## J2: Channel B output
 
-XT30 socket, 6–30 V at 5 A. Connect your load with an XT30 lead, or to another PinGoblin board's
+XT30 socket, 6–30 V at 5 A. The plug enters from the right-hand edge of the board. Connect your load with an XT30 lead, or to another PinGoblin board's
 XT30 input (for example the DRV8874 motor board).
 
 | Contact | Signal |
@@ -41,7 +46,7 @@ with the ADDR jumper bridged: make sure no other device on the same I²C bus use
 
 ## ADDR: I²C address jumper
 
-Solder jumper on the front of the board, beside the J3 header, marked JP1. The addresses are printed on the back of the board. Open (as supplied): addresses 0x60 (setpoint DAC) and
+Solder jumper on the front of the board, at the upper left above the J3 labels, marked JP1. The addresses are printed on the back of the board. Open (as supplied): addresses 0x60 (setpoint DAC) and
 0x5A (display). Bridged with solder: 0x61 and 0x5B, for a second board on the same bus. See [Using two boards](two-boards.md).
 
 ## J4: Channel A output

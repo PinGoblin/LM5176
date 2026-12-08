@@ -47,6 +47,7 @@ nav:
       - Reference:
           - Features: guide/features.md
           - Specifications: guide/specifications.md
+          - Mounting and enclosures: guide/mounting.md
           - Channel B accuracy: guide/accuracy.md
       - Help:
           - Troubleshooting: guide/troubleshooting.md

@@ -21,7 +21,10 @@ Read these before connecting power.
   load. See [Channel B accuracy](accuracy.md).
 - **Wire gauge.** Use 16–18 AWG wire for Channel B (5 A), as short as practical.
 - **Hot surfaces.** At full load the inductor and transistors near the centre of the board can
-  become hot. Allow airflow and do not touch them during operation.
-- **Mount the board on standoffs**, away from metal surfaces, using the four M2.5 holes.
+  become hot. Do not touch them during operation.
+- **Airflow and enclosures.** If the board will run at maximum output for long periods, give it free
+  airflow. In a plastic enclosure, particularly a 3D-printed one, use a material rated for at least
+  90 °C. See [Mounting and enclosures](mounting.md).
+- **Mount the board on standoffs** of at least 4 mm, away from metal surfaces, using the four M2.5 holes.
 - **Do not use the board if it is damaged or wet, or if the fuse has opened.** A board that has lost
   power for no other apparent reason should be returned for repair or replacement.

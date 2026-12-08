@@ -112,7 +112,7 @@
 - **XT30 socket** for Channel B, rated for the full 5 A.
 - **5-pin 2.54 mm header** for the host: GND, logic supply, I²C and EN_B.
 - **2-pin 2.54 mm header** for Channel A, to power the host.
-- **83 × 60.5 mm, four-layer board** with four M2.5 mounting holes.
+- **69 × 65.5 mm, four-layer board** with four M2.5 mounting holes and a [mechanical drawing](mounting.md) for enclosure design.
 
 ## Documentation and support
 
