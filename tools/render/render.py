@@ -45,7 +45,11 @@ def board_texture(S):
         d.polygon([P(*p) for p in z], fill=MASK_CU + (255,))
     # zone fills cover most of the board; make the base mask visible between pours
     for t in SC['tracks']:
-        d.line([P(*p) for p in t['pts']], fill=MASK_CU + (255,), width=max(1, int(t['w'] * S)), joint='curve')
+        pts = [P(*p) for p in t['pts']]
+        d.line(pts, fill=MASK_CU + (255,), width=max(1, int(t['w'] * S)), joint='curve')
+        r = t['w'] * S / 2                      # round ends, as KiCad draws them, so bends have no notches
+        for x, y in (pts[0], pts[-1]):
+            d.ellipse([x - r, y - r, x + r, y + r], fill=MASK_CU + (255,))
     for v in SC['vias']:
         x, y = P(v['x'], v['y']); r = v['d'] / 2 * S
         d.ellipse([x - r, y - r, x + r, y + r], fill=shade(MASK_CU, 1.12) + (255,))
@@ -432,7 +436,12 @@ def parts(display_text='24', leds_on=True):
         elif ref == 'J1':
             out.append(Box(cx, cy, R, L, W, 11.0, (24, 24, 26), top=chip_top_tex(L, W, '', col=(26, 26, 28), dot=False)))
         elif ref == 'J2':
-            out.append(Box(cx, cy, R, L, W, 5.4, (226, 186, 30), topcol=(232, 194, 40)))
+            # XT30 from its F.Fab outline: rear body over the pins, narrower shroud towards the board edge
+            # (the fab bounding box also takes in the corner arcs, which would overlap H4)
+            rear = (-3.15, -8.05, 8.15, -4.0); front = (-1.92, -14.05, 6.92, -8.05)
+            for bb_ in (rear, front):
+                ccx, ccy, LL, WW = oriented(fp, bb_)
+                out.append(Box(ccx, ccy, R, LL, WW, 5.4, (226, 186, 30), topcol=(232, 194, 40)))
         elif ref == 'L1':
             out.append(Box(cx, cy, R, 13.6, 12.4, 6.0, (52, 54, 56), top=chip_top_tex(13.6, 12.4, '6R8', col=(58, 60, 62), dot=False, text_col=(190, 190, 190))))
         elif ref == 'L2':
