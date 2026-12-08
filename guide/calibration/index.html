@@ -2183,37 +2183,12 @@ add more readings, one at a time, to improve the accuracy. It is needed only onc
 every calibration voltage, up to 29 V.</p>
 </div>
 <h2 id="powering-the-host-during-calibration">Powering the host during calibration<a class="headerlink" href="#powering-the-host-during-calibration" title="Permanent link">&para;</a></h2>
-<p>You type the meter readings on a computer, so the host needs its usual connection to it:</p>
-<table>
-<thead>
-<tr>
-<th>Host</th>
-<th>During calibration</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Raspberry Pi</td>
-<td>No change: powered from J4 or from its own supply, as usual</td>
-</tr>
-<tr>
-<td>Raspberry Pi Pico, Arduino Nano</td>
-<td>USB to the computer for Thonny or the Serial Monitor. J4 can stay connected</td>
-</tr>
-<tr>
-<td>Arduino Uno or Mega</td>
-<td><strong>Disconnect J4 first</strong>, then connect USB to the computer: these boards must not be powered from J4 and USB at the same time</td>
-</tr>
-<tr>
-<td>Other hosts</td>
-<td>As for programming: if the host has no diode on its USB input, disconnect J4 before connecting USB</td>
-</tr>
-</tbody>
-</table>
-<p>On a 5 V Arduino, the Channel B voltage scales with VLOGIC, which changes with the way the
-Arduino is powered. Measure VLOGIC (J3 pin 2 to J3 pin 1) while calibrating and enter it as
-<code>VLOGIC</code> in the Calibrate sketch. In your own sketch, enter VLOGIC measured the way the Arduino
-normally runs, for example from J4. The calibration then holds for both. See
+<p>Unplug J4 and power the host from its own USB supply: a Raspberry Pi from its usual USB-C supply,
+any other host from the computer you type the readings on.</p>
+<p>On a 5 V Arduino, the Channel B voltage scales with VLOGIC, which is different on USB power and on
+J4. Measure VLOGIC (J3 pin 2 to J3 pin 1) while calibrating and enter it as <code>VLOGIC</code> in the
+Calibrate sketch. In your own sketch, enter VLOGIC measured the way the Arduino normally runs. The
+calibration then holds for both. See
 <a href="../../api/guide/arduino/#setpoint-accuracy-with-5-v-logic">Arduino notes</a>.</p>
 <h2 id="how-many-readings">How many readings<a class="headerlink" href="#how-many-readings" title="Permanent link">&para;</a></h2>
 <table>
@@ -2254,12 +2229,13 @@ up to six readings in all.</p>
 <ol>
 <li>Stop any program that is using the board. On a Raspberry Pi running the supply as a service,
     stop the service first: <code>sudo systemctl stop lm5176-supply</code>.</li>
-<li>Unplug the adapter, disconnect the load from J2, and set up the host's power as in the table
-    above. Then plug the adapter back in.</li>
+<li>Unplug the adapter. Disconnect the load from J2 and J4 from the host, and power the host from
+    its own USB supply. Then plug the adapter back in.</li>
 <li>Set the meter to DC volts and connect it to J2: red on "+", black on "−". The probes can touch
     the contacts inside the J2 socket, or the free ends of a spare XT30 lead plugged into J2.</li>
 <li>
-<p>Run the calibration. It switches Channel B on at 8 V and asks for the meter reading. Wait until
+<p>Run the calibration. It first asks you to confirm that only the meter is connected to J2 (type
+    <code>Y</code>). It then switches Channel B on at 8 V and asks for the meter reading. Wait until
     the reading is steady, then type it as shown on the meter, for example <code>8.04</code>, and press Enter.
     It does the same at 29 V, then saves the calibration.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Raspberry Pi</label><label for="__tabbed_1_2">MicroPython (Pico)</label><label for="__tabbed_1_3">Arduino</label></div>
@@ -2301,8 +2277,9 @@ three lines: paste them into your own sketch's <code>setup()</code>, after <code
     reading again. Check the meter and type what it shows. A reading that comes back the same is
     used.</li>
 <li>When the calibration finishes, Channel B returns to its previous setting and on/off state.</li>
-<li>Unplug the adapter, remove the meter, reconnect the load to J2 and, if you disconnected it,
-    J4. Plug the adapter back in, and restart the service if you stopped it.</li>
+<li>Unplug the adapter and remove the meter. Reconnect the load to J2 and, if the host normally runs
+    from J4, unplug its USB supply and reconnect J4. Plug the adapter back in, and restart the
+    service if you stopped it.</li>
 </ol>
 <p>On a Raspberry Pi or Pico, the calibration is stored with the board's other settings and is used
 automatically every time a program starts. A second board, with its ADDR jumper bridged, has its

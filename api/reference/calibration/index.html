@@ -1784,6 +1784,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pingoblin_lm5176.calibration.CONFIRM_PROMPT" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;CONFIRM_PROMPT
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pingoblin_lm5176.calibration.CONFIRM_TOLERANCE" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2278,6 +2289,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pingoblin_lm5176.calibration.CONFIRM_PROMPT" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;CONFIRM_PROMPT
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pingoblin_lm5176.calibration.CONFIRM_TOLERANCE" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2734,6 +2756,30 @@ and 5 V logic and 0.1 % and 0.5 % meters, was 0.47 (tools/calibration_study.py).
     <div class="doc doc-contents ">
 
         <p>Meter gain error allowed for in the slope check: ±0.5 %, a typical handheld meter.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="pingoblin_lm5176.calibration.CONFIRM_PROMPT" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">CONFIRM_PROMPT</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#pingoblin_lm5176.calibration.CONFIRM_PROMPT" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">CONFIRM_PROMPT</span> <span class="o">=</span> <span class="s1">'Only the meter may be connected to J2: calibration switches it on at up to 29 V. Type Y when only the meter is connected: '</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The question asked before Channel B is switched on.</p>
 
     </div>
 
@@ -3627,7 +3673,8 @@ then the middle of the widest gap.</p>
     <div class="doc doc-contents ">
 
         <p>Calibrate Channel B interactively, with a meter on J2.</p>
-<p>Takes readings at 8 V and 29 V and saves a calibration, then offers to add readings (20 V,
+<p>First asks for confirmation (<code>Y</code>) that only the meter is connected to J2, and stops,
+changing nothing, if it is not given. Then takes readings at 8 V and 29 V and saves a calibration, then offers to add readings (20 V,
 then 13 V, or any other setting) to improve the accuracy, saving after each one. A reading
 is asked for again only if it is flagged by <a class="autorefs autorefs-internal" title="            screen" href="#pingoblin_lm5176.calibration.screen"><code>screen()</code></a>:
 if the repeat matches the first reading it is confirmed and used; otherwise the repeat
