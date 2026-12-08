@@ -67,6 +67,10 @@ METER_COUNTS = 0.03
 METER_GAIN = 0.005
 """Meter gain error allowed for in the slope check: ±0.5 %, a typical handheld meter."""
 
+CONFIRM_PROMPT = ("Only the meter may be connected to J2: calibration switches it on at up to 29 V. "
+                  "Type Y when only the meter is connected: ")
+"""The question asked before Channel B is switched on."""
+
 CONFIRM_TOLERANCE = 0.03
 """A repeated reading confirms the first if they differ by no more than this plus 0.1 % (V)."""
 
@@ -457,7 +461,8 @@ def next_setting(settings):
 def run(board, points=None, add=False, read=None, write=print, settle_s=2.0):
     """Calibrate Channel B interactively, with a meter on J2.
 
-    Takes readings at 8 V and 29 V and saves a calibration, then offers to add readings (20 V,
+    First asks for confirmation (`Y`) that only the meter is connected to J2, and stops,
+    changing nothing, if it is not given. Then takes readings at 8 V and 29 V and saves a calibration, then offers to add readings (20 V,
     then 13 V, or any other setting) to improve the accuracy, saving after each one. A reading
     is asked for again only if it is flagged by [`screen()`][pingoblin_lm5176.calibration.screen]:
     if the repeat matches the first reading it is confirmed and used; otherwise the repeat
@@ -500,6 +505,9 @@ def run(board, points=None, add=False, read=None, write=print, settle_s=2.0):
             readings[x] = y
             confirmed.add(round(x, 2))
     write("Channel B calibration. Disconnect the load from J2 and connect a meter (DC volts) to J2.")
+    if read(CONFIRM_PROMPT).strip().lower() not in ("y", "yes"):
+        raise CalibrationError("calibration not started: disconnect everything except the meter from J2, then "
+                               "run it again. Nothing was changed")
 
     def number(prompt):
         while True:

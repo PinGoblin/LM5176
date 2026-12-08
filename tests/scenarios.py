@@ -121,7 +121,8 @@ def scenario_calibration():
     from pingoblin_lm5176.calibration import run
     i2c, en = MockI2C(error=lambda v: 1.012 * v - 0.15), MockPin()
     b = PowerBoard(i2c, en_pin=en, state_file=STATE)
-    run(b, 3, read=lambda prompt: "%.3f" % i2c.channel_b(en), write=lambda line: None, settle_s=0)
+    run(b, 3, read=lambda prompt: "y" if prompt.startswith("Only") else "%.3f" % i2c.channel_b(en),
+        write=lambda line: None, settle_s=0)
     b.enable(24.0)
     _check(abs(i2c.channel_b(en) - 24.0) < 0.01, "24 V after calibration, got %.3f" % i2c.channel_b(en))
     b.close()

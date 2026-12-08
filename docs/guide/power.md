@@ -60,12 +60,7 @@ Channel A provides 5.1 V at up to 2 A on J4 pin 2, so the host does not need its
   with VLOGIC: Channel A holds 5.02–5.19 V, where a computer's USB port can be anywhere from 4.75 V
   to 5.25 V.
 
-An ideal diode on the board stops the host's own supply from feeding back into the board. Feeding
-the other way depends on the host:
-
-- **Raspberry Pi Pico and Arduino Nano** have a diode on their USB input, so their USB cable can stay
-  connected while J4 powers them.
-- **Raspberry Pi, Arduino Uno and Arduino Mega** do not. Power them from J4 or from their own USB
-  supply, not both at once. To program an Uno or Mega over USB, disconnect J4 first.
-- **Other hosts:** check the host's schematic for a diode on its USB input. If unsure, use one
-  supply at a time.
+Power the host from J4 or from its own USB supply, **never both at once**. Before connecting the
+host's USB cable, to program it, calibrate or use the Serial Monitor, unplug J4. An ideal diode on
+the board already stops the host's own supply feeding back into the board, but many hosts have no
+diode on their USB input, and their USB port would be fed from J4.

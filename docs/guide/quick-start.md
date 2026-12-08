@@ -18,13 +18,13 @@ disconnect anything.
 
     Other hosts are listed in [Connectors](connectors.md).
 
-2. Power the host, either from the board or from its own USB supply:
+2. Power the host from the board or from its own USB supply, never both at once:
     - **From the board:** connect J4 pin 2 (5V) to the host's 5V input and J4 pin 1 (GND) to GND.
       The host starts when the adapter is plugged in.
-    - **From its own USB supply:** leave J4 unconnected.
+    - **From its own USB supply:** leave J4 unconnected. Use this while installing software and
+      calibrating, when the host is connected to a computer.
 
-    On an Arduino Uno or Mega, use one or the other, never both: see
-    [Powering the host from the board](power.md#powering-the-host-from-the-board).
+    See [Powering the host from the board](power.md#powering-the-host-from-the-board).
 
 3. Plug the 12 V or 24 V adapter into J1 and switch it on. The 5V LED (D2) lights. Channel B stays
     off.

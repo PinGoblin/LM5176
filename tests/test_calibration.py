@@ -14,6 +14,13 @@ from pingoblin_lm5176.calibration import (Calibration, CalibrationError, SEQUENC
 from pingoblin_lm5176.mock import MockI2C
 
 
+def yes(read):
+    """A reader that confirms the J2 question, then answers as `read`."""
+    def r(prompt):
+        return "y" if prompt.startswith("Only the meter") else read(prompt)
+    return r
+
+
 def bowed(v):
     """A board 1.2 % high with 60 mV of bow: well inside the tolerance band."""
     return 1.012 * v - 0.15 + 0.06 * (1 - ((v - 18.0) / 12.0) ** 2)
@@ -317,7 +324,7 @@ class InteractiveTests(BoardTestCase):
         b.set_voltage(12.0)
         out = []
         read = meter(i2c, pin, adds=2)
-        cal = run(b, read=read, write=out.append, settle_s=0)
+        cal = run(b, read=yes(read), write=out.append, settle_s=0)
         sets = [p for p in read.state["prompts"] if p.startswith("Set to")]
         self.assertEqual([p.split()[2] for p in sets], ["8", "29", "20", "13"])
         self.assertEqual(len(cal.points), 4)
@@ -329,13 +336,13 @@ class InteractiveTests(BoardTestCase):
 
     def test_two_only(self):
         b, i2c, pin = self.make(MockI2C(error=bowed))
-        cal = run(b, read=meter(i2c, pin), write=lambda s: None, settle_s=0)
+        cal = run(b, read=yes(meter(i2c, pin)), write=lambda s: None, settle_s=0)
         self.assertEqual(len(cal.points), 2)
 
     def test_fixed_count_does_not_ask(self):
         b, i2c, pin = self.make(MockI2C(error=bowed))
         read = meter(i2c, pin)
-        cal = run(b, 3, read=read, write=lambda s: None, settle_s=0)
+        cal = run(b, 3, read=yes(read), write=lambda s: None, settle_s=0)
         self.assertEqual(len(cal.points), 3)
         self.assertFalse(any("Add a reading" in p for p in read.state["prompts"]))
 
@@ -348,14 +355,14 @@ class InteractiveTests(BoardTestCase):
             if "Add a reading" in prompt:
                 return next(answers)
             return "%.3f" % i2c.channel_b(pin)
-        cal = run(b, read=read, write=lambda s: None, settle_s=0)
+        cal = run(b, read=yes(read), write=lambda s: None, settle_s=0)
         self.assertEqual([round(x) for x, _ in cal.points], [8, 24, 29])
 
     def test_add_to_saved_calibration(self):
         b, i2c, pin = self.make(MockI2C(error=bowed))
-        run(b, read=meter(i2c, pin), write=lambda s: None, settle_s=0)
+        run(b, read=yes(meter(i2c, pin)), write=lambda s: None, settle_s=0)
         read = meter(i2c, pin, adds=1)
-        cal = run(b, add=True, read=read, write=lambda s: None, settle_s=0)
+        cal = run(b, add=True, read=yes(read), write=lambda s: None, settle_s=0)
         sets = [p for p in read.state["prompts"] if p.startswith("Set to")]
         self.assertEqual(len(sets), 1)                              # only the new reading
         self.assertEqual(len(cal.points), 3)
@@ -364,7 +371,7 @@ class InteractiveTests(BoardTestCase):
         b, i2c, pin = self.make(MockI2C(error=bowed))
         out = []
         read = meter(i2c, pin, adds=2, wrong={13: bowed(13.0) + 0.6})   # a typo at 13 V
-        run(b, read=read, write=out.append, settle_s=0)
+        run(b, read=yes(read), write=out.append, settle_s=0)
         again = [p for p in read.state["prompts"] if "again" in p]
         self.assertEqual(len(again), 1)
         self.assertIn("13 V", again[0])
@@ -375,14 +382,14 @@ class InteractiveTests(BoardTestCase):
     def test_good_readings_not_repeated(self):
         b, i2c, pin = self.make(MockI2C(error=bow_board(0.012, 0.15, 5.0)))
         read = meter(i2c, pin, adds=3)
-        run(b, read=read, write=lambda s: None, settle_s=0)
+        run(b, read=yes(read), write=lambda s: None, settle_s=0)
         self.assertFalse(any("again" in p for p in read.state["prompts"]))
 
     def test_confirmed_reading_used(self):
         f = bow_board(0.0, 0.0, 0.0)
         b, i2c, pin = self.make(MockI2C(error=lambda v: f(v) + (0.8 if abs(v - 29.0) < 0.1 else 0.0)))
         out = []
-        cal = run(b, read=meter(i2c, pin), write=out.append, settle_s=0)  # 29.8 V at 29 V, twice
+        cal = run(b, read=yes(meter(i2c, pin)), write=out.append, settle_s=0)  # 29.8 V at 29 V, twice
         self.assertTrue(any("Check" in line for line in out))
         self.assertEqual(len(cal.points), 2)
 
@@ -392,15 +399,26 @@ class InteractiveTests(BoardTestCase):
         answers = iter(["abc", "8", "35", "31", "33", "32", "34"])    # 29 V keeps changing
         out = []
         with self.assertRaises(CalibrationError):
-            run(b, 2, read=lambda p: next(answers), write=out.append, settle_s=0)
+            run(b, 2, read=yes(lambda p: next(answers)), write=out.append, settle_s=0)
         self.assertTrue(any("number" in line for line in out))
         self.assertIsNone(b.calibration)
         self.assertTrue(b.output_on)
 
+    def test_not_confirmed_changes_nothing(self):
+        b, i2c, pin = self.make(MockI2C(error=bowed))
+        b.set_voltage(12.0)
+        asked = []
+        with self.assertRaises(CalibrationError):
+            run(b, read=lambda p: asked.append(p) or "n", write=lambda s: None, settle_s=0)
+        self.assertEqual(len(asked), 1)
+        self.assertIn("29 V", asked[0])
+        self.assertFalse(b.output_on)                               # never switched on
+        self.assertIsNone(b.calibration)
+
     def test_points_checked(self):
         b, _, _ = self.make()
         with self.assertRaises(ConfigError):
-            run(b, 7, read=lambda p: "0", write=lambda s: None, settle_s=0)
+            run(b, 7, read=yes(lambda p: "0"), write=lambda s: None, settle_s=0)
 
 
 if __name__ == "__main__":

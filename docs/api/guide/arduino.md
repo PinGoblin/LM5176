@@ -29,16 +29,15 @@ figure moves Channel B by the amount in the last column of [Channel B accuracy](
 | A computer's USB port | 4.75–5.25 V | `5.0` | ±1.2 V | ±0.9 V | ±0.3 V |
 
 These add to the part tolerances in [Channel B accuracy](../../guide/accuracy.md). For the best accuracy, power
-the Arduino from J4, measure its 5V pin, and pass the measured value. On an Uno or Mega, disconnect
-J4 before plugging in the USB cable: see
+the Arduino from J4, measure its 5V pin, and pass the measured value. Disconnect J4 before plugging
+in the USB cable: see
 [Powering the host from the board](../../guide/power.md#powering-the-host-from-the-board).
 
 A calibration made with one VLOGIC holds at another, as long as each sketch is given the VLOGIC
-measured in its own conditions. On an Uno or Mega, calibration runs on USB power (the Serial Monitor
-needs the USB cable, and J4 must then be disconnected): enter VLOGIC measured on USB in the
-Calibrate sketch, and VLOGIC measured on J4 in your own sketch. A computer's USB voltage can drift
-by a few hundredths of a volt while you calibrate, which adds up to about ±0.1 V at 6 V and less at
-higher settings. An Arduino Nano can stay on J4 with USB connected, which avoids this.
+measured in its own conditions. Calibration runs on USB power (the Serial Monitor needs the USB
+cable, so J4 is disconnected): enter VLOGIC measured on USB in the Calibrate sketch, and VLOGIC
+measured on J4 in your own sketch. A computer's USB voltage can drift by a few hundredths of a volt
+while you calibrate, which adds up to about ±0.1 V at 6 V and less at higher settings.
 
 ## Fault messages
 

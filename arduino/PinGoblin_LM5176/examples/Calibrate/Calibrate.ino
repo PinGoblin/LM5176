@@ -6,9 +6,9 @@
  * into your own sketch, after board.begin(). With a meter accurate to +/-(0.1 % + 2 digits),
  * Channel B is then within about +/-0.09 V with 2 readings and +/-0.06 V with 3 or more.
  *
- * 1. Wire the board as in the Basic example. Unplug the adapter and disconnect the load from J2:
- *    calibration switches J2 on at up to 29 V. On an Uno or Mega, also disconnect J4: the Serial
- *    Monitor needs the USB cable, and these boards must not have J4 and USB connected together.
+ * 1. Wire the board as in the Basic example. Unplug the adapter, disconnect the load from J2
+ *    (calibration switches J2 on at up to 29 V) and disconnect J4: the Arduino is powered from
+ *    the computer's USB cable while calibrating.
  * 2. Plug the adapter back in and connect a meter, on DC volts, to J2.
  * 3. On a 5 V Arduino, measure VLOGIC (J3 pin 2 to J3 pin 1) and enter it as VLOGIC below. In your
  *    own sketch, use VLOGIC measured the way the Arduino normally runs (for example from J4).
@@ -124,6 +124,13 @@ void setup() {
     return;
   }
   Serial.println(F("Channel B calibration. Disconnect the load from J2 and connect a meter (DC volts) to J2."));
+  Serial.println(F("Only the meter may be connected to J2: calibration switches it on at up to 29 V."));
+  Serial.println(F("Type Y when only the meter is connected:"));
+  String answer = typeLine();
+  if (!answer.equalsIgnoreCase("y") && !answer.equalsIgnoreCase("yes")) {
+    Serial.println(F("Calibration not started. Disconnect everything except the meter from J2, then reset the Arduino."));
+    return;
+  }
   addReading(SEQUENCE[0]);
   addReading(SEQUENCE[1]);
   while (true) {

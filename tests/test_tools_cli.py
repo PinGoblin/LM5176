@@ -15,6 +15,13 @@ from pingoblin_lm5176.calibration import (Calibration, CalibrationError, Flag, l
 from pingoblin_lm5176.mock import MockI2C, MockMCP4725
 
 
+def yes(read):
+    """A reader that confirms the J2 question, then answers as `read`."""
+    def r(prompt):
+        return "y" if prompt.startswith("Only the meter") else read(prompt)
+    return r
+
+
 def bowed(v):
     return 1.012 * v - 0.15 + 0.06 * (1 - ((v - 18.0) / 12.0) ** 2)
 
@@ -39,30 +46,30 @@ class CalibrationRunPaths(BoardTestCase):
     def test_add_prompt_rejects_bad_answers(self):
         b, i2c, pin = self.make(MockI2C(error=bowed))
         out = []
-        cal = run(b, read=self.reader(i2c, pin, ["abc", "40", "9", "d"]), write=out.append, settle_s=0)
+        cal = run(b, read=yes(self.reader(i2c, pin, ["abc", "40", "9", "d"])), write=out.append, settle_s=0)
         self.assertEqual(len(cal.points), 2)
         self.assertTrue(any("Type Enter" in line for line in out))
         self.assertEqual(sum("Choose a voltage" in line for line in out), 2)      # 40 V; 9 V too close to 8 V
 
     def test_six_readings_then_stops(self):
         b, i2c, pin = self.make(MockI2C(error=bowed))
-        cal = run(b, read=self.reader(i2c, pin, [""] * 10), write=lambda s: None, settle_s=0)
+        cal = run(b, read=yes(self.reader(i2c, pin, [""] * 10)), write=lambda s: None, settle_s=0)
         self.assertEqual(len(cal.points), calibration.MAX_POINTS)
 
     def test_old_calibration_restored_when_interrupted(self):
         b, i2c, pin = self.make(MockI2C(error=bowed))
-        old = run(b, read=self.reader(i2c, pin, ["d"]), write=lambda s: None, settle_s=0)
+        old = run(b, read=yes(self.reader(i2c, pin, ["d"])), write=lambda s: None, settle_s=0)
 
         def read(prompt):
             raise KeyboardInterrupt
         with self.assertRaises(KeyboardInterrupt):
-            run(b, read=read, write=lambda s: None, settle_s=0)
+            run(b, read=yes(read), write=lambda s: None, settle_s=0)
         self.assertEqual(b.calibration.points, old.points)
 
     def test_no_state_file_message(self):
         b, i2c, pin = self.make(MockI2C(error=bowed), state_file=None)
         out = []
-        run(b, read=self.reader(i2c, pin, ["d"]), write=out.append, settle_s=0)
+        run(b, read=yes(self.reader(i2c, pin, ["d"])), write=out.append, settle_s=0)
         self.assertTrue(any("calibration=" in line for line in out))
 
     def test_readings_that_never_settle(self):
@@ -73,7 +80,7 @@ class CalibrationRunPaths(BoardTestCase):
             n[0] += 1
             return "%.3f" % (31.5 + n[0] * 0.1 if "29 V" in prompt else i2c.channel_b(pin))
         with self.assertRaises(CalibrationError):
-            run(b, read=read, write=lambda s: None, settle_s=0)
+            run(b, read=yes(read), write=lambda s: None, settle_s=0)
         self.assertIsNone(b.calibration)
 
 
