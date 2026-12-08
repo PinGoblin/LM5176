@@ -57,7 +57,8 @@ def board_texture(S):
     for fp in SC['fps']:
         if fp['layer'] != 'F.Cu':
             continue
-        for p in fp['pads']:
+        # largest pads first, so a mounting hole's annular pad does not cover its ring of small vias
+        for p in sorted(fp['pads'], key=lambda p: -(p.get('w') or 0) * (p.get('h') or 0)):
             if not any(l in ('F.Cu', '*.Cu') for l in p['layers']):
                 continue
             col = PAD + (255,)
@@ -311,7 +312,11 @@ class Group:
         return self.key_item.key(cam)
 
     def draw(self, canvas, cam):
-        for it in sorted(self.items, key=lambda i: i.key(cam)):
+        # the key item (a header's plastic base) is drawn first: the parts above it (its pins) stand on top
+        # of it, so depth-sorting them against the base hides the pins behind it
+        rest = [i for i in self.items if i is not self.key_item]
+        self.key_item.draw(canvas, cam)
+        for it in sorted(rest, key=lambda i: i.key(cam)):
             it.draw(canvas, cam)
 
 
