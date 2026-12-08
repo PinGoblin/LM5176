@@ -13,6 +13,7 @@ sys.path.insert(0, ".")
 sys.path.insert(0, "tests")
 
 import os  # noqa: E402
+import time  # noqa: E402
 
 from pingoblin_lm5176 import board as board_mod  # noqa: E402
 from pingoblin_lm5176 import PowerBoard, DACNotFoundError, ConfigError, code_for_voltage  # noqa: E402
@@ -164,7 +165,9 @@ def scenario_diagnose():
     def read(prompt):
         i2c.devices[0x60] = Other() if prompt.startswith("Unplug") else board
         return ""
-    rep = run(i2c, read=read, write=lambda line: None, duration_s=0.2, host_checks=False, sleep=lambda s: None)
+    # a real (short) sleep: with none, the simulated DAC records hundreds of thousands of writes
+    # in 0.2 s, which exhausts the unix MicroPython heap
+    rep = run(i2c, read=read, write=lambda line: None, duration_s=0.2, host_checks=False, sleep=time.sleep)
     _check(not rep.ok and "0x60" in rep.findings[0][0], "conflict found")
     _check(board.code == 4095, "DAC unchanged")
 
