@@ -553,6 +553,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Board overview
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -569,6 +587,36 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#where-everything-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where everything is
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -893,6 +941,8 @@
       
         
       
+        
+      
     
     
     
@@ -984,6 +1034,34 @@
     
   
     Specifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mounting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mounting and enclosures
   
 
     
@@ -1901,6 +1979,25 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#where-everything-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where everything is
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -1920,8 +2017,10 @@
 
 
 <h1 id="board-overview">Board overview<a class="headerlink" href="#board-overview" title="Permanent link">&para;</a></h1>
-<p>The board is 83 × 60.5 mm. With the DC jack at the top:</p>
+<p>The board is 69 × 65.5 mm. With the DC jack at the top:</p>
 <p><img alt="The board with the DC jack at the top" src="../../images/board.png" width="680" /></p>
+<h2 id="where-everything-is">Where everything is<a class="headerlink" href="#where-everything-is" title="Permanent link">&para;</a></h2>
+<p><img alt="Top view of the board showing the connectors, LEDs, display and ADDR jumper" src="../../images/board-positions.png" width="760" /></p>
 <table>
 <thead>
 <tr>
@@ -1933,12 +2032,12 @@
 <tbody>
 <tr>
 <td>J1</td>
-<td>Top edge, right</td>
+<td>Top edge, centre</td>
 <td>5.5 × 2.1 mm DC jack: 12 V or 24 V adapter input</td>
 </tr>
 <tr>
 <td>J2</td>
-<td>Right side, lower</td>
+<td>Right edge, lower</td>
 <td>XT30 socket: Channel B output to your load</td>
 </tr>
 <tr>
@@ -1953,22 +2052,27 @@
 </tr>
 <tr>
 <td>D2</td>
-<td>Right side, upper</td>
+<td>Top-right corner</td>
 <td>Green LED: Channel A (5 V) is on</td>
 </tr>
 <tr>
 <td>D3</td>
-<td>Right side, below D2</td>
+<td>Bottom edge, below J2</td>
 <td>Green LED: Channel B has voltage</td>
 </tr>
 <tr>
 <td>DS1, DS2</td>
-<td>Bottom edge, left of centre, marked "ChB Voltage Setpoint"</td>
+<td>Bottom edge, left, marked "ChB Voltage Setpoint"</td>
 <td>Two-digit display: the Channel B setting while Channel B is on</td>
 </tr>
 <tr>
+<td>ADDR</td>
+<td>Upper left, above the J3 labels, marked JP1</td>
+<td>Solder jumper: I²C addresses 0x60 and 0x5A (open) or 0x61 and 0x5B (bridged)</td>
+</tr>
+<tr>
 <td>F1</td>
-<td>Near J1</td>
+<td>Below J1</td>
 <td>15 A input fuse (soldered, not user-serviceable)</td>
 </tr>
 <tr>
@@ -1976,15 +2080,11 @@
 <td>Corners</td>
 <td>2.7 mm mounting holes for M2.5 screws</td>
 </tr>
-<tr>
-<td>ADDR</td>
-<td>Front, beside the J3 header, marked JP1</td>
-<td>Solder jumper: I²C addresses 0x60 and 0x5A (open) or 0x61 and 0x5B (bridged)</td>
-</tr>
 </tbody>
 </table>
 <p>The large inductor at the centre of the board and the four power transistors beside it form
-Channel B's converter. They become warm at full load; allow clearance around them for airflow.</p>
+Channel B's converter. They become warm at full load: see <a href="../mounting/">Mounting and enclosures</a>
+for airflow and enclosure guidance.</p>
 <p>See <a href="../connectors/">Connectors</a> for the pinout of each connector.</p>
 
 

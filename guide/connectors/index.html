@@ -632,6 +632,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#j1-and-j2-pinout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        J1 and J2 pinout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#j1-power-input" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -996,6 +1007,8 @@
       
         
       
+        
+      
     
     
     
@@ -1087,6 +1100,34 @@
     
   
     Specifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mounting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mounting and enclosures
   
 
     
@@ -2011,6 +2052,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#j1-and-j2-pinout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        J1 and J2 pinout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#j1-power-input" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2097,10 +2149,13 @@
 
 
 <h1 id="connectors">Connectors<a class="headerlink" href="#connectors" title="Permanent link">&para;</a></h1>
+<h2 id="j1-and-j2-pinout">J1 and J2 pinout<a class="headerlink" href="#j1-and-j2-pinout" title="Permanent link">&para;</a></h2>
+<p><img alt="J1 DC input polarity and J2 Channel B output polarity" src="../../images/pinout-power.png" width="620" /></p>
 <h2 id="j1-power-input">J1: Power input<a class="headerlink" href="#j1-power-input" title="Permanent link">&para;</a></h2>
-<p>5.5 × 2.1 mm DC jack, centre positive, rated 10 A, for a 12 V or 24 V adapter. See <a href="../power/">Powering the board</a>.</p>
+<p>5.5 × 2.1 mm DC jack, centre positive, rated 10 A, for a 12 V or 24 V adapter. The plug enters from
+the top edge of the board. See <a href="../power/">Powering the board</a>.</p>
 <h2 id="j2-channel-b-output">J2: Channel B output<a class="headerlink" href="#j2-channel-b-output" title="Permanent link">&para;</a></h2>
-<p>XT30 socket, 6–30 V at 5 A. Connect your load with an XT30 lead, or to another PinGoblin board's
+<p>XT30 socket, 6–30 V at 5 A. The plug enters from the right-hand edge of the board. Connect your load with an XT30 lead, or to another PinGoblin board's
 XT30 input (for example the DRV8874 motor board).</p>
 <table>
 <thead>
@@ -2191,7 +2246,7 @@ the board, so Channel B stays off until your program drives it high.</p>
 <p>The board has 10 kΩ I²C pull-ups to VLOGIC. The MCP4725 DAC is at address <strong>0x60</strong>, or <strong>0x61</strong>
 with the ADDR jumper bridged: make sure no other device on the same I²C bus uses it.</p>
 <h2 id="addr-i2c-address-jumper">ADDR: I²C address jumper<a class="headerlink" href="#addr-i2c-address-jumper" title="Permanent link">&para;</a></h2>
-<p>Solder jumper on the front of the board, beside the J3 header, marked JP1. The addresses are printed on the back of the board. Open (as supplied): addresses 0x60 (setpoint DAC) and
+<p>Solder jumper on the front of the board, at the upper left above the J3 labels, marked JP1. The addresses are printed on the back of the board. Open (as supplied): addresses 0x60 (setpoint DAC) and
 0x5A (display). Bridged with solder: 0x61 and 0x5B, for a second board on the same bus. See <a href="../two-boards/">Using two boards</a>.</p>
 <h2 id="j4-channel-a-output">J4: Channel A output<a class="headerlink" href="#j4-channel-a-output" title="Permanent link">&para;</a></h2>
 <p>2-pin, 2.54 mm pitch, below J3 and in the same orientation: pin 1 (square pad) is the pin nearest
