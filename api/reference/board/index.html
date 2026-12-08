@@ -3345,7 +3345,7 @@ until Channel B has been switched on once, or if the board has no display.</p>
 <details class="example" open>
   <summary>Example</summary>
   <div class="highlight"><pre><span></span><code><span class="n">s</span> <span class="o">=</span> <span class="n">board</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">output_on</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">setpoint</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">fault</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">output_on</span><span class="p">,</span> <span class="s2">"</span><span class="si">%.2f</span><span class="s2"> V"</span> <span class="o">%</span> <span class="n">s</span><span class="o">.</span><span class="n">setpoint</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">fault</span><span class="p">)</span>    <span class="c1"># True 12.00 V None</span>
 </code></pre></div>
 </details>
 
@@ -3410,6 +3410,10 @@ until Channel B has been switched on once, or if the board has no display.</p>
 <details class="example" open>
   <summary>Example</summary>
   <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">board</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
+<span class="c1"># e.g. {'time': 68.478, 'dac_ok': True, 'fault': None, 'enabled': True, 'output_on': True,</span>
+<span class="c1">#       'setpoint': 11.99723554970562,</span>
+<span class="c1">#       'saved_setpoint': 11.99723554970562, 'eeprom_pending': False,</span>
+<span class="c1">#       'display_ok': True, 'fault_code': None}</span>
 </code></pre></div>
 </details>
 
@@ -3840,7 +3844,7 @@ on a new board, whose DAC is shipped at its lowest output.</p>
 
 <details class="example" open>
   <summary>Example</summary>
-  <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%.2f</span><span class="s2"> V"</span> <span class="o">%</span> <span class="n">board</span><span class="o">.</span><span class="n">setpoint</span><span class="p">)</span>
+  <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%.2f</span><span class="s2"> V"</span> <span class="o">%</span> <span class="n">board</span><span class="o">.</span><span class="n">setpoint</span><span class="p">)</span>               <span class="c1"># 12.00 V</span>
 </code></pre></div>
 </details>
     </div>
@@ -3870,7 +3874,7 @@ on a new board, whose DAC is shipped at its lowest output.</p>
 
 <details class="example" open>
   <summary>Example</summary>
-  <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%.2f</span><span class="s2"> V"</span> <span class="o">%</span> <span class="n">board</span><span class="o">.</span><span class="n">saved_setpoint</span><span class="p">)</span>
+  <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%.2f</span><span class="s2"> V"</span> <span class="o">%</span> <span class="n">board</span><span class="o">.</span><span class="n">saved_setpoint</span><span class="p">)</span>         <span class="c1"># 12.00 V</span>
 </code></pre></div>
 </details>
     </div>
@@ -3963,7 +3967,7 @@ board whose output tops out below 30 V.</p>
 
 <details class="example" open>
   <summary>Example</summary>
-  <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">board</span><span class="o">.</span><span class="n">enabled</span><span class="p">)</span>
+  <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">board</span><span class="o">.</span><span class="n">enabled</span><span class="p">)</span>                       <span class="c1"># True</span>
 </code></pre></div>
 </details>
     </div>
@@ -3993,7 +3997,7 @@ board whose output tops out below 30 V.</p>
 
 <details class="example" open>
   <summary>Example</summary>
-  <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">board</span><span class="o">.</span><span class="n">output_on</span><span class="p">)</span>
+  <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">board</span><span class="o">.</span><span class="n">output_on</span><span class="p">)</span>                     <span class="c1"># True</span>
 </code></pre></div>
 </details>
     </div>
@@ -4723,7 +4727,7 @@ running in that case).</p>
 <details class="example" open>
   <summary>Example</summary>
   <div class="highlight"><pre><span></span><code><span class="n">s</span> <span class="o">=</span> <span class="n">board</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">output_on</span><span class="p">,</span> <span class="s2">"</span><span class="si">%.2f</span><span class="s2"> V"</span> <span class="o">%</span> <span class="n">s</span><span class="o">.</span><span class="n">setpoint</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">output_on</span><span class="p">,</span> <span class="s2">"</span><span class="si">%.2f</span><span class="s2"> V"</span> <span class="o">%</span> <span class="n">s</span><span class="o">.</span><span class="n">setpoint</span><span class="p">)</span>     <span class="c1"># True 12.00 V</span>
 </code></pre></div>
 </details>
 
@@ -4772,6 +4776,10 @@ running in that case).</p>
 <details class="example" open>
   <summary>Example</summary>
   <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">board</span><span class="o">.</span><span class="n">status</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
+<span class="c1"># e.g. {'time': 68.635, 'dac_ok': True, 'fault': None, 'enabled': True, 'output_on': True,</span>
+<span class="c1">#       'setpoint': 11.99723554970562,</span>
+<span class="c1">#       'saved_setpoint': 11.99723554970562, 'eeprom_pending': False,</span>
+<span class="c1">#       'display_ok': True, 'fault_code': None}</span>
 </code></pre></div>
 </details>
 
@@ -4843,6 +4851,7 @@ running in that case).</p>
 <details class="example" open>
   <summary>Example</summary>
   <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">board</span><span class="o">.</span><span class="n">read_dac</span><span class="p">())</span>
+<span class="c1"># DacStatus(code=2779, eeprom_code=2779, pd=0, eeprom_pd=0, ready=True, por=True)</span>
 </code></pre></div>
 </details>
 
@@ -5331,7 +5340,7 @@ the ends so that it never gives a nominal voltage outside 6.0–30.0 V.</p>
   <summary>Example</summary>
   <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pingoblin_lm5176</span><span class="w"> </span><span class="kn">import</span> <span class="n">default_state_file</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">default_state_file</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">default_state_file</span><span class="p">())</span>    <span class="c1"># e.g. /home/pi/.local/state/pingoblin-lm5176/state.json</span>
 </code></pre></div>
 </details>
 

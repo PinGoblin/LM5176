@@ -2254,6 +2254,19 @@ step is about 6.7 mV with 3.3 V logic and 10 mV with 5 V logic.</p>
 <p>The DAC is powered from VLOGIC, so the setpoint scales with it: tell the library the voltage on
 VLOGIC (<code>vlogic</code>, default 3.3 V in Python; the second constructor argument in Arduino). The setpoint
 is nominal: the real voltage also depends on part tolerances. See <a href="../../../guide/accuracy/">Channel B accuracy</a>.</p>
+<p>Set Channel B to the voltage your load needs. It can be changed at any time, with Channel B on or off.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Python</label><label for="__tabbed_1_2">Arduino</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="n">board</span><span class="o">.</span><span class="n">set_voltage</span><span class="p">(</span><span class="mf">24.0</span><span class="p">)</span>          <span class="c1"># returns the nominal voltage set, 24.002 V</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">board</span><span class="p">.</span><span class="n">setVoltage</span><span class="p">(</span><span class="mf">24.0</span><span class="p">))</span><span class="w"> </span><span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">(</span><span class="n">board</span><span class="p">.</span><span class="n">lastErrorMessage</span><span class="p">());</span>
+</code></pre></div>
+</div>
+</div>
+</div>
 <h2 id="calibration">Calibration<a class="headerlink" href="#calibration" title="Permanent link">&para;</a></h2>
 <p>Calibration replaces the nominal conversion with one fitted to meter readings of this board's
 Channel B: a straight line through 2 readings, a least-squares quadratic through 3 to 6. The
@@ -2339,7 +2352,7 @@ flagged voltage again and ask for the reading again: a repeat that matches the f
 <code>setCalibration()</code>) leaves out flagged readings and calibrates from the rest if they still span
 10 V, with a warning; otherwise it raises <code>CalibrationError</code> (Arduino: returns <code>false</code>) and
 nothing changes.</p>
-<p>Simulated on 2,000 boards (<code>tools/calibration_study.py --screen</code>, ±(0.1 % + 2 digit) meter), a good
+<p>Simulated on 2,000 boards with a ±(0.1 % + 2 digits) meter, a good
 reading was asked for again in 0.1 % of calibrations or fewer. One wrong reading is flagged as
 follows (in brackets: identified on its own):</p>
 <table>
@@ -2385,19 +2398,6 @@ follows (in brackets: identified on its own):</p>
 </table>
 <p>With 2 readings only the expected-range check applies, because there is nothing to compare a
 reading with: smaller errors cannot be told apart from the board's own tolerance.</p>
-<p>Set Channel B to the voltage your load needs. It can be changed at any time, with Channel B on or off.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Python</label><label for="__tabbed_1_2">Arduino</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="n">board</span><span class="o">.</span><span class="n">set_voltage</span><span class="p">(</span><span class="mf">24.0</span><span class="p">)</span>          <span class="c1"># returns the nominal voltage set, 24.002 V</span>
-</code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">board</span><span class="p">.</span><span class="n">setVoltage</span><span class="p">(</span><span class="mf">24.0</span><span class="p">))</span><span class="w"> </span><span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">(</span><span class="n">board</span><span class="p">.</span><span class="n">lastErrorMessage</span><span class="p">());</span>
-</code></pre></div>
-</div>
-</div>
-</div>
 <h2 id="switching-channel-b">Switching Channel B<a class="headerlink" href="#switching-channel-b" title="Permanent link">&para;</a></h2>
 <p><code>enable()</code> drives EN_B high after checking that the DAC answers and holds a setpoint between 6 V
 and 30 V. <code>disable()</code> drives it low. The voltage can be changed while Channel B is on.</p>

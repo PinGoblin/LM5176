@@ -2259,8 +2259,9 @@ up to six readings in all.</p>
 <ol>
 <li>Stop any program that is using the board. On a Raspberry Pi running the supply as a service,
     stop the service first: <code>sudo systemctl stop lm5176-supply</code>.</li>
-<li>Unplug the adapter. Disconnect the load from J2 and J4 from the host, and power the host from
-    its own USB supply. Then plug the adapter back in.</li>
+<li>Unplug the adapter. Disconnect the load from J2, and power the host as described in
+    <a href="#powering-the-host-during-calibration">Powering the host during calibration</a>. Then plug the
+    adapter back in.</li>
 <li>Set the meter to DC volts and connect it to J2: red on "+", black on "−". The probes can touch
     the contacts inside the J2 socket, or the free ends of a spare XT30 lead plugged into J2.</li>
 <li>
@@ -2290,7 +2291,7 @@ jumper bridged.</p>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<p>Open <strong>File › Examples › PinGoblin LM5176 › Calibrate</strong>, set <code>EN_B_PIN</code> and <code>VLOGIC</code> to the
+<p>Open <strong>File → Examples → PinGoblin_LM5176 → Calibrate</strong>, set <code>EN_B_PIN</code> and <code>VLOGIC</code> to the
 values in your own sketch, and upload it. Open the Serial Monitor at 115200 baud with
 <strong>Newline</strong> line endings and type each reading when asked. At the end the sketch prints
 three lines: paste them into your own sketch's <code>setup()</code>, after <code>board.begin()</code>.</p>
@@ -2369,10 +2370,9 @@ rejected, the calibration in use is kept and the calibration can be repeated str
 </div>
 </div>
 <h2 id="the-highest-setting-after-calibration">The highest setting after calibration<a class="headerlink" href="#the-highest-setting-after-calibration" title="Permanent link">&para;</a></h2>
-<p>A very few boards (fewer than 2 in 1,000) reach slightly less than 30 V. On a calibrated board set
-above its highest voltage,
-Channel B runs at its highest voltage and the display alternates <strong>A2</strong> with the setting. Set a
-lower voltage, for example 29.5 V, to clear it. See <a href="../leds/#fault-codes">Fault codes</a>.</p>
+<p>A very few boards (fewer than 2 in 1,000) reach slightly less than 30 V. Set above that, a
+calibrated board runs at its highest voltage and shows fault A2: see
+<a href="../leds/#fault-codes">Fault codes</a>.</p>
 
 
 

@@ -1979,7 +1979,7 @@ supply. They have the same functions and behave the same way:</p>
 </table>
 <p>The Python library needs no third-party packages apart from gpiozero on a Raspberry Pi, which
 Raspberry Pi OS includes. The Arduino library needs only <code>Wire</code>.</p>
-<p>The board has one chip on the I²C bus:</p>
+<p>The board has two chips on the I²C bus:</p>
 <table>
 <thead>
 <tr>
@@ -1993,6 +1993,11 @@ Raspberry Pi OS includes. The Arduino library needs only <code>Wire</code>.</p>
 <td>MCP4725</td>
 <td>12-bit DAC that sets the Channel B voltage, with EEPROM for the power-up value</td>
 <td>0x60, or 0x61 with the ADDR jumper bridged</td>
+</tr>
+<tr>
+<td>AW9523B</td>
+<td>Drives the setpoint display. Answers only while Channel B is on</td>
+<td>0x5A, or 0x5B with the ADDR jumper bridged</td>
 </tr>
 </tbody>
 </table>
@@ -2016,8 +2021,9 @@ Raspberry Pi OS includes. The Arduino library needs only <code>Wire</code>.</p>
 <p>Reference:</p>
 <ul>
 <li><strong>Python and MicroPython:</strong> <a href="reference/board/">PowerBoard</a>, <a href="reference/mcp4725/">MCP4725 DAC</a>,
-  <a href="reference/pins/">EN_B pin</a>, <a href="reference/bus/">I²C bus and errors</a>,
-  <a href="reference/mock/">Simulator</a>.</li>
+  <a href="reference/display/">Setpoint display</a>, <a href="reference/calibration/">Calibration</a>,
+  <a href="reference/diagnose/">Diagnostic report</a>, <a href="reference/pins/">EN_B pin</a>,
+  <a href="reference/bus/">I²C bus and errors</a>, <a href="reference/mock/">Simulator</a>.</li>
 <li><strong>Arduino:</strong> <a href="reference/arduino/">LM5176PowerBoard</a>.</li>
 </ul>
 

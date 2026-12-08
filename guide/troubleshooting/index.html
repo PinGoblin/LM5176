@@ -2030,7 +2030,7 @@ explained in <a href="../leds/#fault-codes">Fault codes</a>.</p>
 </thead>
 <tbody>
 <tr>
-<td>5V LED (D2) off</td>
+<td>Channel A LED (D2) off</td>
 <td>The supply's own LED, and the plug fully in J1</td>
 <td>No supply, wrong plug, centre-negative adapter, or fuse open</td>
 <td>Use a working 12 V or 24 V centre-positive adapter. If D2 stays off with a known-good adapter, the fuse may have opened (supply above 26 V): return the board for repair</td>
@@ -2055,7 +2055,7 @@ explained in <a href="../leds/#fault-codes">Fault codes</a>.</p>
 </tr>
 <tr>
 <td>The library reports that a DAC answers at the other address (0x60/0x61)</td>
-<td>The ADDR jumper (JP1, beside J3)</td>
+<td>The ADDR jumper (JP1, upper left of the board)</td>
 <td>The jumper does not match the address in the program</td>
 <td>Leave ADDR open for 0x60 or bridge it for 0x61, or change the address in the program. See <a href="../two-boards/">Using two boards</a></td>
 </tr>
@@ -2066,7 +2066,7 @@ explained in <a href="../leds/#fault-codes">Fault codes</a>.</p>
 <td>Bridge ADDR on one board only</td>
 </tr>
 <tr>
-<td>Display shows the setting, CH B LED (D3) is off</td>
+<td>Display shows the setting, Channel B LED (D3) is off</td>
 <td>The adapter, and J2 for a short circuit</td>
 <td>Channel B is switched on but has no output: the adapter is off or overloaded, or the load is shorted</td>
 <td>Check the adapter and the load. The display shows the setting, D3 shows that the voltage is present</td>
@@ -2084,13 +2084,13 @@ explained in <a href="../leds/#fault-codes">Fault codes</a>.</p>
 <td>Channel B runs at its highest voltage, just below 30 V. Set a lower voltage to clear the code</td>
 </tr>
 <tr>
-<td>CH B LED (D3) on, display dark</td>
+<td>Channel B LED (D3) on, display dark</td>
 <td>That the program switches Channel B with the PinGoblin library</td>
 <td>The program drives EN_B directly, or uses an old library version</td>
 <td>Switch Channel B with the library's <code>enable()</code>, and install the current library (see <a href="../installation/">Installing the software</a>)</td>
 </tr>
 <tr>
-<td>Library runs, CH B LED (D3) stays off</td>
+<td>Library runs, Channel B LED (D3) stays off</td>
 <td>J3 pin 5 (EN_B) with a meter: the host's logic voltage while the program runs</td>
 <td>EN_B not wired, or the wrong pin number in the program</td>
 <td>Wire EN_B and pass its pin number to the library (<code>en_pin</code> in Python, the first argument of <code>LM5176PowerBoard</code> on an Arduino)</td>
@@ -2132,7 +2132,7 @@ explained in <a href="../leds/#fault-codes">Fault codes</a>.</p>
 <td>Disconnect the load and calibrate again with the meter on J2</td>
 </tr>
 <tr>
-<td>CH B LED flashes and the load restarts repeatedly</td>
+<td>Channel B LED (D3) flashes and the load restarts repeatedly</td>
 <td>Measure Channel B current</td>
 <td>Short circuit, or a load above 5.3–7.2 A</td>
 <td>Remove the short or reduce the load. Channel B restarts automatically</td>
@@ -2185,7 +2185,7 @@ running, then in a second window run:</p>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<p>Open <strong>File › Examples › PinGoblin LM5176 › Diagnose</strong>, set <code>ADDRESS</code> if the ADDR jumper is
+<p>Open <strong>File → Examples → PinGoblin_LM5176 → Diagnose</strong>, set <code>ADDRESS</code> if the ADDR jumper is
 bridged, and upload it. Open the Serial Monitor at 115200 baud with <strong>Newline</strong> line endings
 and follow the prompts.</p>
 </div>

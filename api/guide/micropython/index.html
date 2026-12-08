@@ -1971,7 +1971,7 @@
     <span class="k">try</span><span class="p">:</span>
         <span class="n">board</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span>
     <span class="k">except</span> <span class="n">LM5176Error</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Fault:"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Fault:"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>    <span class="c1"># e.g. Fault: E1: MCP4725 setpoint DAC (0x60) did not answer ...</span>
     <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
 

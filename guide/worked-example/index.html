@@ -2375,14 +2375,14 @@ Pi header, or join the wires with a small splice or breadboard.</p>
 <p>Only the SIG pins are used on the ADS1115 sensor headers: leave their GND and VDD pins unconnected.</p>
 <div class="admonition warning">
 <p class="admonition-title">3.3 V only</p>
-<p>Connect every VLOGIC and VDD pin to the Pi's <strong>3V3</strong> pins, never to 5V. The Pi is powered from the
-LM5176's J4: do not connect J4 to any VLOGIC or VDD pin.</p>
+<p>Connect every VLOGIC and VDD pin to the Pi's <strong>3V3</strong> pins, never to 5V or to J4. See
+<a href="../safety/">Important safety information</a>.</p>
 </div>
 <h2 id="software">Software<a class="headerlink" href="#software" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Plug in the 24 V adapter. The LM5176's 5V LED lights and the Pi starts.</li>
-<li>Enable I²C: run <code>sudo raspi-config</code>, choose <strong>Interface Options → I2C</strong>, and reboot.</li>
-<li>Check the I²C wiring: <code>i2cdetect -y 1</code> shows <strong>48</strong> (ADS1115) and <strong>60</strong> (LM5176).</li>
+<li>Plug in the 24 V adapter. The LM5176's Channel A LED (D2) lights and the Pi starts.</li>
+<li>Enable I²C and check the wiring as in <a href="../installation/">Installing the software</a>:
+   <code>i2cdetect -y 1</code> shows <strong>48</strong> (ADS1115) and <strong>60</strong> (LM5176).</li>
 <li>
 <p>Install the three libraries in a virtual environment (gpiozero comes from Raspberry Pi OS):</p>
 <div class="highlight"><pre><span></span><code>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>--system-site-packages<span class="w"> </span>~/motors
@@ -2419,22 +2419,25 @@ LM5176's J4: do not connect J4 to any VLOGIC or VDD pin.</p>
                     <span class="n">motor_names</span><span class="o">=</span><span class="p">(</span><span class="s2">"rear-left"</span><span class="p">,</span> <span class="s2">"rear-right"</span><span class="p">),</span>
                     <span class="n">motor_options</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">ramp_time</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">continuous_current</span><span class="o">=</span><span class="n">MOTOR_AMPS</span><span class="p">))</span>
 <span class="n">motors</span><span class="o">.</span><span class="n">start_monitor</span><span class="p">(</span><span class="n">on_fault</span><span class="o">=</span><span class="k">lambda</span> <span class="n">fault</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"Motor fault:"</span><span class="p">,</span> <span class="n">fault</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<span class="c1"># e.g. Motor fault: [stall] rear.rear-left: motor stalled (3.10 A for 0.5 s): check for a jam or too much load</span>
 
-<span class="c1"># 3. Keep both motors running, and report their currents every 5 s.</span>
+<span class="c1"># 3. Keep both motors running, and report their currents every second.</span>
 <span class="k">try</span><span class="p">:</span>
     <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">power</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span>                       <span class="c1"># checks the LM5176 and recovers from faults</span>
         <span class="k">except</span> <span class="n">LM5176Error</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
             <span class="nb">print</span><span class="p">(</span><span class="s2">"Power board:"</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="c1"># e.g. Power board: E1: MCP4725 setpoint DAC (0x60) did not answer ...</span>
         <span class="k">for</span> <span class="n">motor</span> <span class="ow">in</span> <span class="n">motors</span><span class="p">:</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="n">motor</span><span class="o">.</span><span class="n">is_running</span><span class="p">:</span>
                     <span class="n">motor</span><span class="o">.</span><span class="n">forward</span><span class="p">(</span><span class="n">SPEED_PC</span><span class="p">)</span>    <span class="c1"># start, or restart after a fault has cleared</span>
             <span class="k">except</span> <span class="n">MotorError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
                 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">motor</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                <span class="c1"># e.g. rear-left: [stall] rear.rear-left: motor stalled (3.10 A for 0.5 s): ...</span>
         <span class="n">currents</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">m</span><span class="o">.</span><span class="n">current</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="mi">0</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> A"</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">motors</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">currents</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">currents</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>      <span class="c1"># e.g. rear-left 1.12 A, rear-right 1.08 A</span>
         <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
     <span class="k">pass</span>
@@ -2453,32 +2456,14 @@ second. Press <strong>Ctrl+C</strong> to stop.</p>
 </li>
 </ol>
 <h2 id="fault-behaviour">Fault behaviour<a class="headerlink" href="#fault-behaviour" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Event</th>
-<th>What happens</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>A motor stalls</td>
-<td>The motor board library detects the stall from the ADS1115 reading and brakes that motor. The program tries to restart it every 5 s and reports the fault</td>
-</tr>
-<tr>
-<td>A motor draws more than <code>MOTOR_AMPS</code> for 5 s</td>
-<td>Reported as an overload, and the motor is stopped and restarted as above</td>
-</tr>
-<tr>
-<td>The LM5176's 3.3 V or I²C wires come loose</td>
-<td>Channel B switches off, which stops both motors. When the wires are reconnected, Channel B and the motors restart</td>
-</tr>
-<tr>
-<td>The program stops</td>
-<td>Both motors stop and Channel B switches off</td>
-</tr>
-</tbody>
-</table>
+<ul>
+<li><strong>A motor stalls or is overloaded:</strong> the motor board library stops that motor and reports the
+  fault. The program restarts it once the fault has cleared. See
+  <a href="https://pingoblin.github.io/DRV8874/api/guide/faults/">Faults</a> in the motor board manual.</li>
+<li><strong>The power board reports a fault:</strong> see <a href="../leds/#fault-codes">Fault codes</a>. An E fault switches
+  Channel B off, which stops both motors; they restart when Channel B comes back.</li>
+<li><strong>The program stops:</strong> both motors stop and Channel B switches off.</li>
+</ul>
 <h2 id="starting-at-boot">Starting at boot<a class="headerlink" href="#starting-at-boot" title="Permanent link">&para;</a></h2>
 <p>To run the program as a service, follow <a href="../../api/guide/service/">Running as a service</a>, with this
 <code>ExecStart</code> line (replace <code>pi</code> with your user name):</p>

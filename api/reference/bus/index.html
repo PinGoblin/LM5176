@@ -2333,7 +2333,7 @@
 <span class="k">try</span><span class="p">:</span>
     <span class="n">board</span><span class="o">.</span><span class="n">set_voltage</span><span class="p">(</span><span class="mf">12.0</span><span class="p">)</span>
 <span class="k">except</span> <span class="n">LM5176Error</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>          <span class="c1"># only on a fault, e.g. E1: MCP4725 setpoint DAC (0x60) did not answer ...</span>
 </code></pre></div>
 </details>
 
@@ -2417,8 +2417,9 @@ setting the host cannot use.</p>
 
 <span class="k">try</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">board</span><span class="o">.</span><span class="n">read_dac</span><span class="p">())</span>
+    <span class="c1"># DacStatus(code=2779, eeprom_code=2779, pd=0, eeprom_pd=0, ready=True, por=True)</span>
 <span class="k">except</span> <span class="n">BusError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>          <span class="c1"># only on a fault, e.g. MCP4725 setpoint DAC (0x60) did not answer ...</span>
 </code></pre></div>
 </details>
 
@@ -2465,6 +2466,9 @@ highest voltage (about 30–31 V).</p>
     <span class="n">board</span><span class="o">.</span><span class="n">enable</span><span class="p">()</span>
 <span class="k">except</span> <span class="n">DACNotFoundError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+    <span class="c1"># only on a fault, e.g. E1: MCP4725 setpoint DAC (0x60) did not answer during a read</span>
+    <span class="c1"># ([Errno 19] ENODEV): check that VLOGIC (J3 pin 2) is connected to the host's 3.3 V</span>
+    <span class="c1"># and that SDA and SCL (J3 pins 3 and 4) are wired</span>
 </code></pre></div>
 </details>
 
@@ -2508,7 +2512,7 @@ not finish within 100 ms. Channel B is switched off when this is raised.</p>
 <span class="k">try</span><span class="p">:</span>
     <span class="n">board</span><span class="o">.</span><span class="n">set_voltage</span><span class="p">(</span><span class="mf">12.0</span><span class="p">)</span>
 <span class="k">except</span> <span class="n">DACStateError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>          <span class="c1"># only on a fault, e.g. E2: MCP4725 read back code 4095 (power-down 0) ...</span>
 </code></pre></div>
 </details>
 
@@ -2552,7 +2556,7 @@ where you must create <code>machine.I2C</code> yourself.</p>
 <span class="k">try</span><span class="p">:</span>
     <span class="n">i2c</span> <span class="o">=</span> <span class="n">open_bus</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 <span class="k">except</span> <span class="n">NotSupported</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>          <span class="c1"># e.g. on MicroPython: PowerBoard() cannot open the I2C bus on MicroPython ...</span>
 </code></pre></div>
 </details>
 
@@ -2897,7 +2901,7 @@ permission: run as root or join the <code>i2c</code> group).</p>
 
 <details class="example" open>
   <summary>Example</summary>
-  <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">i2c</span><span class="o">.</span><span class="n">readfrom</span><span class="p">(</span><span class="mh">0x60</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+  <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">i2c</span><span class="o">.</span><span class="n">readfrom</span><span class="p">(</span><span class="mh">0x60</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>               <span class="c1"># b'\xc0\xad\xb0\n\xdb'</span>
 </code></pre></div>
 </details>
 

@@ -3534,6 +3534,9 @@ almost every board (99.7 %). These are the figures in the Channel B accuracy tab
 
 <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">leave_one_out</span><span class="p">([(</span><span class="mf">8.0</span><span class="p">,</span> <span class="mf">8.05</span><span class="p">),</span> <span class="p">(</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">20.45</span><span class="p">),</span> <span class="p">(</span><span class="mf">29.0</span><span class="p">,</span> <span class="mf">29.10</span><span class="p">)]):</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+<span class="c1"># LeaveOneOut(8.00 V: error -9.720 % (limit 3.333 %), R² 1.000000, slope 0.9611 (-3.89 %))</span>
+<span class="c1"># LeaveOneOut(20.00 V: error +1.850 % (limit 0.634 %), R² 1.000000, slope 1.0024 (+0.24 %))</span>
+<span class="c1"># LeaveOneOut(29.00 V: error -2.185 % (limit 0.749 %), R² 1.000000, slope 1.0333 (+3.33 %))</span>
 </code></pre></div>
 </details>
 
@@ -3654,7 +3657,7 @@ b. with 3 or more readings, the leave-one-out test (see
   <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pingoblin_lm5176.calibration</span><span class="w"> </span><span class="kn">import</span> <span class="n">screen</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">screen</span><span class="p">([(</span><span class="mf">8.0</span><span class="p">,</span> <span class="mf">8.05</span><span class="p">),</span> <span class="p">(</span><span class="mf">13.0</span><span class="p">,</span> <span class="mf">13.40</span><span class="p">),</span> <span class="p">(</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">20.07</span><span class="p">),</span> <span class="p">(</span><span class="mf">29.0</span><span class="p">,</span> <span class="mf">29.10</span><span class="p">)]))</span>
-<span class="c1"># [Flag(13.00 V: 13.400 V, clear outlier: ...)]</span>
+<span class="c1"># [Flag(13.00 V: 13.400 V, clear outlier: +2.61 % from the line through the others ...)]</span>
 </code></pre></div>
 </details>
 

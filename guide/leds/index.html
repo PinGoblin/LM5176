@@ -2050,13 +2050,13 @@
 </thead>
 <tbody>
 <tr>
-<td>D2 (5V)</td>
+<td>D2, Channel A (marked 5V1-ChA)</td>
 <td>Green</td>
 <td>5 V is present on J4 pin 2: normally Channel A, with the adapter connected. It also lights if the host's own supply feeds J4 pin 2</td>
 <td>No adapter (and no host supply on J4 pin 2), centre-negative adapter, or the fuse has opened</td>
 </tr>
 <tr>
-<td>D3 (CH B)</td>
+<td>D3, Channel B (marked ChB)</td>
 <td>Green</td>
 <td>Channel B has voltage on it. Brighter at higher voltages</td>
 <td>Channel B is off</td>
@@ -2087,9 +2087,8 @@ rounded to the nearest volt: for example <code>24</code> for 23.7 V, or <code>6<
 </tr>
 </tbody>
 </table>
-<p>The display shows the setting, and D3 shows that the voltage is present. If the display shows a
-number but D3 is off, Channel B is switched on but has no output: check the adapter and the load
-(see <a href="../troubleshooting/">Troubleshooting</a>).</p>
+<p>The display shows the setting, and D3 shows that the voltage is present. A number with D3 off
+means Channel B is switched on but has no output: see <a href="../troubleshooting/">Troubleshooting</a>.</p>
 <h2 id="fault-codes">Fault codes<a class="headerlink" href="#fault-codes" title="Permanent link">&para;</a></h2>
 <p>Faults have a two-character code: a letter followed by a digit. The libraries report the code with
 each fault message, and the display shows it.</p>
