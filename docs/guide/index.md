@@ -15,12 +15,16 @@ adapter voltage.
 
 - 5 A continuous on Channel B at any voltage from 6 V to 30 V (up to 150 W)
 - Host-set voltage, about 6.7 mV per step, remembered by the board for the next power-up
+- Calibrated accuracy of ±0.06 V with a multimeter and a guided routine
+- Two-digit display of the Channel B setting, with fault codes
+- Works with Raspberry Pi, Raspberry Pi Pico, ESP32 and Arduino, at 3.3 V or 5 V logic
 - Channel B restored at its last voltage when the program restarts, including after a power
   interruption, and restarted automatically after a short circuit
 - Current limit, short-circuit protection with automatic restart, and over-voltage protection
 - Ideal diodes on both outputs to prevent back-feed from the host and the load
 - Reverse polarity protection, surge suppressor and 15 A fuse on the input
-- Python and MicroPython library with the same interface on both, and an Arduino library
+- Python and MicroPython library with the same interface on both, and an Arduino library, with
+  calibration and diagnostic tools
 
 See [Features](features.md) for the full list.
 

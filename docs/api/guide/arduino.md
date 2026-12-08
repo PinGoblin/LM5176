@@ -78,6 +78,8 @@ To use a second bus, pass it to the constructor: `LM5176PowerBoard board(7, 3.3,
 |---|---|
 | Basic | Switches Channel B on at 12 V and prints its state, including any fault code, every second |
 | SerialControl | Sets the voltage and switches Channel B from the Serial Monitor |
+| Calibrate | Calibrates Channel B with a meter and prints the lines to paste into your sketch: see [Calibrating Channel B](../../guide/calibration.md) |
+| Diagnose | Checks the I²C connection and prints a report for PinGoblin support: see [Diagnostic report](../../guide/troubleshooting.md#diagnostic-report) |
 
 Open them from **File → Examples → PinGoblin_LM5176**. On an Uno, Basic uses about 10 kB of flash
 and 450 bytes of RAM.
