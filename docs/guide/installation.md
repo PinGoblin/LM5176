@@ -11,7 +11,11 @@ The board is controlled by a library on the host. Install the one for your host:
 The Python and MicroPython library is one code base. The Arduino library has the same functions;
 see [Programming concepts](../api/guide/concepts.md).
 
-Wire the board first: see [Connectors](connectors.md).
+The check at the end of each tab needs J3 connected to the host and the host running: see
+[Quick start](quick-start.md), steps 1 and 2. The board's setpoint DAC is powered from the host
+through VLOGIC (J3 pin 2), so the Raspberry Pi and MicroPython checks work with or without the
+adapter. The Arduino check switches Channel B on, so it needs the adapter plugged in and nothing
+connected to J2.
 
 === "Raspberry Pi"
 
@@ -75,8 +79,10 @@ Wire the board first: see [Connectors](connectors.md).
     1. Download [PinGoblin_LM5176-arduino.zip](../downloads/PinGoblin_LM5176-arduino.zip).
     2. In the Arduino IDE, choose **Sketch → Include Library → Add .ZIP Library…** and select the
        file.
-    3. Open **File → Examples → PinGoblin_LM5176 → Basic**, upload it, and open the Serial Monitor
-       at 115200 baud. It reports `Channel B on at 12.00 V`. If it reports that the setpoint DAC is
+    3. With the adapter plugged in and nothing connected to J2, open
+       **File → Examples → PinGoblin_LM5176 → Basic**, upload it, and open the Serial Monitor at
+       115200 baud. It reports `Channel B on at 12.00 V`, and the display shows `12`. Unplug the
+       adapter before connecting a load to J2. If it reports that the setpoint DAC is
        not answering, check VLOGIC (J3 pin 2) and SDA and SCL (J3 pins 3 and 4).
 
     The library works on 5 V and 3.3 V boards. Set its `vlogic` argument to the voltage on VLOGIC:

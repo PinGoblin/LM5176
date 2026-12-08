@@ -33,6 +33,13 @@ the Arduino from J4, measure its 5V pin, and pass the measured value. On an Uno 
 J4 before plugging in the USB cable: see
 [Powering the host from the board](../../guide/power.md#powering-the-host-from-the-board).
 
+A calibration made with one VLOGIC holds at another, as long as each sketch is given the VLOGIC
+measured in its own conditions. On an Uno or Mega, calibration runs on USB power (the Serial Monitor
+needs the USB cable, and J4 must then be disconnected): enter VLOGIC measured on USB in the
+Calibrate sketch, and VLOGIC measured on J4 in your own sketch. A computer's USB voltage can drift
+by a few hundredths of a volt while you calibrate, which adds up to about ±0.1 V at 6 V and less at
+higher settings. An Arduino Nano can stay on J4 with USB connected, which avoids this.
+
 ## Fault messages
 
 Faults are not exceptions on an Arduino. Each failing call returns `false` (or, for `poll()`, the

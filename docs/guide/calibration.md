@@ -9,7 +9,32 @@ add more readings, one at a time, to improve the accuracy. It is needed only onc
 
 - A digital multimeter on its DC volts range. The result can be no more accurate than the meter:
   use one accurate to ±(0.1 % + 2 digits) or better, reading to 0.01 V.
-- The board wired and working as in [Quick start](quick-start.md).
+- The board set up as in [Quick start](quick-start.md), steps 1 to 4: the host connected to J3 and
+  the software installed. The host sets each calibration voltage, so it stays connected to J3
+  throughout.
+- The adapter plugged in. Calibrate at the input voltage you normally use.
+- **Nothing connected to J2** except the meter.
+
+!!! warning "Calibration switches J2 on at up to 29 V"
+    Disconnect your load from J2 before calibrating. A load connected during calibration receives
+    every calibration voltage, up to 29 V.
+
+## Powering the host during calibration
+
+You type the meter readings on a computer, so the host needs its usual connection to it:
+
+| Host | During calibration |
+|---|---|
+| Raspberry Pi | No change: powered from J4 or from its own supply, as usual |
+| Raspberry Pi Pico, Arduino Nano | USB to the computer for Thonny or the Serial Monitor. J4 can stay connected |
+| Arduino Uno or Mega | **Disconnect J4 first**, then connect USB to the computer: these boards must not be powered from J4 and USB at the same time |
+| Other hosts | As for programming: if the host has no diode on its USB input, disconnect J4 before connecting USB |
+
+On a 5 V Arduino, the Channel B voltage scales with VLOGIC, which changes with the way the
+Arduino is powered. Measure VLOGIC (J3 pin 2 to J3 pin 1) while calibrating and enter it as
+`VLOGIC` in the Calibrate sketch. In your own sketch, enter VLOGIC measured the way the Arduino
+normally runs, for example from J4. The calibration then holds for both. See
+[Arduino notes](../api/guide/arduino.md#setpoint-accuracy-with-5-v-logic).
 
 ## How many readings
 
@@ -28,8 +53,10 @@ up to six readings in all.
 
 1. Stop any program that is using the board. On a Raspberry Pi running the supply as a service,
     stop the service first: `sudo systemctl stop lm5176-supply`.
-2. Disconnect the load from J2.
-3. Set the meter to DC volts and hold or clip its probes on J2: red on "+", black on "−".
+2. Unplug the adapter, disconnect the load from J2, and set up the host's power as in the table
+    above. Then plug the adapter back in.
+3. Set the meter to DC volts and connect it to J2: red on "+", black on "−". The probes can touch
+    the contacts inside the J2 socket, or the free ends of a spare XT30 lead plugged into J2.
 4. Run the calibration. It switches Channel B on at 8 V and asks for the meter reading. Wait until
     the reading is steady, then type it as shown on the meter, for example `8.04`, and press Enter.
     It does the same at 29 V, then saves the calibration.
@@ -74,7 +101,8 @@ up to six readings in all.
     reading again. Check the meter and type what it shows. A reading that comes back the same is
     used.
 7. When the calibration finishes, Channel B returns to its previous setting and on/off state.
-    Reconnect the load, and restart the service if you stopped it.
+8. Unplug the adapter, remove the meter, reconnect the load to J2 and, if you disconnected it,
+    J4. Plug the adapter back in, and restart the service if you stopped it.
 
 On a Raspberry Pi or Pico, the calibration is stored with the board's other settings and is used
 automatically every time a program starts. A second board, with its ADDR jumper bridged, has its
@@ -82,7 +110,8 @@ own calibration.
 
 ## Adding readings later
 
-To add readings to a saved calibration without taking the first ones again:
+Prepare the board as for calibrating (steps 1 to 3 above), then add readings to the saved
+calibration without taking the first ones again:
 
 === "Raspberry Pi"
 
@@ -102,8 +131,9 @@ To add readings to a saved calibration without taking the first ones again:
 
 ## Checking the result
 
-Set Channel B to a voltage your load uses, with the meter still on J2 and no load. The meter shows
-the setting within the figure in the table above.
+Before reconnecting the load, run your program (or the Quick start program) at the voltage your
+load uses, with the meter still on J2. The meter shows the setting within the figure in the table
+above.
 
 ## How readings are checked
 

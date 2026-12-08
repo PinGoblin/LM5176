@@ -1,7 +1,8 @@
 /*
  * PinGoblin LM5176: Basic
  *
- * Switches Channel B on at 12 V and checks the board every 2 seconds.
+ * Switches Channel B on at 12 V and checks the board every second. Run it with the adapter plugged
+ * in and nothing connected to J2, or with a load rated for 12 V.
  *
  * Wiring (Arduino Uno, Nano or Mega; 5 V logic):
  *   J3 pin 1 GND    -> GND
