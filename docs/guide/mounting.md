@@ -29,7 +29,7 @@ All dimensions are in millimetres, viewed from the top with the DC jack (J1) at 
 ## Cooling
 
 The board is cooled by free air; it has no fan or heatsink. At maximum output the hottest parts
-(the inductor and transistors near the centre of the board) can reach about 70 °C.
+(the converter ICs, inductors and transistors) can reach about 90 °C.
 
 - If the board will run at maximum output for extended periods, give it free airflow: leave space
   around the board, and in an enclosure provide ventilation openings above and beside the centre of
@@ -41,13 +41,14 @@ The board is cooled by free air; it has no fan or heatsink. At maximum output th
 A metal enclosure, or a plastic one with ventilation, is suitable.
 
 In a plastic enclosure, and particularly a 3D-printed one, use a material that withstands at least
-20 °C more than the board's maximum temperature at maximum output: that is, **at least 90 °C**.
+20 °C more than the board's maximum temperature at maximum output: that is, **at least 110 °C**.
 
 | 3D-printing material | Suitable |
 |---|---|
 | PLA | No: softens at about 55–60 °C |
 | PETG | No: softens at about 70–80 °C |
-| ABS, ASA | Yes |
-| Polycarbonate (PC), nylon (PA) | Yes |
+| ABS, ASA | No, unless the grade is rated for 110 °C or more: standard grades soften at about 90–100 °C |
+| Polycarbonate (PC) | Yes |
+| Nylon (PA) | Yes, for grades rated for 110 °C or more |
 
 Check the heat-deflection temperature in your filament's data sheet, since blends vary.

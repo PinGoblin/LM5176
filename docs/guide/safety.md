@@ -24,7 +24,7 @@ Read these before connecting power.
   become hot. Do not touch them during operation.
 - **Airflow and enclosures.** If the board will run at maximum output for long periods, give it free
   airflow. In a plastic enclosure, particularly a 3D-printed one, use a material rated for at least
-  90 °C. See [Mounting and enclosures](mounting.md).
+  110 °C. See [Mounting and enclosures](mounting.md).
 - **Mount the board on standoffs** of at least 4 mm, away from metal surfaces, using the four M2.5 holes.
 - **Do not use the board if it is damaged or wet, or if the fuse has opened.** A board that has lost
   power for no other apparent reason should be returned for repair or replacement.
