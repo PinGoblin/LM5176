@@ -56,10 +56,10 @@ def positions():
         ('DS', ((FP['DS1']['x'] + FP['DS2']['x']) / 2, FP['DS1']['y']), 'DS1, DS2  Display', 'Channel B setting', red, by(134)),
     ]
     right = [
-        ('D2', centre('D2'), 'D2  Channel A LED', 'Green: 5 V output on', green, by(77)),
-        ('J1', centre('J1'), 'J1  DC input', '5.5 × 2.1 mm jack, centre +', blue, by(92)),
-        ('J2', centre('J2'), 'J2  Channel B output', 'XT30 socket: 6–30 V, 5 A', blue, by(122)),
-        ('D3', centre('D3'), 'D3  Channel B LED', 'Green: Channel B has voltage', green, by(137)),
+        ('J1', centre('J1'), 'J1  DC input', '5.5 × 2.1 mm jack, centre +', blue, by(84)),
+        ('J2', centre('J2'), 'J2  Channel B output', 'XT30 socket: 6–30 V, 5 A', blue, by(116)),
+        ('D2', centre('D2'), 'D2  Channel A LED', 'Green: 5 V output on', green, by(128)),
+        ('D3', centre('D3'), 'D3  Channel B LED', 'Green: Channel B has voltage', green, by(138)),
     ]
     for _, xy, lab, desc, col, ty in left:
         callout(d, cam, xy, lab, desc, 'L', ty, col, (fb, fs), 16 * SS, K)

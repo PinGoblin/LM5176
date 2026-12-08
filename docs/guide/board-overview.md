@@ -14,8 +14,8 @@ The board is 69 × 65.5 mm. With the DC jack at the top:
 | J2 | Right edge, lower | XT30 socket: Channel B output to your load |
 | J3 | Left edge | 5-pin header to the host: I²C, EN_B and logic supply |
 | J4 | Left edge, below J3 | 2-pin header: Channel A 5.1 V output to power the host |
-| D2 | Top-right corner | Green LED: Channel A (5 V) is on |
-| D3 | Bottom edge, below J2 | Green LED: Channel B has voltage |
+| D2 | Bottom edge, below the display's right-hand side, marked 5V1-ChA | Green LED: Channel A (5 V) is on |
+| D3 | Bottom edge, right of D2, marked ChB | Green LED: Channel B has voltage |
 | DS1, DS2 | Bottom edge, left, marked "ChB Voltage Setpoint" | Two-digit display: the Channel B setting while Channel B is on |
 | ADDR | Upper left, above the J3 labels, marked JP1 | Solder jumper: I²C addresses 0x60 and 0x5A (open) or 0x61 and 0x5B (bridged) |
 | F1 | Below J1 | 15 A input fuse (soldered, not user-serviceable) |

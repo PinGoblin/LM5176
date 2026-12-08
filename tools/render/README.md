@@ -21,7 +21,7 @@ Copy the outputs to `docs/images/` as follows:
 | `pinout_power.png` | `pinout-power.png` |
 | `mechanical.png` | `mechanical.png` |
 
-`scene.json` here was extracted from PCB rev H (2026-12-08). Re-run `scene.py` after any layout change.
+`scene.json` here was extracted from PCB rev H with H49 (2026-12-08, 19:43 upload). Re-run `scene.py` after any layout change.
 
 `mechanical.py` reads the outline, the mounting holes and the connector positions from `scene.json`. The component heights in its `HEIGHTS` table are nominal body heights from the part data; update them if a part changes.
 
