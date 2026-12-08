@@ -1934,6 +1934,8 @@ suppressor and open the fuse. The fuse is not user-serviceable.</p>
 <li><strong>Never connect Channel B or the adapter to J3 or J4.</strong> J3 and J4 are for the host only.</li>
 <li><strong>Connect the XT30 lead before switching the supply on</strong>, and switch the supply off before
   unplugging it. Connecting to a live output can cause arcing at the contacts.</li>
+<li><strong>Calibration and the Arduino examples switch Channel B on.</strong> Calibration sets J2 to voltages up
+  to 29 V and the Basic example to 12 V: disconnect any load that is not rated for these first.</li>
 <li><strong>Setpoint tolerance.</strong> The Channel B output can differ from the setting by up to 0.8 V on a
   typical board, and by up to 1.7 V when every part tolerance adds up. If your load has a maximum
   voltage, keep the setting at least 1.7 V below it, or measure the output before connecting the

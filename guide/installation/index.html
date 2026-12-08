@@ -1949,7 +1949,11 @@
 </table>
 <p>The Python and MicroPython library is one code base. The Arduino library has the same functions;
 see <a href="../../api/guide/concepts/">Programming concepts</a>.</p>
-<p>Wire the board first: see <a href="../connectors/">Connectors</a>.</p>
+<p>The check at the end of each tab needs J3 connected to the host and the host running: see
+<a href="../quick-start/">Quick start</a>, steps 1 and 2. The board's setpoint DAC is powered from the host
+through VLOGIC (J3 pin 2), so the Raspberry Pi and MicroPython checks work with or without the
+adapter. The Arduino check switches Channel B on, so it needs the adapter plugged in and nothing
+connected to J2.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Raspberry Pi</label><label for="__tabbed_1_2">MicroPython (Pico, ESP32)</label><label for="__tabbed_1_3">Arduino</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2010,8 +2014,10 @@ mpremote<span class="w"> </span>cp<span class="w"> </span>-r<span class="w"> </s
 <li>Download <a href="../../downloads/PinGoblin_LM5176-arduino.zip">PinGoblin_LM5176-arduino.zip</a>.</li>
 <li>In the Arduino IDE, choose <strong>Sketch → Include Library → Add .ZIP Library…</strong> and select the
    file.</li>
-<li>Open <strong>File → Examples → PinGoblin_LM5176 → Basic</strong>, upload it, and open the Serial Monitor
-   at 115200 baud. It reports <code>Channel B on at 12.00 V</code>. If it reports that the setpoint DAC is
+<li>With the adapter plugged in and nothing connected to J2, open
+   <strong>File → Examples → PinGoblin_LM5176 → Basic</strong>, upload it, and open the Serial Monitor at
+   115200 baud. It reports <code>Channel B on at 12.00 V</code>, and the display shows <code>12</code>. Unplug the
+   adapter before connecting a load to J2. If it reports that the setpoint DAC is
    not answering, check VLOGIC (J3 pin 2) and SDA and SCL (J3 pins 3 and 4).</li>
 </ol>
 <p>The library works on 5 V and 3.3 V boards. Set its <code>vlogic</code> argument to the voltage on VLOGIC:

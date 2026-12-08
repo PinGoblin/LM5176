@@ -1920,11 +1920,12 @@
 
 
 <h1 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h1>
-<p>Wire the host and the load first, and connect the adapter last.</p>
+<p>Connect the host first and the load last, with the adapter unplugged whenever you connect or
+disconnect anything.</p>
 <ol>
 <li>
-<p>With everything unpowered, connect J3 to the host. Pin 1 (square pad) is the pin nearest the
-    bottom edge of the board:</p>
+<p>With the adapter unplugged and nothing connected to J2, connect J3 to the host. Pin 1 (square
+    pad) is the pin nearest the bottom edge of the board:</p>
 <p><img alt="Pinout of J3 and J4" src="../../images/pinout-headers.png" width="520" /></p>
 <table>
 <thead>
@@ -1974,15 +1975,28 @@
 </tr>
 </tbody>
 </table>
-<p>To power the host from the board as well, connect J4 pin 2 (5V) to its 5V input and J4 pin 1
-(GND) to GND: see <a href="../power/#powering-the-host-from-the-board">Powering the host from the board</a>.
-Other hosts are listed in <a href="../connectors/">Connectors</a>.</p>
+<p>Other hosts are listed in <a href="../connectors/">Connectors</a>.</p>
 </li>
 <li>
-<p>Connect J2 to your load with an XT30 lead: the "+" contact is positive.</p>
+<p>Power the host, either from the board or from its own USB supply:</p>
+<ul>
+<li><strong>From the board:</strong> connect J4 pin 2 (5V) to the host's 5V input and J4 pin 1 (GND) to GND.
+  The host starts when the adapter is plugged in.</li>
+<li><strong>From its own USB supply:</strong> leave J4 unconnected.</li>
+</ul>
+<p>On an Arduino Uno or Mega, use one or the other, never both: see
+<a href="../power/#powering-the-host-from-the-board">Powering the host from the board</a>.</p>
 </li>
-<li>Plug the 12 V or 24 V adapter into J1 and switch it on. The 5V LED (D2) lights. Channel B stays off.</li>
-<li>Install the library: see <a href="../installation/">Installing the software</a>.</li>
+<li>
+<p>Plug the 12 V or 24 V adapter into J1 and switch it on. The 5V LED (D2) lights. Channel B stays
+    off.</p>
+</li>
+<li>Install the software and check that the host finds the board: see
+    <a href="../installation/">Installing the software</a>.</li>
+<li><strong>Optional:</strong> calibrate Channel B now, while nothing is connected to J2: see
+    <a href="../calibration/">Calibrating Channel B</a>. Calibration switches J2 on at up to 29 V.</li>
+<li>Unplug the adapter, connect J2 to your load with an XT30 lead (the "+" contact is positive),
+    then plug the adapter back in.</li>
 <li>
 <p>Switch Channel B on at the voltage your load needs, for example 24 V. The CH B LED (D3) lights and the display shows the setting, for example <code>24</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Raspberry Pi</label><label for="__tabbed_1_2">MicroPython (Pico)</label><label for="__tabbed_1_3">Arduino</label></div>
@@ -2041,8 +2055,8 @@ Other hosts are listed in <a href="../connectors/">Connectors</a>.</p>
 <li><strong>MicroPython:</strong> save the program as <code>main.py</code> so it runs at power-up.</li>
 <li><strong>Arduino:</strong> the sketch runs at every power-up and reset.</li>
 </ul>
-<p>For a Channel B voltage accurate to about ±0.06 V, continue with
-<a href="../calibration/">Calibrating Channel B</a> (optional).</p>
+<p>To calibrate later, disconnect the load from J2 first, with the adapter unplugged: see
+<a href="../calibration/">Calibrating Channel B</a>.</p>
 
 
 
