@@ -7,7 +7,7 @@ The PinGoblin LM5176 power board runs from a 12 V or 24 V DC adapter (24 V 10 A 
 | Output | Voltage | Current | Connector | Control |
 |---|---|---|---|---|
 | Channel A | 5.1 V | 2 A continuous | J4 pin 2 | Always on while the supply is connected. Can power the host |
-| Channel B | 6–30 V, set by the host | 5 A continuous | XT30 (J2) | Voltage set over I²C, switched on and off with EN_B |
+| Channel B | 6–30 V, set by the host | 5 A continuous | Screw terminal (J2) | Voltage set over I²C, switched on and off with EN_B |
 
 Channel B is a general-purpose adjustable supply for motors, motor driver boards such as the
 PinGoblin DRV8874, LED lighting, pumps, solenoids and other DC loads. This site is the board's manual. The User Guide takes you from unpacking and installing the

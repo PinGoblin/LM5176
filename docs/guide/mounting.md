@@ -13,7 +13,7 @@ All dimensions are in millimetres, viewed from the top with the DC jack (J1) at 
 | Hole spacing | 62.0 mm (along the 69.0 mm side) × 58.5 mm (along the 65.5 mm side) |
 | Hole position | Centres 3.5 mm from each edge |
 | J1 DC jack | Plug enters from the top edge; jack centre 36.5 mm from the left edge |
-| J2 XT30 socket | Plug enters from the right-hand edge; socket centre 53.3 mm from the top edge (12.2 mm from the bottom edge) |
+| J2 screw terminal | Wires enter from the right-hand edge; terminal centre 53.3 mm from the top edge (12.2 mm from the bottom edge) |
 | Height above the board | 11.0 mm (DC jack); 10.5 mm (capacitors C2 and C29); 8.5 mm (header pins) |
 | Below the board | No parts. Through-hole leads up to 2.0 mm |
 | Overall depth | 14.6 mm |
@@ -24,7 +24,7 @@ All dimensions are in millimetres, viewed from the top with the DC jack (J1) at 
   clear the surface below.
 - The mounting holes are connected to the board's ground (GND).
 - Keep the underside away from metal surfaces and loose wires.
-- Leave room to plug and unplug the DC jack at the top edge and the XT30 plug at the right-hand edge.
+- Leave room to plug and unplug the DC jack at the top edge and for the Channel B wires at the right-hand edge.
 
 ## Cooling
 

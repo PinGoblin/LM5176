@@ -57,7 +57,7 @@ def positions():
     ]
     right = [
         ('J1', centre('J1'), 'J1  DC input', '5.5 × 2.1 mm jack, centre +', blue, by(84)),
-        ('J2', centre('J2'), 'J2  Channel B output', 'XT30 socket: 6–30 V, 5 A', blue, by(116)),
+        ('J2', centre('J2'), 'J2  Channel B output', 'Screw terminal: 6–30 V, 5 A', blue, by(116)),
         ('D2', centre('D2'), 'D2  Channel A LED', 'Green: 5 V output on', green, by(128)),
         ('D3', centre('D3'), 'D3  Channel B LED', 'Green: Channel B has voltage', green, by(138)),
     ]
@@ -127,7 +127,7 @@ def power():
     d = ImageDraw.Draw(img2)
     bx = cam2.proj(143.0, 0, 0)[0]; d.rectangle([0, 0, bx - 1, img2.size[1]], fill=WHITE)
     d.rectangle([0, 0, img2.size[0], cam2.proj(0, 118.0, 0)[1] - 1], fill=WHITE)
-    d.text((16 * SS, 14 * SS), 'J2   Channel B output (XT30 socket)', font=fh, fill=INK)
+    d.text((16 * SS, 14 * SS), 'J2   Channel B output (screw terminal)', font=fh, fill=INK)
     p1 = [p for p in FP['J2']['pads'] if p['num'] == '1'][0]; p2 = [p for p in FP['J2']['pads'] if p['num'] == '2'][0]
     rows = [('−  GND', 'Negative (ground)', blk, p1), ('+  VB', 'Positive: 6–30 V, up to 5 A, set by the host', red, p2)]
     for i, (name, desc, col, p) in enumerate(rows):

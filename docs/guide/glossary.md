@@ -15,4 +15,3 @@
 | Setpoint display | The two-digit display that shows the setpoint while Channel B is on |
 | TVS | Transient voltage suppressor: absorbs short voltage spikes on the input |
 | VLOGIC | The host's logic supply (3.3 V, or 5 V on a 5 V Arduino), connected to J3 pin 2 |
-| XT30 | A two-pin power connector, common on batteries and motor controllers |

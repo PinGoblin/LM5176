@@ -109,7 +109,7 @@
 ## Connections and mechanical
 
 - **5.5 × 2.1 mm DC jack** rated 10 A for the adapter.
-- **XT30 socket** for Channel B, rated for the full 5 A.
+- **5.08 mm screw terminal** for Channel B, rated for the full 5 A. Takes 18–12 AWG wire.
 - **5-pin 2.54 mm header** for the host: GND, logic supply, I²C and EN_B.
 - **2-pin 2.54 mm header** for Channel A, to power the host.
 - **69 × 65.5 mm, four-layer board** with four M2.5 mounting holes and a [mechanical drawing](mounting.md) for enclosure design.

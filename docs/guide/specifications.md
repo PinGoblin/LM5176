@@ -22,7 +22,7 @@
 | Boards per I²C bus | 2 |
 | Logic supply (VLOGIC) | Equal to the host's logic voltage: 3.3 V (Raspberry Pi, Pico, ESP32) or 5 V (5 V Arduino). Range 3.0–5.5 V. Current up to 25 mA with Channel B on (display at the default brightness) |
 | Compatible hosts | Raspberry Pi, Raspberry Pi Pico, ESP32, Arduino (5 V and 3.3 V), and other hosts with I²C |
-| Connectors | DC jack (input), XT30 socket (Channel B), 2.54 mm 5-pin header (host), 2.54 mm 2-pin header (Channel A) |
+| Connectors | DC jack (input), 5.08 mm screw terminal (Channel B, 18–12 AWG wire), 2.54 mm 5-pin header (host), 2.54 mm 2-pin header (Channel A) |
 | Board size | 69 × 65.5 mm, 1.6 mm thick, 4-layer |
 | Height | 11 mm above the board (DC jack and capacitors); through-hole leads up to 2 mm below; 14.6 mm overall |
 | Mounting | 4 × 2.7 mm holes for M2.5 screws, on a 62.0 × 58.5 mm rectangle, centres 3.5 mm from each edge. See [Mounting and enclosures](mounting.md) |

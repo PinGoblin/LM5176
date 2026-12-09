@@ -11,15 +11,15 @@ Read these before connecting power.
   or 3.3 V Arduino, and 5 V only for a 5 V Arduino (Uno, Nano, Mega). The I²C lines are pulled up
   to VLOGIC, so 5 V on VLOGIC can damage a 3.3 V host.
 - **Never connect Channel B or the adapter to J3 or J4.** J3 and J4 are for the host only.
-- **Connect the XT30 lead before switching the supply on**, and switch the supply off before
-  unplugging it. Connecting to a live output can cause arcing at the contacts.
+- **Connect the load wires to J2 before switching the supply on**, and switch the supply off before
+  disconnecting them. Connecting to a live output can cause arcing at the contacts.
 - **Calibration and the Arduino examples switch Channel B on.** Calibration sets J2 to voltages up
   to 29 V and the Basic example to 12 V: disconnect any load that is not rated for these first.
 - **Setpoint tolerance.** The Channel B output can differ from the setting by up to 0.8 V on a
   typical board, and by up to 1.7 V when every part tolerance adds up. If your load has a maximum
   voltage, keep the setting at least 1.7 V below it, or measure the output before connecting the
   load. See [Channel B accuracy](accuracy.md).
-- **Wire gauge.** Use 16–18 AWG wire for Channel B (5 A), as short as practical.
+- **Wire gauge.** Use 18 AWG (0.75 mm²) or thicker wire for Channel B (5 A), as short as practical.
 - **Hot surfaces.** At full load the inductor and transistors near the centre of the board can
   become hot. Do not touch them during operation.
 - **Airflow and enclosures.** If the board will run at maximum output for long periods, give it free

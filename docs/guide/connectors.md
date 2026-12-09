@@ -11,8 +11,12 @@ the top edge of the board. See [Powering the board](power.md).
 
 ## J2: Channel B output
 
-XT30 socket, 6–30 V at 5 A. The plug enters from the right-hand edge of the board. Connect your load with an XT30 lead, or to another PinGoblin board's
-XT30 input (for example the DRV8874 motor board).
+5.08 mm screw terminal, 6–30 V at 5 A. The wires enter from the right-hand edge of the board.
+
+- **Wire:** 18 AWG (0.75 mm²) minimum; the terminal takes up to 12 AWG (2.5 mm²). Strip about
+  6 mm and tighten the screw firmly.
+- **Another PinGoblin board:** connect J2 to that board's screw-terminal power input (for example
+  J2 VIN on the DRV8874 motor board), "+" to "+" and "−" to "−".
 
 | Contact | Signal |
 |---|---|

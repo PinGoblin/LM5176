@@ -15,7 +15,7 @@ stopped.
 | Raspberry Pi | Any model with the 40-pin header, Raspberry Pi OS |
 | 24 V 10 A adapter | 5.5 × 2.1 mm plug, centre positive |
 | Two 24 V DC motors | Up to 2 A each |
-| XT30 lead, male to female | 16 AWG, as short as practical. Joins the LM5176 to the motor board |
+| Two wires, red and black | 18 AWG (0.75 mm²) or thicker, as short as practical. Join the LM5176 to the motor board |
 | Jumper wires | Female-to-female, for the headers. 22 AWG or thicker for the 5 V and GND wires |
 | Two 100 nF ceramic capacitors | One across each motor's terminals, to reduce electrical noise |
 
@@ -25,7 +25,7 @@ Make every connection with the adapter unplugged.
 
 ### Power
 
-1. Connect the **LM5176 J2** (XT30 socket) to the **motor board J1** (XT30) with the XT30 lead.
+1. Connect the **LM5176 J2** to the **motor board J2 (VIN)** with the two wires: red from "+" to VIN+, black from "−" to GND.
 2. Connect the **rear-left** motor to the motor board's **J4 (motor A)**, and the **rear-right** motor
    to **J5 (motor B)**. Solder a 100 nF capacitor across each motor's own terminals, and twist each
    pair of motor wires together.

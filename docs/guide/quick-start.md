@@ -32,7 +32,7 @@ disconnect anything.
     [Installing the software](installation.md).
 5. **Optional:** calibrate Channel B now, while nothing is connected to J2: see
     [Calibrating Channel B](calibration.md). Calibration switches J2 on at up to 29 V.
-6. Unplug the adapter, connect J2 to your load with an XT30 lead (the "+" contact is positive),
+6. Unplug the adapter, connect your load to J2 with 18 AWG or thicker wire ("+" is positive),
     then plug the adapter back in.
 7. Switch Channel B on at the voltage your load needs, for example 24 V. The Channel B LED (D3) lights and the display shows the setting, for example `24`.
 

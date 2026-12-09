@@ -51,7 +51,7 @@ up to six readings in all.
     [Powering the host during calibration](#powering-the-host-during-calibration). Then plug the
     adapter back in.
 3. Set the meter to DC volts and connect it to J2: red on "+", black on "−". The probes can touch
-    the contacts inside the J2 socket, or the free ends of a spare XT30 lead plugged into J2.
+    the J2 terminal screws, or short wires clamped in J2.
 4. Run the calibration. It first asks you to confirm that only the meter is connected to J2 (type
     `Y`). It then switches Channel B on at 8 V and asks for the meter reading. Wait until
     the reading is steady, then type it as shown on the meter, for example `8.04`, and press Enter.
