@@ -122,7 +122,7 @@ def power():
     d.line([(sx + 47 * SS, yy), (sx + 80 * SS, yy)], fill=INK, width=2 * SS)
     d.text((sx + 86 * SS, yy - 15 * SS), '+', font=fb, fill=INK)
     panels.append(img)
-    # J2 panel: bottom-right corner around the XT30
+    # J2 panel: bottom-right corner around the screw terminal
     img2, cam2 = top_view(143.0, 164.0, 118.0, 140.5, K, 520 * SS, 130 * SS, 70 * SS, 40 * SS)
     d = ImageDraw.Draw(img2)
     bx = cam2.proj(143.0, 0, 0)[0]; d.rectangle([0, 0, bx - 1, img2.size[1]], fill=WHITE)
@@ -137,11 +137,11 @@ def power():
         d.line([(16 * SS + w, ty), (px - 0.4 * K, py)], fill=col, width=3 * SS)
         r = 0.75 * K; d.ellipse([px - r, py - r, px + r, py + r], outline=col, width=4 * SS)
         d.text((16 * SS, ty + 22 * SS), desc, font=fs, fill=GREY)
-    ax, ay = cam2.proj(164.0, 128.3, 0)
+    ax, ay = cam2.proj(164.0, (p1['y'] + p2['y']) / 2, 0)
     d.line([(ax + 10 * SS, ay), (ax + 60 * SS, ay)], fill=INK, width=3 * SS)
     d.polygon([(ax + 18 * SS, ay - 9 * SS), (ax + 18 * SS, ay + 9 * SS), (ax + 6 * SS, ay)], fill=INK)
-    d.text((ax + 12 * SS, ay + 14 * SS), 'Plug', font=fs, fill=GREY)
-    d.text((16 * SS, img2.size[1] - 30 * SS), 'The plug enters from the right-hand edge. The board is marked + and − beside the socket.',
+    d.text((ax + 12 * SS, ay + 14 * SS), 'Wires', font=fs, fill=GREY)
+    d.text((16 * SS, img2.size[1] - 30 * SS), 'The wires enter from the right-hand edge. The board is marked + and − beside the terminal.',
            font=fs, fill=GREY)
     panels.append(img2)
     W = max(p.size[0] for p in panels); H = sum(p.size[1] for p in panels) + 20 * SS

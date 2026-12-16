@@ -14,7 +14,7 @@ FONTB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
 BOARD_T = 1.6          # PCB thickness (stack-up 1.59 mm)
 HOLE_D = 2.7           # mounting holes, M2.5
-HEIGHTS = {'J1': 11.0, 'C2': 10.5, 'C29': 10.5, 'J3': 8.5, 'DS1': 6.1, 'L1': 6.0, 'J2': 5.4}
+HEIGHTS = {'J1': 11.0, 'C2': 10.5, 'C29': 10.5, 'J3': 8.5, 'DS1': 6.1, 'L1': 6.0, 'J2': 14.1}
 LEADS = 2.0            # through-hole leads trimmed to this length below the board
 
 xs = [p[0] for o in SC['outline'] for p in o]; ys = [p[1] for o in SC['outline'] for p in o]
@@ -147,7 +147,7 @@ def main():
     tot = top_h + BOARD_T + LEADS
     vd(sy - top_h * S, sy + (BOARD_T + LEADS) * S, xr + 280 * SS, '%.1f overall' % tot)
     d.text((gx0, sy + (BOARD_T + LEADS) * S + 24 * SS),
-           'Tallest parts: J1 DC jack %.1f, C2 and C29 capacitors %.1f, header pins %.1f above the board.' % (HEIGHTS['J1'], HEIGHTS['C2'], HEIGHTS['J3']),
+           'Tallest parts: J2 screw terminal %.1f, J1 DC jack %.1f, C2 and C29 capacitors %.1f, header pins %.1f above the board.' % (HEIGHTS['J2'], HEIGHTS['J1'], HEIGHTS['C2'], HEIGHTS['J3']),
            font=fs, fill=GREY)
     d.text((gx0, sy + (BOARD_T + LEADS) * S + 48 * SS),
            'No parts on the underside. Use standoffs of at least 4 mm to clear the through-hole leads.', font=fs, fill=GREY)

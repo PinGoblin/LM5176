@@ -391,6 +391,20 @@ def chip_top_tex(L, W, label='', px=40, col=(28, 28, 30), dot=True, text_col=(15
 
 
 # ---------------------------------------------------------------- build parts from footprints
+J2_H = 14.1   # KF128-5.08-2P-AA, height above board (JLCPCB listing)
+
+
+def terminal_top_tex(L, W, px=40):
+    """Top of a 2-pin 5.08 mm screw terminal: two slotted screw heads over the pins."""
+    img = Image.new('RGBA', (int(L * px), int(W * px)), (44, 160, 96, 255))
+    d = ImageDraw.Draw(img)
+    for u in (2.54, 7.62):
+        cx, cy, r = u * px, W * 0.5 * px, 1.75 * px
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(196, 198, 200, 255), outline=(120, 122, 124, 255), width=2)
+        d.line([(cx - r * 0.8, cy), (cx + r * 0.8, cy)], fill=(70, 70, 72, 255), width=int(0.35 * px))
+    return img
+
+
 def body_dims(fp):
     bb = fp['fab_bb'] or fp['crt_bb']
     if not bb:
@@ -441,12 +455,9 @@ def parts(display_text='24', leds_on=True):
         elif ref == 'J1':
             out.append(Box(cx, cy, R, L, W, 11.0, (24, 24, 26), top=chip_top_tex(L, W, '', col=(26, 26, 28), dot=False)))
         elif ref == 'J2':
-            # XT30 from its F.Fab outline: rear body over the pins, narrower shroud towards the board edge
-            # (the fab bounding box also takes in the corner arcs, which would overlap H4)
-            rear = (-3.15, -8.05, 8.15, -4.0); front = (-1.92, -14.05, 6.92, -8.05)
-            for bb_ in (rear, front):
-                ccx, ccy, LL, WW = oriented(fp, bb_)
-                out.append(Box(ccx, ccy, R, LL, WW, 5.4, (226, 186, 30), topcol=(232, 194, 40)))
+            # 2-pin 5.08 mm screw terminal (KF128) from its F.Fab outline; screw heads on top
+            ccx, ccy, LL, WW = oriented(fp, (-2.54, -5.2, 7.62, 4.6))
+            out.append(Box(ccx, ccy, R, LL, WW, J2_H, (40, 150, 90), top=terminal_top_tex(LL, WW)))
         elif ref == 'L1':
             out.append(Box(cx, cy, R, 13.6, 12.4, 6.0, (52, 54, 56), top=chip_top_tex(13.6, 12.4, '6R8', col=(58, 60, 62), dot=False, text_col=(190, 190, 190))))
         elif ref == 'L2':
