@@ -11,6 +11,7 @@ import contextlib
 import importlib.util
 import io
 import os
+import re
 import sys
 import unittest
 from unittest import mock
@@ -87,6 +88,23 @@ class PackagingTests(unittest.TestCase):
                 for n in names:
                     with self.subTest(module=m, imports=n):
                         self.assertIn(n.split(".")[0], MP_MODULE_IMPORTS)
+
+    def test_library_text_names_no_channel(self):
+        # The libraries and API pages serve every board variant: "output channel" and "enable pin",
+        # never the names printed on one board.
+        named = re.compile(r"\b(Channel|Ch) ?[A-Z]\b|\bEN_[A-Z]\b")
+        paths = [os.path.join(PKG, m + ".py") for m in MODULES]
+        for top in ("arduino/PinGoblin_LM5176", "docs/api", "examples"):
+            for folder, _, files in os.walk(os.path.join(helpers.ROOT, top)):
+                paths += [os.path.join(folder, f) for f in files if not f.endswith((".png", ".svg"))]
+        allowed = os.path.join(helpers.ROOT, "docs", "api", "index.md")    # says what the board markings are
+        for path in paths:
+            if path == allowed:
+                continue
+            with open(path, encoding="utf-8") as f:
+                for n, line in enumerate(f, 1):
+                    if named.search(line):
+                        self.fail("%s:%d names a channel: %s" % (os.path.relpath(path, helpers.ROOT), n, line.strip()))
 
     def test_no_annotations_or_fstrings(self):
         # Keeps the code portable to older MicroPython builds, matching the other PinGoblin libraries.

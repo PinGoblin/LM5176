@@ -1,6 +1,6 @@
-"""This module corrects the Channel B voltage from meter readings, for higher accuracy.
+"""This module corrects the output voltage from meter readings, for higher accuracy.
 
-Without calibration the output is within about ±0.8 V of the setting (see Channel B
+Without calibration the output is within about ±0.8 V of the setting (see output
 accuracy in the user guide). Calibration starts with two meter readings, at 8 V and 29 V,
 and fits a straight line through them. More readings can be added, one at a time, to improve
 the accuracy: the library then fits a curve (a least-squares quadratic) through all of them
@@ -52,7 +52,7 @@ MIN_GAP = 3.0
 
 RANGE_FACTOR = 1.2
 """A reading is asked for again if it is outside this multiple of the expected range at its
-setting (the range in the Channel B accuracy table, about its expected average)."""
+setting (the range in the output accuracy table, about its expected average)."""
 
 LOO_FACTOR = 0.5
 """Leave-one-out limit: a dropped reading is an outlier candidate when it departs from the line
@@ -69,7 +69,7 @@ METER_GAIN = 0.005
 
 CONFIRM_PROMPT = ("Only the meter may be connected to J2: calibration switches it on at up to 29 V. "
                   "Type Y when only the meter is connected: ")
-"""The question asked before Channel B is switched on."""
+"""The question asked before the output channel is switched on."""
 
 CONFIRM_TOLERANCE = 0.03
 """A repeated reading confirms the first if they differ by no more than this plus 0.1 % (V)."""
@@ -90,11 +90,11 @@ def _output(code, vlogic, p):
 
 
 def expected_range(setting, vlogic=3.3):
-    """Expected Channel B voltage at a setting on an uncalibrated board, with no load.
+    """Expected output voltage at a setting on an uncalibrated board, with no load.
 
     Every part at its typical value gives the average; each part's datasheet limit is taken
     as 3 standard deviations and combined by root-sum-square for the range, which holds
-    almost every board (99.7 %). These are the figures in the Channel B accuracy table.
+    almost every board (99.7 %). These are the figures in the output accuracy table.
 
     Args:
         setting: The setting (V), 6.0 to 30.0.
@@ -361,7 +361,7 @@ def screen(points, vlogic=3.3, confirmed=()):
 
 
 class Calibration:
-    """A fitted correction: the measured Channel B voltage as a function of the nominal one.
+    """A fitted correction: the measured output voltage as a function of the nominal one.
 
     A straight line through 2 readings; a least-squares quadratic through 3 to 6.
 
@@ -409,7 +409,7 @@ class Calibration:
             x += 0.25
 
     def measured(self, nominal):
-        """The Channel B voltage expected at a nominal (uncalibrated) setting (V)."""
+        """The output voltage expected at a nominal (uncalibrated) setting (V)."""
         t = (nominal - 18.0) / 12.0
         a, b, c = self._coef
         return a + t * (b + t * c)
@@ -462,7 +462,7 @@ def next_setting(settings):
 
 
 def run(board, points=None, add=False, read=None, write=print, settle_s=2.0):
-    """Calibrate Channel B interactively, with a meter on J2.
+    """Calibrate the output channel interactively, with a meter on J2.
 
     First asks for confirmation (`Y`) that only the meter is connected to J2, and stops,
     changing nothing, if it is not given. Then takes readings at 8 V and 29 V and saves a calibration, then offers to add readings (20 V,
@@ -470,7 +470,7 @@ def run(board, points=None, add=False, read=None, write=print, settle_s=2.0):
     is asked for again only if it is flagged by [`screen()`][pingoblin_lm5176.calibration.screen]:
     if the repeat matches the first reading it is confirmed and used; otherwise the repeat
     replaces it and is checked again. A reading still flagged after three tries is left out.
-    Channel B is left at its previous setting and on/off state.
+    The output channel is left at its previous setting and on/off state.
 
     Args:
         board: A [`PowerBoard`][pingoblin_lm5176.board.PowerBoard].
@@ -507,7 +507,7 @@ def run(board, points=None, add=False, read=None, write=print, settle_s=2.0):
         for x, y in old_cal.points:
             readings[x] = y
             confirmed.add(round(x, 2))
-    write("Channel B calibration. Disconnect the load from J2 and connect a meter (DC volts) to J2.")
+    write("Output channel calibration. Disconnect the load from J2 and connect a meter (DC volts) to J2.")
     if read(CONFIRM_PROMPT).strip().lower() not in ("y", "yes"):
         raise CalibrationError("calibration not started: disconnect everything except the meter from J2, then "
                                "run it again. Nothing was changed")
@@ -589,7 +589,7 @@ def run(board, points=None, add=False, read=None, write=print, settle_s=2.0):
                 settle_flags()
                 if len(readings) >= 2 and max(readings) - min(readings) >= MIN_SPAN:
                     cal = board.calibrate(sorted(readings.items()), check=False)
-                    write("Saved, %d readings: Channel B within about ±%.2f V." % (
+                    write("Saved, %d readings: the output is within about ±%.2f V." % (
                         len(readings), 0.09 if len(readings) == 2 else 0.06))
         if cal is None:
             raise CalibrationError("calibration rejected: too few readings could be used. Check that no load is "
@@ -616,11 +616,11 @@ def run(board, points=None, add=False, read=None, write=print, settle_s=2.0):
 def _main():
     import argparse
     from .board import PowerBoard
-    ap = argparse.ArgumentParser(description="Calibrate PinGoblin LM5176 Channel B with a meter on J2.")
+    ap = argparse.ArgumentParser(description="Calibrate the PinGoblin LM5176 output channel with a meter on J2.")
     ap.add_argument("--points", type=int, choices=range(2, MAX_POINTS + 1),
                     help="number of readings to take without asking (default: 2, then ask)")
     ap.add_argument("--add", action="store_true", help="add readings to the saved calibration")
-    ap.add_argument("--en-pin", type=int, default=17, help="GPIO wired to EN_B (default 17)")
+    ap.add_argument("--en-pin", type=int, default=17, help="GPIO wired to the board's enable pin (default 17)")
     ap.add_argument("--address", type=lambda s: int(s, 0), default=0x60, help="DAC address, 0x60 or 0x61")
     ap.add_argument("--clear", action="store_true", help="remove the saved calibration and exit")
     args = ap.parse_args()

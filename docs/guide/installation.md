@@ -81,7 +81,7 @@ connected to J2.
        file.
     3. With the adapter plugged in and nothing connected to J2, open
        **File → Examples → PinGoblin_LM5176 → Basic**, upload it, and open the Serial Monitor at
-       115200 baud. It reports `Channel B on at 12.00 V`, and the display shows `12`. Unplug the
+       115200 baud. It reports `Output channel on at 12.00 V`, and the display shows `12`. Unplug the
        adapter before connecting a load to J2. If it reports that the setpoint DAC is
        not answering, check VLOGIC (J3 pin 2) and SDA and SCL (J3 pins 3 and 4).
 

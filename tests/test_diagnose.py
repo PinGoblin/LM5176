@@ -126,7 +126,7 @@ class DiagnoseTests(unittest.TestCase):
         noisy.writeto = lambda a, b: writes.append(b)
         rep, text = quick(noisy, read_only=True)
         self.assertFalse(rep.ok)
-        self.assertIn("while Channel B was running", rep.findings[0][0])
+        self.assertIn("while the output channel was running", rep.findings[0][0])
         self.assertEqual(writes, [])                            # nothing written
 
 

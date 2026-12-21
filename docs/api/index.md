@@ -1,6 +1,6 @@
 # Programming the board
 
-Two libraries set and switch Channel B of the PinGoblin LM5176 power board, the 6–30 V, 5 A general-purpose
+Two libraries set and switch the output channel of the PinGoblin LM5176 power board, the 6–30 V, 5 A general-purpose
 supply. They have the same functions and behave the same way:
 
 | Library | Hosts | Installation |
@@ -15,10 +15,14 @@ The board has two chips on the I²C bus:
 
 | Chip | Function | Address |
 |---|---|---|
-| MCP4725 | 12-bit DAC that sets the Channel B voltage, with EEPROM for the power-up value | 0x60, or 0x61 with the ADDR jumper bridged |
-| AW9523B | Drives the setpoint display. Answers only while Channel B is on | 0x5A, or 0x5B with the ADDR jumper bridged |
+| MCP4725 | 12-bit DAC that sets the output voltage, with EEPROM for the power-up value | 0x60, or 0x61 with the ADDR jumper bridged |
+| AW9523B | Drives the setpoint display. Answers only while the output channel is on | 0x5A, or 0x5B with the ADDR jumper bridged |
 
-The LM5176 converter itself has no I²C connection. The host switches it on and off through EN_B
+These pages call the board's adjustable output the **output channel**, and the host connection that
+switches it the **enable pin**. The names printed on the board depend on the model: on the
+two-channel board they are ChB and EN_B.
+
+The LM5176 converter itself has no I²C connection. The host switches it on and off through the enable pin
 (J3 pin 5).
 
 ## Contents
@@ -28,10 +32,10 @@ Read these in order:
 1. [Programming concepts](guide/concepts.md): setpoint, switching, polling, saving and faults, with
    Python and Arduino code.
 2. Notes for your host:
-    - [Running as a service](guide/service.md): Raspberry Pi, keep Channel B on whenever the Pi runs.
+    - [Running as a service](guide/service.md): Raspberry Pi, keep the output channel on whenever the Pi runs.
     - [MicroPython notes](guide/micropython.md): Pico and ESP32.
     - [Arduino notes](guide/arduino.md): 5 V hosts, setpoint accuracy, custom I²C pins.
-3. [Channel B accuracy](../guide/accuracy.md): the measured Channel B voltage against the setting.
+3. [Output accuracy](../guide/accuracy.md): the measured output voltage against the setting.
 4. [Safety and limits](guide/safety.md): limits the libraries enforce.
 5. [Testing without hardware](guide/testing.md): the Python simulator.
 
@@ -39,6 +43,6 @@ Reference:
 
 - **Python and MicroPython:** [PowerBoard](reference/board.md), [MCP4725 DAC](reference/mcp4725.md),
   [Setpoint display](reference/display.md), [Calibration](reference/calibration.md),
-  [Diagnostic report](reference/diagnose.md), [EN_B pin](reference/pins.md),
+  [Diagnostic report](reference/diagnose.md), [Enable pin](reference/pins.md),
   [I²C bus and errors](reference/bus.md), [Simulator](reference/mock.md).
 - **Arduino:** [LM5176PowerBoard](reference/arduino.md).

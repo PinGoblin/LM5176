@@ -21,16 +21,16 @@ uses the Python code with an I²C object (see [MicroPython notes](micropython.md
 
 ## Setpoint
 
-The Channel B voltage is set by the MCP4725 DAC, which injects a current into the LM5176's feedback
+The output voltage is set by the MCP4725 DAC, which injects a current into the LM5176's feedback
 pin. The library converts volts to a DAC code using the nominal component values, writes it and
 reads it back. It accepts 6.0 V to 30.0 V; anything else is refused and changes nothing. Each DAC
 step is about 6.7 mV with 3.3 V logic and 10 mV with 5 V logic.
 
 The DAC is powered from VLOGIC, so the setpoint scales with it: tell the library the voltage on
 VLOGIC (`vlogic`, default 3.3 V in Python; the second constructor argument in Arduino). The setpoint
-is nominal: the real voltage also depends on part tolerances. See [Channel B accuracy](../../guide/accuracy.md).
+is nominal: the real voltage also depends on part tolerances. See [output accuracy](../../guide/accuracy.md).
 
-Set Channel B to the voltage your load needs. It can be changed at any time, with Channel B on or off.
+Set the output channel to the voltage your load needs. It can be changed at any time, with the output channel on or off.
 
 === "Python"
 
@@ -47,10 +47,10 @@ Set Channel B to the voltage your load needs. It can be changed at any time, wit
 ## Calibration
 
 Calibration replaces the nominal conversion with one fitted to meter readings of this board's
-Channel B: a straight line through 2 readings, a least-squares quadratic through 3 to 6. The
+output: a straight line through 2 readings, a least-squares quadratic through 3 to 6. The
 library then chooses the DAC code whose calibrated voltage is nearest the setting, and `setpoint`
 reports that calibrated voltage. The customer procedure is
-[Calibrating Channel B](../../guide/calibration.md).
+[Calibrating the output channel](../../guide/calibration.md).
 
 | | Python and MicroPython | Arduino |
 |---|---|---|
@@ -100,10 +100,10 @@ follows (in brackets: identified on its own):
 With 2 readings only the expected-range check applies, because there is nothing to compare a
 reading with: smaller errors cannot be told apart from the board's own tolerance.
 
-## Switching Channel B
+## Switching the output channel
 
-`enable()` drives EN_B high after checking that the DAC answers and holds a setpoint between 6 V
-and 30 V. `disable()` drives it low. The voltage can be changed while Channel B is on.
+`enable()` drives the enable pin high after checking that the DAC answers and holds a setpoint between 6 V
+and 30 V. `disable()` drives it low. The voltage can be changed while the output channel is on.
 
 A new board has no stored setpoint: pass a voltage to the first `enable()`, or call `set_voltage()`
 (`setVoltage()`) first.
@@ -111,12 +111,12 @@ A new board has no stored setpoint: pass a voltage to the first `enable()`, or c
 ## Setpoint display
 
 The libraries keep the board's two-digit display showing the setpoint, rounded to the nearest volt,
-whenever Channel B is on; your program needs no display code. The display driver is held in reset
-while EN_B is low, so the display is dark whenever Channel B is off, including when the program
-stops. Each time Channel B is switched on, the library sets the driver up again and shows the
+whenever the output channel is on; your program needs no display code. The display driver is held in reset
+while the enable pin is low, so the display is dark whenever the output channel is off, including when the program
+stops. Each time the output channel is switched on, the library sets the driver up again and shows the
 setpoint, and it updates the display on every change of setpoint.
 
-A display that stops answering never affects Channel B: `display_ok` (`displayOk()`) becomes
+A display that stops answering never affects the output channel: `display_ok` (`displayOk()`) becomes
 false, and `poll()` sets the display up again when it answers. A board without a display works
 the same way.
 
@@ -128,7 +128,7 @@ up to 22 mA at the default with `88` shown.
 Call `poll()` about once a second. It:
 
 1. reads the DAC and rewrites the setpoint if the DAC has lost it;
-2. switches Channel B off if the DAC stops responding, and back on when it responds again;
+2. switches the output channel off if the DAC stops responding, and back on when it responds again;
 3. updates the display: alternates a non-fatal fault code with the setpoint, one second each, and
    sets the display up again if it stopped answering;
 4. writes the setpoint to the DAC EEPROM when due.
@@ -137,15 +137,15 @@ Python returns a [`Status`][pingoblin_lm5176.board.Status]; Arduino returns the 
 
 ## Start-up
 
-The DAC loads its stored setpoint from EEPROM at power-up, so Channel B always comes back at its
+The DAC loads its stored setpoint from EEPROM at power-up, so the output channel always comes back at its
 last stored voltage. Whether it comes back **on** depends on the host:
 
 | Host | At start-up |
 |---|---|
-| Raspberry Pi, MicroPython | Creating a [`PowerBoard`][pingoblin_lm5176.board.PowerBoard] switches Channel B back on if it was on when the previous program stopped. The on/off state is kept in a file, one per board address: `~/.local/state/pingoblin-lm5176/state.json` on Linux (`/root/...` when run as root; `state-0x61.json` for a board at 0x61), `/pingoblin_lm5176.json` on MicroPython (`/pingoblin_lm5176-0x61.json` for 0x61). Pass `state_file=None` or `restore=False` to turn this off. `disable()` records "off" |
+| Raspberry Pi, MicroPython | Creating a [`PowerBoard`][pingoblin_lm5176.board.PowerBoard] switches the output channel back on if it was on when the previous program stopped. The on/off state is kept in a file, one per board address: `~/.local/state/pingoblin-lm5176/state.json` on Linux (`/root/...` when run as root; `state-0x61.json` for a board at 0x61), `/pingoblin_lm5176.json` on MicroPython (`/pingoblin_lm5176-0x61.json` for 0x61). Pass `state_file=None` or `restore=False` to turn this off. `disable()` records "off" |
 | Arduino | The sketch runs from `setup()` after every power-up and reset, so it calls `enable()` itself |
 
-Channel B is off while no program is running, because EN_B is only driven by a running program and
+The output channel is off while no program is running, because the enable pin is only driven by a running program and
 has a pull-down on the board.
 
 ## EEPROM writes
@@ -162,19 +162,19 @@ exception, and Arduino prints the message to the stream set with `setErrorStream
 clears automatically in `poll()` once the cause is removed, so the program continues to work
 without recovery code.
 
-| Code | Fault | Python exception | Arduino value | Cause | Channel B |
+| Code | Fault | Python exception | Arduino value | Cause | Output channel |
 |---|---|---|---|---|---|
 | `E1` | `DAC_NOT_FOUND` | [`DACNotFoundError`][pingoblin_lm5176.bus.DACNotFoundError] | `LM5176_DAC_NOT_FOUND` | VLOGIC, SDA or SCL not connected | Switched off; restored automatically when the DAC responds |
 | `E2` | `DAC_STATE` | [`DACStateError`][pingoblin_lm5176.bus.DACStateError] | `LM5176_DAC_STATE` | The DAC does not hold the setpoint and could not be rewritten | Switched off; restored automatically once the DAC holds the setpoint |
 | `A1` | `EEPROM_WRITE` | [`DACStateError`][pingoblin_lm5176.bus.DACStateError] | `LM5176_EEPROM_WRITE` | The setpoint could not be stored for the next power-up | Keeps running; retried every 10 minutes |
 | `A2` | `SETPOINT_LIMITED` | Warning (`RuntimeWarning`; printed on MicroPython) | `LM5176_SETPOINT_LIMITED` | A calibrated board was set above its highest voltage | Runs at its highest voltage; clears when a lower voltage is set |
-| — | Configuration | [`ConfigError`][pingoblin_lm5176.bus.ConfigError] | `LM5176_CONFIG` | A setpoint outside 6–30 V, a `vlogic` outside its range, a display brightness outside 0.5–5.0 mA, no EN_B pin, no setpoint on a new board, or calibration readings that were rejected | Unchanged |
+| — | Configuration | [`ConfigError`][pingoblin_lm5176.bus.ConfigError] | `LM5176_CONFIG` | A setpoint outside 6–30 V, a `vlogic` outside its range, a display brightness outside 0.5–5.0 mA, no enable pin, no setpoint on a new board, or calibration readings that were rejected | Unchanged |
 
-Codes are a letter and a digit. Codes starting with **E** switch Channel B off; the display is then
-dark, because it is switched off with Channel B. Codes starting with **A** leave Channel B running,
+Codes are a letter and a digit. Codes starting with **E** switch the output channel off; the display is then
+dark, because it is switched off with the output channel. Codes starting with **A** leave the output channel running,
 and the display alternates the code with the setpoint, one second each. Several **A** faults are
 shown in turn, each followed by the setpoint. See [Fault codes](../../guide/leds.md#fault-codes) in
 the user guide.
 
-Channel B is switched off when the DAC is lost because, without VLOGIC, the DAC output is 0 V,
-which sets Channel B to its highest voltage, about 30–31 V.
+The output channel is switched off when the DAC is lost because, without VLOGIC, the DAC output is 0 V,
+which sets the output channel to its highest voltage, about 30–31 V.

@@ -1,6 +1,6 @@
 # pingoblin_lm5176: PinGoblin LM5176 power board library for Python, MicroPython and Arduino
 
-`pingoblin_lm5176` sets and switches Channel B of the PinGoblin LM5176 power board: the 6–30 V, 5 A
+`pingoblin_lm5176` sets and switches the output channel of the PinGoblin LM5176 power board: the 6–30 V, 5 A
 general-purpose supply for motors, motor driver boards, LED lighting and other DC loads, and keeps the
 board's two-digit display showing the setting. The same code runs on a Raspberry Pi (Python 3.8 or
 later) and on MicroPython boards such as the Raspberry Pi Pico and ESP32.
@@ -38,8 +38,8 @@ its desktop tests run with `make -C arduino/test`.
 import time
 from pingoblin_lm5176 import PowerBoard
 
-board = PowerBoard(en_pin=17)       # Raspberry Pi: I2C bus 1, EN_B (J3 pin 5) on GPIO17
-board.enable(24.0)                  # Channel B on at 24 V
+board = PowerBoard(en_pin=17)       # Raspberry Pi: I2C bus 1, enable pin (J3 pin 5) on GPIO17
+board.enable(24.0)                  # Output channel on at 24 V
 while True:
     board.poll()                    # checks the DAC, recovers from faults
     time.sleep(1)
@@ -49,8 +49,8 @@ while True:
 
 | Script | What it does |
 |---|---|
-| `examples/pi_basic.py` | Switches Channel B on for a few seconds and prints its status. |
-| `examples/supply_service.py` | Keeps Channel B on and polls it: run as a service. |
+| `examples/pi_basic.py` | Switches the output channel on for a few seconds and prints its status. |
+| `examples/supply_service.py` | Keeps the output channel on and polls it: run as a service. |
 | `examples/micropython_main.py` | The same on a Raspberry Pi Pico. |
 
 The Raspberry Pi examples take `--mock` to run without hardware.

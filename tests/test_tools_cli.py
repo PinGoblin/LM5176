@@ -40,7 +40,7 @@ class CalibrationRunPaths(BoardTestCase):
         def read(prompt):
             if "Add a reading" in prompt:
                 return next(answers)
-            return "%.3f" % i2c.channel_b(pin)
+            return "%.3f" % i2c.output_voltage(pin)
         return read
 
     def test_add_prompt_rejects_bad_answers(self):
@@ -78,7 +78,7 @@ class CalibrationRunPaths(BoardTestCase):
 
         def read(prompt):
             n[0] += 1
-            return "%.3f" % (31.5 + n[0] * 0.1 if "29 V" in prompt else i2c.channel_b(pin))
+            return "%.3f" % (31.5 + n[0] * 0.1 if "29 V" in prompt else i2c.output_voltage(pin))
         with self.assertRaises(CalibrationError):
             run(b, read=yes(read), write=lambda s: None, settle_s=0)
         self.assertIsNone(b.calibration)

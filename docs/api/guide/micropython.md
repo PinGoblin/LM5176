@@ -2,8 +2,8 @@
 
 - Create `machine.I2C` yourself and pass it to [`PowerBoard`][pingoblin_lm5176.board.PowerBoard]:
   [`open_bus()`][pingoblin_lm5176.bus.open_bus] only works on Linux.
-- Pass the EN_B GPIO as a number (`en_pin=6`) or a `machine.Pin`.
-- The state file is `/pingoblin_lm5176.json` in flash. It is written only when Channel B is switched
+- Pass the enable GPIO as a number (`en_pin=6`) or a `machine.Pin`.
+- The state file is `/pingoblin_lm5176.json` in flash. It is written only when the output channel is switched
   on or off, not on every poll.
 - There is no automatic save at exit on MicroPython. Call
   [`close()`][pingoblin_lm5176.board.PowerBoard.close] before a planned stop, or rely on the

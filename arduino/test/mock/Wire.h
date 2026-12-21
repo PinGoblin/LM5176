@@ -15,11 +15,11 @@ struct SimMCP4725 {
   int writes = 0, eepromWrites = 0;
 };
 
-/* AW9523B setpoint display: answers only while its reset pin (EN_B) is high, and starts
+/* AW9523B setpoint display: answers only while its reset pin (the enable pin) is high, and starts
  * from its reset state each time the pin rises. */
 struct SimAW9523 {
   bool fitted = false;         /* the board has a display */
-  int rstPin = -1;             /* EN_B pin; -1 = never in reset */
+  int rstPin = -1;             /* enable pin; -1 = never in reset */
   bool wasOn = false;
   uint8_t regs[256];
   uint8_t ptr = 0;

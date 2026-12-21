@@ -1,6 +1,6 @@
 """This module checks the board's I²C connection and prints a report to send to PinGoblin support.
 
-It never switches Channel B on and never changes its voltage: it only reads the setpoint DAC
+It never switches the output channel on and never changes its voltage: it only reads the setpoint DAC
 and rewrites the code the DAC already holds. Stop any other program that is using the board
 before running it, or use `--read-only`, which writes nothing.
 
@@ -26,7 +26,7 @@ The report checks, in order:
    in a power-down mode.
 3. **Read-back:** for 30 seconds, the code the DAC holds is rewritten and read back ten times
    a second. Every mismatch and every failed transfer is counted. With `--read-only`, the DAC
-   is only read, so it can run while another program runs Channel B with the load.
+   is only read, so it can run while another program runs the output channel with the load.
 4. **Host:** on a Raspberry Pi, under-voltage, and whether the `lm5176-supply` service is
    running.
 """
@@ -45,8 +45,8 @@ INTERVAL_S = 0.1
 """Time between read-back checks (s)."""
 
 KNOWN_DEVICES = {
-    0x5A: "PinGoblin setpoint display (answers only while Channel B is on)",
-    0x5B: "PinGoblin setpoint display, ADDR bridged (answers only while Channel B is on)",
+    0x5A: "PinGoblin setpoint display (answers only while the output channel is on)",
+    0x5B: "PinGoblin setpoint display, ADDR bridged (answers only while the output channel is on)",
     0x60: "MCP4725 DAC (PinGoblin setpoint), Si5351 clock generator or ATECC608 crypto chip",
     0x61: "MCP4725 DAC (PinGoblin setpoint, ADDR bridged) or Si5351 clock generator",
     0x62: "MCP4725 DAC breakout",
@@ -131,7 +131,7 @@ def run(i2c=None, address=ADDRESS, read=None, write=print, duration_s=DURATION_S
         unplug: Ask the customer to unplug and replug the board for the address-conflict check.
         host_checks: Check the Raspberry Pi's under-voltage flags and the supply service.
         read_only: Never write to the DAC: only read it. Use this while another program is
-            running Channel B with the load, to catch faults that appear only under load. A read
+            running the output channel with the load, to catch faults that appear only under load. A read
             that differs from the reads either side of it counts as a glitch; a lasting change is
             the other program setting a new voltage.
         sleep: Function that waits a number of seconds.
@@ -156,7 +156,7 @@ def run(i2c=None, address=ADDRESS, read=None, write=print, duration_s=DURATION_S
         i2c = open_bus(bus)
     rep = Report()
     if read_only:
-        unplug = False                  # unplugging J3 would stop the program that is running Channel B
+        unplug = False                  # unplugging J3 would stop the program that is running the output channel
 
     def out(line=""):
         rep.lines.append(line)
@@ -247,12 +247,12 @@ def run(i2c=None, address=ADDRESS, read=None, write=print, duration_s=DURATION_S
             out("   %d reads: %d glitches, %d setpoint changes, %d failed transfers"
                 % (len(codes) + errors, glitches, max(0, changes), errors))
             if glitches or errors:
-                find("%d reads were corrupted or failed while Channel B was running" % (glitches + errors),
-                     "The I2C wires pick up noise from Channel B: keep them under 30 cm, twist each of SDA and SCL "
-                     "with a GND wire, route them away from the Channel B leads and the load, and connect J3 GND "
+                find("%d reads were corrupted or failed while the output channel was running" % (glitches + errors),
+                     "The I2C wires pick up noise from the output leads: keep them under 30 cm, twist each of SDA and SCL "
+                     "with a GND wire, route them away from the output leads and the load, and connect J3 GND "
                      "directly to the host")
         elif status is not None:
-            write("Step 2 of 2: read-back test, %g seconds. Channel B is not switched on." % duration_s)
+            write("Step 2 of 2: read-back test, %g seconds. The output channel is not switched on." % duration_s)
             code = status.code
             pd = status.pd
             buf = bytes((((pd & 3) << 4) | (code >> 8), code & 0xFF))   # fast write, same code and mode
@@ -283,7 +283,7 @@ def run(i2c=None, address=ADDRESS, read=None, write=print, duration_s=DURATION_S
                 else:
                     find("%.1f %% of transfers failed or read back wrong" % share,
                          "Keep the I2C wires under 30 cm, twist each of SDA and SCL with a GND wire, route them "
-                         "away from the Channel B leads, check the J3 connector, and power VLOGIC from the "
+                         "away from the output leads, check the J3 connector, and power VLOGIC from the "
                          "host's 3.3 V pin")
         else:
             out("   Skipped: the DAC does not answer")
@@ -303,7 +303,7 @@ def run(i2c=None, address=ADDRESS, read=None, write=print, duration_s=DURATION_S
                     flags = 0
                 if flags & 0x50001:
                     find("The Raspberry Pi has seen under-voltage",
-                         "Use the official Raspberry Pi supply or Channel A on J4; under-voltage can also "
+                         "Use the official Raspberry Pi supply, or the board's 5 V output if it has one; under-voltage can also "
                          "make VLOGIC dip")
             svc = _command(["systemctl", "is-active", "lm5176-supply"])
             if svc is not None:
@@ -344,7 +344,7 @@ def _main():
     ap.add_argument("--seconds", type=int, default=DURATION_S, help="length of the read-back test (default 30)")
     ap.add_argument("--no-unplug", action="store_true", help="skip the unplug step")
     ap.add_argument("--read-only", action="store_true",
-                    help="only read the DAC, for use while another program runs Channel B with the load")
+                    help="only read the DAC, for use while another program runs the output channel with the load")
     ap.add_argument("--save", metavar="FILE", default="pingoblin-report.txt",
                     help="also save the report to FILE (default pingoblin-report.txt)")
     args = ap.parse_args()

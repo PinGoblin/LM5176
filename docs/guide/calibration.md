@@ -85,7 +85,7 @@ up to six readings in all.
 
     === "Arduino"
 
-        Open **File → Examples → PinGoblin_LM5176 → Calibrate**, set `EN_B_PIN` and `VLOGIC` to the
+        Open **File → Examples → PinGoblin_LM5176 → Calibrate**, set `EN_PIN` and `VLOGIC` to the
         values in your own sketch, and upload it. Open the Serial Monitor at 115200 baud with
         **Newline** line endings and type each reading when asked. At the end the sketch prints
         three lines: paste them into your own sketch's `setup()`, after `board.begin()`.

@@ -55,7 +55,7 @@ class ConstructionTests(BoardTestCase):
         self.assertFalse(b.restored)
         self.assertLess(b.setpoint, V_MIN)
         self.assertEqual(en.history, [False])
-        self.assertEqual(i2c.channel_b(en), 0.0)
+        self.assertEqual(i2c.output_voltage(en), 0.0)
 
     def test_vlogic_guard(self):
         for v in (2.9, 5.0):
@@ -118,7 +118,7 @@ class EnableTests(BoardTestCase):
         b, i2c, en = self.make()
         b.enable(12.0)
         self.assertTrue(b.output_on and b.enabled)
-        self.assertAlmostEqual(i2c.channel_b(en), 12.0, delta=0.004)
+        self.assertAlmostEqual(i2c.output_voltage(en), 12.0, delta=0.004)
         with open(self.state) as f:
             self.assertEqual(json.load(f), {"enabled": True})
 
@@ -141,7 +141,7 @@ class EnableTests(BoardTestCase):
         b.enable(24.0)
         b.disable()
         self.assertFalse(en.level)
-        self.assertEqual(i2c.channel_b(en), 0.0)
+        self.assertEqual(i2c.output_voltage(en), 0.0)
         with open(self.state) as f:
             self.assertEqual(json.load(f), {"enabled": False})
 
@@ -182,7 +182,7 @@ class EnableTests(BoardTestCase):
         b.enable(12.0)
         got = b.set_voltage(29.0)
         self.assertAlmostEqual(got, 29.0, delta=0.004)
-        self.assertAlmostEqual(i2c.channel_b(en), got, places=6)
+        self.assertAlmostEqual(i2c.output_voltage(en), got, places=6)
         self.assertTrue(en.level)
 
     def test_set_voltage_out_of_range_changes_nothing(self):
@@ -329,7 +329,7 @@ class RestoreTests(BoardTestCase):
         self.assertFalse(en.level)
         b2, _, en2 = self.make(i2c)
         self.assertTrue(b2.restored and b2.enabled and en2.level)
-        self.assertAlmostEqual(i2c.channel_b(en2), 18.5, delta=0.004)
+        self.assertAlmostEqual(i2c.output_voltage(en2), 18.5, delta=0.004)
 
     def test_power_cycle_restores_from_eeprom(self):
         b, i2c, en = self.make()
@@ -338,7 +338,7 @@ class RestoreTests(BoardTestCase):
         i2c.dac.power_on()                       # board power cycled
         b2, _, en2 = self.make(i2c)
         self.assertTrue(en2.level)
-        self.assertAlmostEqual(i2c.channel_b(en2), 18.5, delta=0.004)
+        self.assertAlmostEqual(i2c.output_voltage(en2), 18.5, delta=0.004)
 
     def test_disabled_stays_off(self):
         b, i2c, en = self.make()
@@ -441,7 +441,7 @@ class PollTests(BoardTestCase):
         s = b.poll()
         self.assertIsNone(s.fault)
         self.assertTrue(en.level)
-        self.assertAlmostEqual(i2c.channel_b(en), 20.0, delta=0.004)
+        self.assertAlmostEqual(i2c.output_voltage(en), 20.0, delta=0.004)
 
     def test_recovery_does_not_switch_on_a_disabled_channel(self):
         b, i2c, en = self.make()

@@ -1,15 +1,15 @@
-"""This module drives the board's two-digit display, which shows the Channel B setpoint.
+"""This module drives the board's two-digit display, which shows the output setpoint.
 
 Most programs never use this module directly:
 [`PowerBoard`][pingoblin_lm5176.board.PowerBoard] finds the display and keeps it showing
-the setpoint, rounded to the nearest volt, whenever Channel B is on. While a fault that
-leaves Channel B running is active, the display alternates its two-character fault code
+the setpoint, rounded to the nearest volt, whenever the output channel is on. While a fault that
+leaves the output channel running is active, the display alternates its two-character fault code
 (a letter then a digit, for example `A1`) with the setpoint, one second each.
 
 The display is driven by an AW9523B LED driver (Awinic). Each segment has its own
 constant-current output, so there is no multiplexing and no flicker. The driver is held
-in reset while EN_B is low, so the display is dark whenever Channel B is off, including
-when the program stops. Each time Channel B is switched on the driver starts from its
+in reset while the enable pin is low, so the display is dark whenever the output channel is off, including
+when the program stops. Each time the output channel is switched on the driver starts from its
 reset state and the library sets it up again.
 
 | Item | Value |
@@ -151,7 +151,7 @@ class Display:
         from pingoblin_lm5176.display import Display
 
         d = Display(i2c)
-        if d.start():                                 # Channel B must be on
+        if d.start():                                 # The output channel must be on
             d.show(12.0)
         ```
     """
@@ -185,7 +185,7 @@ class Display:
     def present(self):
         """Check that the display driver answers with the right ID.
 
-        The driver answers only while Channel B is on (EN_B high).
+        The driver answers only while the output channel is on (the enable pin high).
 
         Returns:
             `True` if it answers.
@@ -201,10 +201,10 @@ class Display:
 
         Puts the 14 segment outputs in constant-current mode at zero current, sets the
         current range, then switches the display's power on. Called by
-        [`PowerBoard`][pingoblin_lm5176.board.PowerBoard] each time Channel B is switched on.
+        [`PowerBoard`][pingoblin_lm5176.board.PowerBoard] each time the output channel is switched on.
 
         Returns:
-            `True` if the driver answered; `False` if there is no display or Channel B is off.
+            `True` if the driver answered; `False` if there is no display or the output channel is off.
         """
         if not self.present():
             return False

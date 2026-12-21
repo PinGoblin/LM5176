@@ -1,27 +1,27 @@
 """This module exposes a high-level interface to the PinGoblin LM5176 power board.
 
 [`PowerBoard`][pingoblin_lm5176.board.PowerBoard] is the class most programs use. It sets
-the Channel B voltage through the MCP4725 DAC, switches Channel B with EN_B, and brings
-Channel B back at its last voltage when your program restarts.
+the output voltage through the MCP4725 DAC, switches the output channel with the enable pin, and brings
+the output channel back at its last voltage when your program restarts.
 
-Channel B is a general-purpose 6–30 V, 5 A supply. Set the voltage your load needs,
-switch Channel B on, and call
+The output channel is a general-purpose 6–30 V, 5 A supply. Set the voltage your load needs,
+switch the output channel on, and call
 [`poll()`][pingoblin_lm5176.board.PowerBoard.poll] about once a second.
 
 ## How the setpoint works
 
 The LM5176 regulates its feedback pin (FB) to 0.8 V. The DAC injects a current into FB
-through R15, so a higher DAC voltage gives a lower Channel B voltage:
+through R15, so a higher DAC voltage gives a lower output voltage:
 
 $$
-V_B = V_{REF} + R_{UP}\\left(\\frac{V_{REF}}{R_{DOWN}} + \\frac{V_{REF} - V_{DAC}}{R_{INJ}}\\right),
+V_{OUT} = V_{REF} + R_{UP}\\left(\\frac{V_{REF}}{R_{DOWN}} + \\frac{V_{REF} - V_{DAC}}{R_{INJ}}\\right),
 \\qquad V_{DAC} = \\frac{code}{4096}\\,V_{LOGIC}
 $$
 
 | Symbol | Part | Value |
 |---|---|---|
 | \\(V_{REF}\\) | LM5176 reference | 0.800 V (0.788–0.812 V) |
-| \\(R_{UP}\\) | R12, VB_INT to FB | 100 kΩ |
+| \\(R_{UP}\\) | R12, output to FB | 100 kΩ |
 | \\(R_{DOWN}\\) | R13 + R14, FB to GND | 3.3 kΩ + 150 Ω |
 | \\(R_{INJ}\\) | R15, DAC to FB | 12 kΩ |
 | \\(V_{LOGIC}\\) | Host 3.3 V on J3 pin 2 | 3.3 V |
@@ -42,7 +42,7 @@ from ._compat import MICROPYTHON, clamp, now_s, warn as _warn
 VREF = 0.800
 """LM5176 feedback reference (V), nominal. Datasheet range 0.788–0.812 V."""
 R_UP = 100000.0
-"""R12, Channel B output (VB_INT) to FB (Ω)."""
+"""R12, the output to FB (Ω)."""
 R_DOWN = 3450.0
 """R13 + R14, FB to GND (Ω): 3.3 kΩ + 150 Ω (H48). The top of the range, DAC code 0, is
 30.66 V nominal so that almost every board (99.8 %) reaches 30.0 V."""
@@ -50,10 +50,10 @@ R_INJ = 12000.0
 """R15, DAC output to FB (Ω)."""
 
 V_MIN = 6.0
-"""Lowest Channel B setpoint the library accepts (V)."""
+"""Lowest output setpoint the library accepts (V)."""
 V_MAX = 30.0
-"""Highest Channel B setpoint the library accepts (V), nominal. With worst-case part
-tolerances the output can be up to 31.7 V if the DAC fails or loses power (see the Channel B accuracy page)."""
+"""Highest output setpoint the library accepts (V), nominal. With worst-case part
+tolerances the output can be up to 31.7 V if the DAC fails or loses power (see the output accuracy page)."""
 VLOGIC_RANGE = (3.0, 3.6)
 """Accepted `vlogic` (V). This library runs on Raspberry Pi, Pico and ESP32, whose GPIO are 3.3 V
 only, so a higher setting is a wiring mistake. The board itself accepts 3.0–5.5 V: 5 V Arduino
@@ -62,11 +62,11 @@ EEPROM_INTERVAL_S = 600
 """Shortest time between two EEPROM writes (s). At 1 million write cycles this gives more
 than 19 years with the setpoint changing all the time."""
 CURRENT_LIMIT = (5.32, 7.20)
-"""Channel B output current limit (A), worst-case minimum and maximum. Rated 5 A continuous."""
+"""Output current limit (A), worst-case minimum and maximum. Rated 5 A continuous."""
 
 FAULT_CODES = {"DAC_NOT_FOUND": "E1", "DAC_STATE": "E2", "EEPROM_WRITE": "A1", "SETPOINT_LIMITED": "A2"}
 """Two-character code of each fault, as listed in the user manual. Codes starting with E switch
-Channel B off; codes starting with A leave it running and are shown on the display, alternating
+the output channel off; codes starting with A leave it running and are shown on the display, alternating
 with the setpoint."""
 DISPLAY_FRAME_S = 1.0
 """How long the display shows each item when it alternates a fault code and the setpoint (s)."""
@@ -76,14 +76,14 @@ _OFF_FAULTS = ("DAC_NOT_FOUND", "DAC_STATE")
 
 
 def voltage_for_code(code, vlogic=3.3):
-    """Channel B voltage that a DAC code gives, with nominal part values.
+    """Output voltage that a DAC code gives, with nominal part values.
 
     Args:
         code: DAC code, 0 to 4095.
         vlogic: The DAC supply, which is the host's VLOGIC (V).
 
     Returns:
-        Channel B voltage (V). Codes near 4095 give less than 6 V, below the range the
+        Output voltage (V). Codes near 4095 give less than 6 V, below the range the
         library will set.
 
     Example:
@@ -98,13 +98,13 @@ def voltage_for_code(code, vlogic=3.3):
 
 
 def code_for_voltage(volts, vlogic=3.3):
-    """DAC code for a Channel B voltage, with nominal part values.
+    """DAC code for an output voltage, with nominal part values.
 
     The code is rounded to the nearest step (about 6.7 mV), moving one step inwards at
     the ends so that it never gives a nominal voltage outside 6.0–30.0 V.
 
     Args:
-        volts: Channel B voltage (V), 6.0 to 30.0.
+        volts: Output voltage (V), 6.0 to 30.0.
         vlogic: The DAC supply, which is the host's VLOGIC (V).
 
     Returns:
@@ -122,7 +122,7 @@ def code_for_voltage(volts, vlogic=3.3):
     """
     volts = float(volts)
     if not (V_MIN - _TOL <= volts <= V_MAX + _TOL):
-        raise ConfigError("Channel B setpoint %.2f V is outside %.1f-%.1f V" % (volts, V_MIN, V_MAX))
+        raise ConfigError("Output setpoint %.2f V is outside %.1f-%.1f V" % (volts, V_MIN, V_MAX))
     vdac = VREF - R_INJ * ((volts - VREF) / R_UP - VREF / R_DOWN)
     code = int(clamp(round(vdac * 4096.0 / vlogic), 0, CODE_MAX))
     while code < CODE_MAX and voltage_for_code(code, vlogic) > V_MAX + _TOL:
@@ -133,7 +133,7 @@ def code_for_voltage(volts, vlogic=3.3):
 
 
 def default_state_file(address=ADDRESS):
-    """Where the library stores whether Channel B was on, so it can restore it at start-up.
+    """Where the library stores whether the output channel was on, so it can restore it at start-up.
 
     Each board address has its own file, so two boards on one host keep separate states.
 
@@ -193,15 +193,15 @@ class Status:
         time (float): Monotonic seconds.
         dac_ok (bool): The DAC answered and holds the setpoint at the last check.
         fault (str | None): The active fault, otherwise `None`. `"DAC_NOT_FOUND"` and
-            `"DAC_STATE"` hold Channel B off; `"EEPROM_WRITE"` (the setpoint could not be
+            `"DAC_STATE"` hold the output channel off; `"EEPROM_WRITE"` (the setpoint could not be
             stored for the next power-up) and `"SETPOINT_LIMITED"` (a calibrated board set
             above its highest voltage) leave it running.
-        enabled (bool): Channel B has been switched on with
+        enabled (bool): The output channel has been switched on with
             [`enable()`][pingoblin_lm5176.board.PowerBoard.enable].
-        output_on (bool): EN_B is high now. `False` while a fault holds Channel B off,
+        output_on (bool): The enable pin is high now. `False` while a fault holds the output channel off,
             even when `enabled` is `True`.
-        setpoint (float): Channel B setpoint (V), nominal.
-        saved_setpoint (float): Setpoint stored in the DAC EEPROM (V): Channel B's
+        setpoint (float): Output setpoint (V), nominal.
+        saved_setpoint (float): Setpoint stored in the DAC EEPROM (V): the output channel's
             voltage after the next power-up.
         eeprom_pending (bool): The setpoint has changed since the last EEPROM write. It
             is written when the 10-minute limit allows, or by
@@ -210,7 +210,7 @@ class Status:
         fault_code (str | None): The fault's two-character code (see
             [`FAULT_CODES`][pingoblin_lm5176.board.FAULT_CODES]), otherwise `None`.
         display_ok (bool | None): The setpoint display answered at its last update. `None`
-            until Channel B has been switched on once, or if the board has no display.
+            until the output channel has been switched on once, or if the board has no display.
 
     Example:
         ```python
@@ -257,20 +257,20 @@ class Status:
 
 
 class PowerBoard:
-    """Channel B of the PinGoblin LM5176 power board: a 6–30 V, 5 A supply set by the host.
+    """The output channel of the PinGoblin LM5176 power board: a 6–30 V, 5 A supply set by the host.
 
-    Creating the object checks that the DAC answers. With `restore=True`, if Channel B was
+    Creating the object checks that the DAC answers. With `restore=True`, if the output channel was
     on when your program last stopped, it is switched back on at its last voltage. Call
     [`poll()`][pingoblin_lm5176.board.PowerBoard.poll] about once a second: it checks the DAC,
     recovers from faults and writes the EEPROM when due.
 
-    Channel A (5.1 V) has no control: it is on whenever the 24 V supply is connected.
+    A fixed 5 V output, on boards that have one, has no control: it is on whenever the supply is connected.
 
-    The board's two-digit display shows the Channel B setpoint, rounded to the nearest volt,
-    while Channel B is on, and is dark while it is off. While a fault that leaves Channel B
+    The board's two-digit display shows the output setpoint, rounded to the nearest volt,
+    while the output channel is on, and is dark while it is off. While a fault that leaves the output channel
     running is active, the display alternates the fault code and the setpoint, one second
     each; call `poll()` about once a second for this. The library finds the display the first
-    time Channel B is switched on and updates it on every change; nothing else is needed. A
+    time the output channel is switched on and updates it on every change; nothing else is needed. A
     board without a display works the same way.
 
     The object is not thread-safe: use it from one thread.
@@ -278,16 +278,16 @@ class PowerBoard:
     Args:
         i2c: Object with `writeto()` and `readfrom()`. Defaults to `/dev/i2c-<bus>` on
             Linux; required on MicroPython.
-        en_pin: The host GPIO wired to EN_B (J3 pin 5): a GPIO number or a pin object
-            (see [EN_B pin](pins.md)). Without it Channel B cannot be switched on.
+        en_pin: The host GPIO wired to the board's enable pin (J3 pin 5): a GPIO number or a pin object
+            (see [Enable pin](pins.md)). Without it the output channel cannot be switched on.
         vlogic: The host's logic supply wired to VLOGIC (J3 pin 2), in volts. It powers the
             DAC, so it scales the setpoint. Must be 3.0–3.6 V: this library's hosts are 3.3 V.
         address: DAC I²C address: 0x60 with the ADDR jumper open (as supplied), 0x61 with it
             bridged for a second board on the same bus.
-        state_file: File that records whether Channel B is on. `"auto"` uses
+        state_file: File that records whether the output channel is on. `"auto"` uses
             [`default_state_file()`][pingoblin_lm5176.board.default_state_file]; `None`
             disables it, and with it the restore at start-up.
-        restore: Switch Channel B back on at start-up if it was on when the program last
+        restore: Switch the output channel back on at start-up if it was on when the program last
             stopped.
         eeprom_interval_s: Shortest time between EEPROM writes (s).
         bus: I²C bus number when `i2c` is not given (Linux only).
@@ -299,7 +299,7 @@ class PowerBoard:
     Raises:
         ConfigError: `vlogic` is outside 3.0–3.6 V, `en_pin` is invalid, or
             `display_brightness` is out of range.
-        DACNotFoundError: The DAC did not answer. Channel B stays off.
+        DACNotFoundError: The DAC did not answer. The output channel stays off.
         OSError: `i2c` was not given and `/dev/i2c-<bus>` cannot be opened.
 
     Attributes:
@@ -307,7 +307,7 @@ class PowerBoard:
         display (Display): The low-level display driver.
         vlogic (float): The `vlogic` setting.
         state_file (str | None): The state file in use.
-        restored (bool): Channel B was switched back on at start-up.
+        restored (bool): The output channel was switched back on at start-up.
         repaired (bool): The DAC was found in a power-down mode at start-up and was reset to
             normal mode. This should never happen; if it does, contact PinGoblin support.
 
@@ -315,10 +315,10 @@ class PowerBoard:
         ```python
         from pingoblin_lm5176 import PowerBoard
 
-        board = PowerBoard(en_pin=17)       # Raspberry Pi: I2C bus 1, EN_B on GPIO17
-        board.enable(12.0)                   # Channel B on at 12 V
+        board = PowerBoard(en_pin=17)       # Raspberry Pi: I2C bus 1, enable pin on GPIO17
+        board.enable(12.0)                   # Output channel on at 12 V
         board.set_voltage(18.5)
-        board.close()                        # Channel B off; on again at 18.5 V next start
+        board.close()                        # Output channel off; on again at 18.5 V next start
         ```
     """
 
@@ -351,7 +351,7 @@ class PowerBoard:
                     try:
                         self._cal = Calibration(self._state["calibration"])
                     except (ConfigError, TypeError, ValueError):
-                        _warn("The saved Channel B calibration in %s is damaged and is not used: "
+                        _warn("The saved output channel calibration in %s is damaged and is not used: "
                               "calibrate again" % self.state_file)
             elif calibration is not None:
                 self._cal = Calibration((voltage_for_code(code_for_voltage(x, vlogic), vlogic), y)
@@ -389,7 +389,7 @@ class PowerBoard:
     # ------------------------------------------------------------------ properties
     @property
     def setpoint(self):
-        """Channel B setpoint (V), as last written to the DAC. Reads no I²C.
+        """Output setpoint (V), as last written to the DAC. Reads no I²C.
 
         With a calibration, this is the calibrated voltage of the DAC code in use; without
         one, the nominal voltage.
@@ -406,7 +406,7 @@ class PowerBoard:
 
     @property
     def saved_setpoint(self):
-        """Setpoint stored in the DAC EEPROM (V), nominal: Channel B's voltage after the next power-up.
+        """Setpoint stored in the DAC EEPROM (V), nominal: the output channel's voltage after the next power-up.
 
         Example:
             ```python
@@ -428,7 +428,7 @@ class PowerBoard:
 
     @property
     def v_max(self):
-        """Highest Channel B voltage this board can reach (V): 30.0, or lower on a calibrated
+        """Highest output voltage this board can reach (V): 30.0, or lower on a calibrated
         board whose output tops out below 30 V.
 
         Example:
@@ -443,7 +443,7 @@ class PowerBoard:
     @property
     def enabled(self):
         """`True` once [`enable()`][pingoblin_lm5176.board.PowerBoard.enable] has been called
-        (or Channel B was restored at start-up), until
+        (or the output channel was restored at start-up), until
         [`disable()`][pingoblin_lm5176.board.PowerBoard.disable].
 
         Example:
@@ -455,7 +455,7 @@ class PowerBoard:
 
     @property
     def output_on(self):
-        """`True` while EN_B is high. A fault holds it low even while `enabled` is `True`.
+        """`True` while the enable pin is high. A fault holds it low even while `enabled` is `True`.
 
         Example:
             ```python
@@ -467,10 +467,10 @@ class PowerBoard:
     @property
     def display_ok(self):
         """`True` if the setpoint display answered at its last update, `False` if it did not,
-        `None` until Channel B has been switched on once or if the board has no display.
+        `None` until the output channel has been switched on once or if the board has no display.
 
         A display that stops answering is retried by
-        [`poll()`][pingoblin_lm5176.board.PowerBoard.poll]; Channel B is not affected.
+        [`poll()`][pingoblin_lm5176.board.PowerBoard.poll]; the output channel is not affected.
 
         Example:
             ```python
@@ -483,7 +483,7 @@ class PowerBoard:
     def fault_code(self):
         """The active fault's two-character code, or `None`.
 
-        | Code | Fault | Channel B | Display |
+        | Code | Fault | Output channel | Display |
         |---|---|---|---|
         | `E1` | `"DAC_NOT_FOUND"` | Off | Dark |
         | `E2` | `"DAC_STATE"` | Off | Dark |
@@ -501,7 +501,7 @@ class PowerBoard:
     def fault(self):
         """The active fault, or `None`.
 
-        | Fault | Cause | Channel B |
+        | Fault | Cause | Output channel |
         |---|---|---|
         | `"DAC_NOT_FOUND"` | The DAC does not answer: VLOGIC or I²C not connected | Held off |
         | `"DAC_STATE"` | The DAC does not hold the setpoint and rewriting it failed | Held off |
@@ -520,9 +520,9 @@ class PowerBoard:
 
     # ------------------------------------------------------------------ commands
     def set_voltage(self, volts, save=None):
-        """Set the Channel B voltage.
+        """Set the output voltage.
 
-        Works whether Channel B is on or off. The DAC is read back after every write.
+        Works whether the output channel is on or off. The DAC is read back after every write.
         The new value is stored in the DAC EEPROM straight away if the last EEPROM write
         was more than `eeprom_interval_s` ago; otherwise it is stored later by
         [`poll()`][pingoblin_lm5176.board.PowerBoard.poll],
@@ -530,20 +530,20 @@ class PowerBoard:
         [`close()`][pingoblin_lm5176.board.PowerBoard.close].
 
         Args:
-            volts: Channel B voltage (V), 6.0 to 30.0.
+            volts: Output voltage (V), 6.0 to 30.0.
             save: `True` to write the EEPROM now regardless of the interval, `False` to
                 leave it for later, `None` for the interval rule.
 
         Returns:
             The voltage set (V): the nearest DAC step to `volts`, within 7 mV. On a
-            calibrated board whose output tops out below `volts`, Channel B runs at its
+            calibrated board whose output tops out below `volts`, the output channel runs at its
             highest voltage, [`v_max`][pingoblin_lm5176.board.PowerBoard.v_max], and fault
             A2 is reported (warning, display) until a lower voltage is set.
 
         Raises:
             ConfigError: `volts` is outside 6.0–30.0 V.
-            DACNotFoundError: The DAC did not answer. Channel B is switched off.
-            DACStateError: The read-back did not match. Channel B is switched off.
+            DACNotFoundError: The DAC did not answer. The output channel is switched off.
+            DACStateError: The read-back did not match. The output channel is switched off.
 
         Example:
             ```python
@@ -562,12 +562,12 @@ class PowerBoard:
         elif save is None:
             self._maybe_save()
         if newly_limited:
-            _warn("A2: Channel B is set to %.2f V, but this board reaches %.2f V at most (calibrated): it runs "
+            _warn("A2: the output channel is set to %.2f V, but this board reaches %.2f V at most (calibrated): it runs "
                   "at %.2f V. Set %.2f V or less to clear this" % (float(volts), self.v_max, self.v_max, self.v_max))
         return self._volts(code)
 
     def calibrate(self, readings, check=True):
-        """Apply and save a calibration from meter readings of Channel B.
+        """Apply and save a calibration from meter readings of the output channel.
 
         Take the readings at J2, with no load, after
         [`clear_calibration()`][pingoblin_lm5176.board.PowerBoard.clear_calibration], at the
@@ -628,7 +628,7 @@ class PowerBoard:
         return cal
 
     def clear_calibration(self):
-        """Remove the calibration (and its saved copy): Channel B uses nominal part values again.
+        """Remove the calibration (and its saved copy): the output channel uses nominal part values again.
 
         The DAC code is not changed, so the output voltage does not change.
 
@@ -643,21 +643,21 @@ class PowerBoard:
         self._save_state(calibration=None)
 
     def enable(self, volts=None):
-        """Switch Channel B on, optionally setting its voltage first.
+        """Switch the output channel on, optionally setting its voltage first.
 
-        The DAC is checked before EN_B goes high: Channel B is never switched on with the
+        The DAC is checked before the enable pin goes high: the output channel is never switched on with the
         DAC missing, in a power-down mode or below 6 V. The on state is recorded in the
         state file so that it is restored when your program starts again.
 
         Args:
-            volts: Channel B voltage (V), 6.0 to 30.0. `None` keeps the present setpoint.
+            volts: Output voltage (V), 6.0 to 30.0. `None` keeps the present setpoint.
 
         Raises:
-            ConfigError: No EN_B pin was given, `volts` is out of range, or no setpoint
+            ConfigError: No enable pin was given, `volts` is out of range, or no setpoint
                 has been set on a new board (call
                 [`set_voltage()`][pingoblin_lm5176.board.PowerBoard.set_voltage] or pass `volts`).
-            DACNotFoundError: The DAC did not answer. Channel B stays off.
-            DACStateError: The DAC does not hold the setpoint. Channel B stays off.
+            DACNotFoundError: The DAC did not answer. The output channel stays off.
+            DACStateError: The DAC does not hold the setpoint. The output channel stays off.
 
         Example:
             ```python
@@ -666,12 +666,12 @@ class PowerBoard:
             ```
         """
         if self._en is None:
-            raise ConfigError("Channel B cannot be switched on: pass en_pin= the GPIO wired to EN_B (J3 pin 5)")
+            raise ConfigError("The output channel cannot be switched on: pass en_pin= the GPIO wired to J3 pin 5 (enable)")
         if volts is not None:
             self.set_voltage(volts)
         s = self._verify()
         if not self._code_ok(s.code):
-            raise ConfigError("No Channel B voltage has been set on this board: call set_voltage() first, "
+            raise ConfigError("No output voltage has been set on this board: call set_voltage() first, "
                               "or enable(volts)")
         self._switch(True)
         self._want_on = True
@@ -679,7 +679,7 @@ class PowerBoard:
         self._store_enabled(True)
 
     def disable(self):
-        """Switch Channel B off and record that it is off, so it stays off at the next start.
+        """Switch the output channel off and record that it is off, so it stays off at the next start.
 
         Example:
             ```python
@@ -696,10 +696,10 @@ class PowerBoard:
         Call about once a second.
 
         If the DAC stops answering (for example VLOGIC is disconnected) or no longer holds
-        the setpoint, Channel B is switched off at once and the fault is raised **once**.
+        the setpoint, the output channel is switched off at once and the fault is raised **once**.
         A single failed read is retried before it counts.
         Later calls return the status with `fault` set and do not raise again. When the
-        cause has gone, the setpoint is rewritten and, if Channel B was enabled, it is
+        cause has gone, the setpoint is rewritten and, if the output channel was enabled, it is
         switched back on. No action is required from the program.
 
         Returns:
@@ -708,7 +708,7 @@ class PowerBoard:
         Raises:
             DACNotFoundError: The DAC has just stopped answering.
             DACStateError: The DAC has just been found not holding the setpoint and
-                rewriting it failed, or an EEPROM write has just failed (Channel B keeps
+                rewriting it failed, or an EEPROM write has just failed (the output channel keeps
                 running in that case).
 
         Example:
@@ -726,14 +726,14 @@ class PowerBoard:
         except DACNotFoundError as e:
             self._hold_off("DAC_NOT_FOUND")
             if prev != "DAC_NOT_FOUND":
-                raise DACNotFoundError("E1: %s. Channel B is switched off and restarts automatically when the DAC "
+                raise DACNotFoundError("E1: %s. The output channel is switched off and restarts automatically when the DAC "
                                        "responds again" % e)
             return self.status()
         except DACStateError as e:
             self._hold_off("DAC_STATE")
             if prev != "DAC_STATE":
                 raise DACStateError("E2: %s. Check for another I2C device at the board's address and keep the I2C "
-                                    "wires short and away from the Channel B leads (see Troubleshooting). Channel B "
+                                    "wires short and away from the output leads (see Troubleshooting). The output channel "
                                     "restarts automatically when the DAC holds the setpoint again" % e)
             return self.status()
         if self._want_on and self._en is not None and not self._en.level:
@@ -749,7 +749,7 @@ class PowerBoard:
             self._last_save = now_s()           # retry after the interval, not on every poll
             self._fault = "EEPROM_WRITE"
             if prev != "EEPROM_WRITE":
-                raise DACStateError("A1: %s. Channel B keeps running at the setpoint, but may start at an older "
+                raise DACStateError("A1: %s. The output channel keeps running at the setpoint, but may start at an older "
                                     "voltage after the next power-up; the write is retried in %d s"
                                     % (e, self.eeprom_interval_s))
         finally:
@@ -802,7 +802,7 @@ class PowerBoard:
             `True` if the EEPROM was written, `False` if it already held the setpoint.
 
         Raises:
-            DACNotFoundError: The DAC did not answer. Channel B is switched off.
+            DACNotFoundError: The DAC did not answer. The output channel is switched off.
             DACStateError: The EEPROM write did not finish or did not read back.
 
         Example:
@@ -825,15 +825,15 @@ class PowerBoard:
         return True
 
     def close(self):
-        """Store the setpoint, switch Channel B off and release EN_B and the bus.
+        """Store the setpoint, switch the output channel off and release the enable pin and the bus.
 
-        Channel B's on state is kept in the state file, so it is restored at its last
+        The output channel's on state is kept in the state file, so it is restored at its last
         voltage the next time a program creates a `PowerBoard`. Use
         [`disable()`][pingoblin_lm5176.board.PowerBoard.disable] first to keep it off. Safe
         to call more than once; called automatically at program exit on a Raspberry Pi.
 
         Raises:
-            DACNotFoundError: The setpoint could not be stored. EN_B and the bus are still
+            DACNotFoundError: The setpoint could not be stored. The enable pin and the bus are still
                 released.
 
         Example:
@@ -867,7 +867,7 @@ class PowerBoard:
         was_on = self._en.level
         self._en.set(on)
         if not on:
-            self._display_ok = False            # EN_B low holds the display driver in reset
+            self._display_ok = False            # a low enable pin holds the display driver in reset
         elif not was_on:
             self._start_display()
 
@@ -877,7 +877,7 @@ class PowerBoard:
     def _display_frames(self):
         """What the display cycles through: fault codes (str) and the setpoint (None).
 
-        Fatal faults (Channel B off) are shown on their own, in turn. Otherwise each non-fatal
+        Fatal faults (output channel off) are shown on their own, in turn. Otherwise each non-fatal
         code is followed by the setpoint: A1, setpoint, A2, setpoint, ...
         """
         faults = self._active_faults()
@@ -908,7 +908,7 @@ class PowerBoard:
         self._refresh_display()
 
     def _start_display(self):
-        """Set the display up after EN_B rises (the driver leaves reset) and show the first item."""
+        """Set the display up after the enable pin rises (the driver leaves reset) and show the first item."""
         self._frame, self._frame_t = 0, now_s()
         ok = self.display.start()
         if ok:
@@ -932,11 +932,11 @@ class PowerBoard:
             _write_state(self.state_file, self._state)
 
     def _code_ok(self, code):
-        """True if a DAC code gives a Channel B voltage within 6-30 V (calibrated if there is a calibration)."""
+        """True if a DAC code gives an output voltage within 6-30 V (calibrated if there is a calibration)."""
         return V_MIN - 0.01 <= self._volts(code) <= V_MAX + 0.01
 
     def _volts(self, code):
-        """Channel B voltage of a DAC code: calibrated if there is a calibration."""
+        """Output voltage of a DAC code: calibrated if there is a calibration."""
         v = voltage_for_code(code, self.vlogic)
         return self._cal.measured(v) if self._cal is not None else v
 
@@ -946,7 +946,7 @@ class PowerBoard:
             return code_for_voltage(volts, self.vlogic), False
         volts = float(volts)
         if not (V_MIN - _TOL <= volts <= V_MAX + _TOL):
-            raise ConfigError("Channel B setpoint %.2f V is outside %.1f-%.1f V" % (volts, V_MIN, V_MAX))
+            raise ConfigError("Output setpoint %.2f V is outside %.1f-%.1f V" % (volts, V_MIN, V_MAX))
         top = self._volts(0)
         if volts > top + 0.005:
             return 0, True
@@ -974,7 +974,7 @@ class PowerBoard:
             raise DACNotFoundError("E1: %s" % e)
         if s.powered_down or s.code != self._code:
             self._hold_off("DAC_STATE")
-            raise DACStateError("E2: MCP4725 holds code %d (power-down %d), expected %d: Channel B switched off"
+            raise DACStateError("E2: MCP4725 holds code %d (power-down %d), expected %d: output channel switched off"
                                 % (s.code, s.pd, self._code))
         return s
 
@@ -987,7 +987,7 @@ class PowerBoard:
             raise DACNotFoundError("E1: %s" % e)
         if s.code != code or s.pd != 0:
             self._hold_off("DAC_STATE")
-            raise DACStateError("E2: MCP4725 read back code %d (power-down %d) after writing %d: Channel B switched off"
+            raise DACStateError("E2: MCP4725 read back code %d (power-down %d) after writing %d: output channel switched off"
                                 % (s.code, s.pd, code))
         self._code = code
         self._saved_code = s.eeprom_code
@@ -1000,7 +1000,7 @@ class PowerBoard:
         return False
 
     def _hold_off(self, fault):
-        """Switch EN_B off and record the fault. Channel B is restored in poll() once the cause is removed."""
+        """Drive the enable pin low and record the fault. The output channel is restored in poll() once the cause is removed."""
         self._switch(False)
         self._fault = fault
 

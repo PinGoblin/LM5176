@@ -1,10 +1,10 @@
 /*
  * PinGoblin LM5176 power board: Arduino library.
  *
- * Channel B (6-30 V, 5 A) is set by the board's MCP4725 DAC (I2C address 0x60) and
- * switched by EN_B. This library converts volts to DAC codes, checks every write,
+ * The output channel (6-30 V, 5 A) is set by the board's MCP4725 DAC (I2C address 0x60) and
+ * switched by the enable pin. This library converts volts to DAC codes, checks every write,
  * limits EEPROM wear and recovers from faults by itself. It also keeps the board's two-digit
- * display (AW9523B, I2C address 0x5A) showing the setpoint while Channel B is on.
+ * display (AW9523B, I2C address 0x5A) showing the setpoint while the output channel is on.
  *
  * Documentation: https://pingoblin.github.io/LM5176/api/reference/arduino/
  * MIT licence. Copyright (c) 2026 PinGoblin.
@@ -32,9 +32,9 @@
 
 enum LM5176Fault : uint8_t {
   LM5176_OK = 0,             /* no fault */
-  LM5176_DAC_NOT_FOUND = 1,  /* the DAC does not answer: Channel B held off */
-  LM5176_DAC_STATE = 2,      /* the DAC does not hold the setpoint: Channel B held off */
-  LM5176_EEPROM_WRITE = 3,   /* the setpoint could not be stored for the next power-up: Channel B keeps running */
+  LM5176_DAC_NOT_FOUND = 1,  /* the DAC does not answer: output channel held off */
+  LM5176_DAC_STATE = 2,      /* the DAC does not hold the setpoint: output channel held off */
+  LM5176_EEPROM_WRITE = 3,   /* the setpoint could not be stored for the next power-up: the output channel keeps running */
   LM5176_CONFIG = 4,         /* a call was given a value it cannot use; nothing was changed */
   LM5176_SETPOINT_LIMITED = 5 /* calibrated board set above its highest voltage: runs at that voltage */
 };
@@ -60,7 +60,7 @@ struct LM5176DacStatus {
 class LM5176PowerBoard {
  public:
   static constexpr float VREF = 0.800f;      /* LM5176 feedback reference (V), nominal */
-  static constexpr float R_UP = 100000.0f;   /* R12, Channel B to FB (ohm) */
+  static constexpr float R_UP = 100000.0f;   /* R12, output to FB (ohm) */
   static constexpr float R_DOWN = 3450.0f;   /* R13 + R14, FB to GND (ohm): 3.3 k + 150 (H48) */
   static constexpr float R_INJ = 12000.0f;   /* R15, DAC to FB (ohm) */
   static constexpr float V_MIN = 6.0f;       /* lowest setpoint accepted (V) */
@@ -78,7 +78,7 @@ class LM5176PowerBoard {
   static constexpr uint8_t DISPLAY_ADDRESS = 0x5A;  /* setpoint display: 0x5A, or 0x5B with ADDR bridged */
 
   /**
-   * enPin:   the Arduino pin wired to EN_B (J3 pin 5), or -1 if not wired (Channel B then cannot be switched on).
+   * enPin:   the Arduino pin wired to the board's enable pin (J3 pin 5), or -1 if not wired (the output channel then cannot be switched on).
    * vlogic:  the voltage on VLOGIC (J3 pin 2): the host's logic supply, 5.0 on a 5 V Arduino or 3.3 on a 3.3 V board.
    *          It powers the DAC, so it scales the setpoint. Pass a measured value for best accuracy.
    * wire:    the I2C bus (default Wire).
@@ -86,25 +86,25 @@ class LM5176PowerBoard {
    */
   LM5176PowerBoard(int enPin, float vlogic, TwoWire &wire = Wire, uint8_t address = ADDRESS);
 
-  /** Drive EN_B low, start the I2C bus and check the DAC. Returns false on a fault (see lastError()).
+  /** Drive the enable pin low, start the I2C bus and check the DAC. Returns false on a fault (see lastError()).
    *  Pass false if your sketch has already started Wire itself (for example with custom pins). */
   bool begin(bool startWire = true);
 
-  /** Set the Channel B voltage, 6.0-30.0 V. Works with Channel B on or off. Returns false on a fault. */
+  /** Set the output voltage, 6.0-30.0 V. Works with the output channel on or off. Returns false on a fault. */
   bool setVoltage(float volts, LM5176Save save = LM5176_SAVE_AUTO);
 
-  /** Switch Channel B on at the present setpoint, or set `volts` first. Returns false on a fault;
-   *  Channel B then stays off. */
+  /** Switch the output channel on at the present setpoint, or set `volts` first. Returns false on a fault;
+   *  the output channel then stays off. */
   bool enable();
   bool enable(float volts);
 
-  /** Switch Channel B off. */
+  /** Switch the output channel off. */
   void disable();
 
   /** Check the DAC, recover from faults, update the display and write the EEPROM when due.
    *  Call about once a second.
-   *  Returns the active fault (LM5176_OK when none). A fault switches Channel B off at once; it is
-   *  reported once to the error stream and clears by itself when the cause has gone, and Channel B
+   *  Returns the active fault (LM5176_OK when none). A fault switches the output channel off at once; it is
+   *  reported once to the error stream and clears by itself when the cause has gone, and the output channel
    *  then switches back on if it was enabled. */
   LM5176Fault poll();
 
@@ -115,9 +115,9 @@ class LM5176PowerBoard {
   bool readDac(LM5176DacStatus &out);
 
   float setpoint() const;        /* setpoint (V) as last written to the DAC: calibrated if calibrated */
-  float savedSetpoint() const;   /* setpoint stored in EEPROM (V): Channel B's voltage after the next power-up */
+  float savedSetpoint() const;   /* setpoint stored in EEPROM (V): the output channel's voltage after the next power-up */
 
-  /** Correct Channel B from meter readings at J2 (no load), taken at `n` (2-6) settings after
+  /** Correct the output channel from meter readings at J2 (no load), taken at `n` (2-6) settings after
    *  clearCalibration(): 8 and 29 V, then 20 and 13 V (or any others) for higher accuracy. A
    *  line is fitted through 2 readings, a least-squares quadratic through 3 or more. The readings
    *  are screened first (see screenCalibration()): a flagged reading is left out if the others
@@ -133,15 +133,15 @@ class LM5176PowerBoard {
    *  whose bit is set in `confirmed` (read again with the same result) are never flagged. */
   uint8_t screenCalibration(const float settings[], const float readings[], uint8_t n,
                             uint8_t confirmed = 0) const;
-  /** Expected Channel B voltage at a setting on an uncalibrated board, as in the accuracy table:
+  /** Expected output voltage at a setting on an uncalibrated board, as in the accuracy table:
    *  the average, and the range that holds almost every board (99.7 %). */
   void expectedRange(float setting, float *average, float *low, float *high) const;
   /** The readings flagged by the last setCalibration(), one bit each. */
   uint8_t calibrationFlags() const { return calFlags_; }
-  /** Remove the calibration: Channel B uses nominal part values. The output does not change. */
+  /** Remove the calibration: the output channel uses nominal part values. The output does not change. */
   void clearCalibration();
   bool calibrated() const { return calN_ > 0; }
-  /** Highest Channel B voltage this board reaches (V): 30.0, or lower on a calibrated board that
+  /** Highest output voltage this board reaches (V): 30.0, or lower on a calibrated board that
    *  tops out below 30 V. A higher setVoltage() runs at this voltage and reports A2. */
   float maxVoltage() const;
   bool enabled() const { return wantOn_; }
@@ -150,15 +150,15 @@ class LM5176PowerBoard {
   bool repaired() const { return repaired_; }
   LM5176Fault fault() const { return fault_ != LM5176_OK ? fault_ : (limited_ ? LM5176_SETPOINT_LIMITED : LM5176_OK); }
   /** The active fault's two-character code ("E1", "E2", "A1" or "A2"), or nullptr when there is none.
-   *  E codes switch Channel B off; A codes leave it running and alternate with the setpoint on the display. */
+   *  E codes switch the output channel off; A codes leave it running and alternate with the setpoint on the display. */
   const char *faultCode() const { return faultCodeOf(fault()); }
   static const char *faultCodeOf(LM5176Fault f);
   LM5176Fault lastError() const { return lastError_; }
   float vlogic() const { return vlogic_; }
 
-  /** The setpoint display answered at its last update. false until Channel B has been switched on
+  /** The setpoint display answered at its last update. false until the output channel has been switched on
    *  once, while it is off, or if the board has no display. A display that stops answering is
-   *  retried by poll(); Channel B is not affected. */
+   *  retried by poll(); the output channel is not affected. */
   bool displayOk() const { return displayOk_; }
 
   /** Display segment current, 0.5-5.0 mA (default 1.5). Takes effect at the next update.

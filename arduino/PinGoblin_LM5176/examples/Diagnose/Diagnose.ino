@@ -2,10 +2,10 @@
  * PinGoblin LM5176: Diagnose
  *
  * Checks the board's I2C connection and prints a report to email to PinGoblin support. It never
- * switches Channel B on and never changes its voltage: it only reads the setpoint DAC and
+ * switches the output channel on and never changes its voltage: it only reads the setpoint DAC and
  * rewrites the code the DAC already holds.
  *
- * 1. Upload this sketch with EN_B wired or not; Channel B stays off.
+ * 1. Upload this sketch with the enable pin wired or not; the output channel stays off.
  * 2. Open the Serial Monitor at 115200 baud with "Newline" line endings and follow the prompts.
  * 3. Copy the report from the Serial Monitor into an email to PinGoblin support, with a photo of
  *    the wiring to J3.
@@ -102,7 +102,7 @@ void setup() {
     Serial.print(pd);
     Serial.print(F(", EEPROM code "));
     Serial.println((((uint16_t)b[3] & 0x0F) << 8) | b[4]);
-    Serial.println(F("Step 2 of 2: read-back test, 30 seconds. Channel B is not switched on."));
+    Serial.println(F("Step 2 of 2: read-back test, 30 seconds. The output channel is not switched on."));
     unsigned long checks = 0, wrong = 0, errors = 0, t0 = millis();
     while (millis() - t0 < TEST_MS) {
       checks++;
@@ -126,7 +126,7 @@ void setup() {
     if (wrong || errors) {
       problems++;
       Serial.println(F("   PROBLEM: transfers failed or read back wrong. Keep the I2C wires under 30 cm, twist"));
-      Serial.println(F("   SDA and SCL each with a GND wire, route them away from the Channel B leads, and check J3."));
+      Serial.println(F("   SDA and SCL each with a GND wire, route them away from the output leads, and check J3."));
     }
   }
   Serial.println();

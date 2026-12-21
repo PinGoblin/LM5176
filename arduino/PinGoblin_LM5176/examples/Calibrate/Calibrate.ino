@@ -1,10 +1,10 @@
 /*
  * PinGoblin LM5176: Calibrate
  *
- * Measures Channel B with your meter at 8 V and 29 V, then offers to add readings (20 V, then
+ * Measures the output channel with your meter at 8 V and 29 V, then offers to add readings (20 V, then
  * 13 V, or any voltage you choose) to improve the accuracy. At the end it prints lines to paste
  * into your own sketch, after board.begin(). With a meter accurate to +/-(0.1 % + 2 digits),
- * Channel B is then within about +/-0.09 V with 2 readings and +/-0.06 V with 3 or more.
+ * The output channel is then within about +/-0.09 V with 2 readings and +/-0.06 V with 3 or more.
  *
  * 1. Wire the board as in the Basic example. Unplug the adapter, disconnect the load from J2
  *    (calibration switches J2 on at up to 29 V) and disconnect J4: the Arduino is powered from
@@ -18,12 +18,12 @@
  */
 #include <PinGoblin_LM5176.h>
 
-const int EN_B_PIN = 7;
+const int EN_PIN = 7;
 const float VLOGIC = 5.0;  // the voltage on VLOGIC, measured now (3.3 on a 3.3 V board)
 
 const float SEQUENCE[] = {8.0, 29.0, 20.0, 13.0};  // the order of the suggested settings
 
-LM5176PowerBoard board(EN_B_PIN, VLOGIC);
+LM5176PowerBoard board(EN_PIN, VLOGIC);
 float settings[LM5176_MAX_CAL_POINTS];
 float readings[LM5176_MAX_CAL_POINTS];
 uint8_t count = 0;
@@ -40,7 +40,7 @@ String typeLine() {
   return text;
 }
 
-// Set Channel B to a nominal setting (calibration off) and ask for the meter reading.
+// Set the output channel to a nominal setting (calibration off) and ask for the meter reading.
 float measure(float setting, bool again) {
   board.clearCalibration();
   board.enable(setting);
@@ -123,7 +123,7 @@ void setup() {
     Serial.println(F("Board not found: check the wiring and reset"));
     return;
   }
-  Serial.println(F("Channel B calibration. Disconnect the load from J2 and connect a meter (DC volts) to J2."));
+  Serial.println(F("Output channel calibration. Disconnect the load from J2 and connect a meter (DC volts) to J2."));
   Serial.println(F("Only the meter may be connected to J2: calibration switches it on at up to 29 V."));
   Serial.println(F("Type Y when only the meter is connected:"));
   String answer = typeLine();
@@ -160,8 +160,8 @@ void setup() {
     }
     Serial.print(F("Saved, "));
     Serial.print(count);
-    Serial.println(count == 2 ? F(" readings: Channel B within about +/-0.09 V.")
-                              : F(" readings: Channel B within about +/-0.06 V."));
+    Serial.println(count == 2 ? F(" readings: the output is within about +/-0.09 V.")
+                              : F(" readings: the output is within about +/-0.06 V."));
     if (count >= LM5176_MAX_CAL_POINTS) break;
     float v = nextSetting();
     Serial.print(F("Add a reading to improve accuracy? Enter for "));
@@ -180,7 +180,7 @@ void setup() {
     addReading(v);
   }
   board.disable();
-  Serial.println(F("Done. Channel B is off. Paste these lines into your sketch, after board.begin():"));
+  Serial.println(F("Done. The output channel is off. Paste these lines into your sketch, after board.begin():"));
   Serial.println();
   Serial.print(F("  const float CAL_SETTINGS[] = {"));
   for (uint8_t i = 0; i < count; i++) {

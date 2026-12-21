@@ -5,10 +5,10 @@ examples start from; the same objects are provided here:
 
 | Name | Object |
 |---|---|
-| `board` | `PowerBoard(en_pin=17)` on a simulated bus, Channel B on at 12 V |
+| `board` | `PowerBoard(en_pin=17)` on a simulated bus, the output channel on at 12 V |
 | `i2c` | the simulated bus |
 | `dac` | `MCP4725(i2c)` |
-| `en` | the simulated EN_B pin |
+| `en` | the simulated enable pin |
 | `chip` | the simulated MCP4725 |
 | `out` | `OutputPin(17)` |
 

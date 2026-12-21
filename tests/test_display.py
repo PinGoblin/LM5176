@@ -1,4 +1,4 @@
-"""Setpoint display (AW9523B): set-up after each EN_B rise, digits, brightness, two boards,
+"""Setpoint display (AW9523B): set-up after each the enable pin rise, digits, brightness, two boards,
 boards without a display, and a display that stops answering."""
 
 import unittest
@@ -76,7 +76,7 @@ class BoardDisplayTests(BoardTestCase):
         b, _, _ = self.make(i2c=i2c, en=pin, **kw)
         return b, chip, pin
 
-    def test_follows_channel_b(self):
+    def test_follows_output(self):
         b, chip, _ = self.board_with_display()
         self.assertEqual(chip.text(), "  ")
         self.assertIsNone(b.display_ok)
@@ -86,7 +86,7 @@ class BoardDisplayTests(BoardTestCase):
         b.set_voltage(23.7)
         self.assertEqual(chip.text(), "24")
         b.disable()
-        self.assertEqual(chip.text(), "  ")             # reset by EN_B
+        self.assertEqual(chip.text(), "  ")             # reset by the enable pin
         b.set_voltage(8.0)                               # off: nothing written
         self.assertEqual(chip.text(), "  ")
         b.enable()
@@ -130,7 +130,7 @@ class BoardDisplayTests(BoardTestCase):
         b, chip, pin = self.board_with_display()
         b.enable(12.0)
         del b._i2c.devices[ADDRESS]
-        b.set_voltage(13.0)                              # Channel B unaffected
+        b.set_voltage(13.0)                              # The output channel unaffected
         self.assertAlmostEqual(b.setpoint, 13.0, delta=0.01)
         self.assertFalse(b.display_ok)
         self.assertTrue(pin.value())
@@ -201,7 +201,7 @@ class BoardDisplayTests(BoardTestCase):
         with self.assertRaises(Exception):
             b.poll()
         self.assertEqual(b.fault_code, "E1")
-        self.assertEqual(chip.text(), "  ")              # Channel B off: driver in reset
+        self.assertEqual(chip.text(), "  ")              # Output channel off: driver in reset
 
     def test_two_boards(self):
         i2c = MockI2C()

@@ -57,13 +57,13 @@ def scenario_first_use():
         pass
     b.enable(12.0)
     _check(en.level, "on after enable")
-    _check(abs(i2c.channel_b(en) - 12.0) < 0.005, "12 V")
+    _check(abs(i2c.output_voltage(en) - 12.0) < 0.005, "12 V")
     b.close()
     _check(not en.level, "off after close")
 
 
 def scenario_restart_and_power_cycle():
-    """Channel B comes back at its last voltage after a program restart and a power cycle."""
+    """The output channel comes back at its last voltage after a program restart and a power cycle."""
     i2c, en = MockI2C(), MockPin()
     b = PowerBoard(i2c, en_pin=en, state_file=STATE)
     b.enable(20.0)
@@ -74,7 +74,7 @@ def scenario_restart_and_power_cycle():
     en2 = MockPin()
     b2 = PowerBoard(i2c, en_pin=en2, state_file=STATE)
     _check(b2.restored and en2.level, "restored")
-    _check(abs(i2c.channel_b(en2) - 22.0) < 0.005, "at 22 V")
+    _check(abs(i2c.output_voltage(en2) - 22.0) < 0.005, "at 22 V")
     b2.disable()
     b2.close()
     en3 = MockPin()
@@ -84,7 +84,7 @@ def scenario_restart_and_power_cycle():
 
 
 def scenario_vlogic_unplugged():
-    """VLOGIC lost: Channel B off, one exception, automatic recovery."""
+    """VLOGIC lost: the output channel off, one exception, automatic recovery."""
     i2c, en = MockI2C(), MockPin()
     b = PowerBoard(i2c, en_pin=en, state_file=STATE)
     b.enable(15.0)
@@ -122,16 +122,16 @@ def scenario_calibration():
     from pingoblin_lm5176.calibration import run
     i2c, en = MockI2C(error=lambda v: 1.012 * v - 0.15), MockPin()
     b = PowerBoard(i2c, en_pin=en, state_file=STATE)
-    run(b, 3, read=lambda prompt: "y" if prompt.startswith("Only") else "%.3f" % i2c.channel_b(en),
+    run(b, 3, read=lambda prompt: "y" if prompt.startswith("Only") else "%.3f" % i2c.output_voltage(en),
         write=lambda line: None, settle_s=0)
     b.enable(24.0)
-    _check(abs(i2c.channel_b(en) - 24.0) < 0.01, "24 V after calibration, got %.3f" % i2c.channel_b(en))
+    _check(abs(i2c.output_voltage(en) - 24.0) < 0.01, "24 V after calibration, got %.3f" % i2c.output_voltage(en))
     b.close()
     en2 = MockPin()
     b2 = PowerBoard(i2c, en_pin=en2, state_file=STATE)
     _check(b2.calibration is not None, "calibration restored")
     b2.set_voltage(12.0)
-    _check(abs(i2c.channel_b(en2) - 12.0) < 0.01, "12 V after restart")
+    _check(abs(i2c.output_voltage(en2) - 12.0) < 0.01, "12 V after restart")
     b2.close()
     low = lambda v: 0.985 * v - 0.25       # tops out at 29.94 V
     i3, en3 = MockI2C(error=low), MockPin()

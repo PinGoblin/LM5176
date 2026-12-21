@@ -1,17 +1,17 @@
-"""This module drives the EN_B line (J3 pin 5), which switches Channel B on and off.
+"""This module drives the enable pin (J3 pin 5), which switches the output channel on and off.
 
-EN_B is active high and has a 10 kΩ pull-down on the board, so Channel B is off whenever
+The enable pin is active high and has a 10 kΩ pull-down on the board, so the output channel is off whenever
 the host does not drive it: before your program starts, after it exits, and while the
 host is off.
 
-[`PowerBoard`][pingoblin_lm5176.board.PowerBoard] accepts the EN_B pin in any of these forms:
+[`PowerBoard`][pingoblin_lm5176.board.PowerBoard] accepts the enable pin in any of these forms:
 
 | You pass | Platform | The library creates |
 |---|---|---|
 | An `int` | Raspberry Pi | `gpiozero.DigitalOutputDevice(pin)` (BCM numbering; gpiozero comes with Raspberry Pi OS) |
 | An `int` | MicroPython | `machine.Pin(pin, Pin.OUT, value=0)` |
 | An object with `on()` and `off()` | Any | Uses it as it is: `machine.Pin`, a gpiozero device, or [`MockPin`][pingoblin_lm5176.mock.MockPin] |
-| `None` | Any | Nothing: Channel B cannot be switched on |
+| `None` | Any | Nothing: the output channel cannot be switched on |
 """
 
 from .bus import ConfigError
@@ -19,7 +19,7 @@ from ._compat import MICROPYTHON
 
 
 class OutputPin:
-    """A digital output that drives EN_B, starting low.
+    """A digital output that drives the enable pin, starting low.
 
     Args:
         pin: GPIO number, or an object with `on()` and `off()` methods.
@@ -58,7 +58,7 @@ class OutputPin:
         """Drive the pin.
 
         Args:
-            value: `True` for high (Channel B on), `False` for low.
+            value: `True` for high (the output channel on), `False` for low.
 
         Example:
             ```python
@@ -74,7 +74,7 @@ class OutputPin:
     def close(self):
         """Drive the pin low and release it if the library created it.
 
-        After this the board's pull-down holds EN_B low. Safe to call more than once.
+        After this the board's pull-down holds the enable pin low. Safe to call more than once.
 
         Example:
             ```python

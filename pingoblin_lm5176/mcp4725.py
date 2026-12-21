@@ -1,4 +1,4 @@
-"""This module drives the MCP4725 12-bit DAC that sets the Channel B voltage.
+"""This module drives the MCP4725 12-bit DAC that sets the output voltage.
 
 Most programs use [`PowerBoard`][pingoblin_lm5176.board.PowerBoard] instead, which converts
 volts to DAC codes, checks every write and limits EEPROM wear. Use this class directly
@@ -15,7 +15,7 @@ commands:
 | Read | (5 bytes returned) | Status, DAC register and EEPROM contents |
 
 The chip's power-down modes connect its output to ground through 1 kΩ, 100 kΩ or 500 kΩ.
-On this board a grounded DAC output sets Channel B to its *highest* voltage, so the
+On this board a grounded DAC output sets the output channel to its *highest* voltage, so the
 library never uses them: every write sends power-down bits `00`, and
 [`DacStatus.powered_down`][pingoblin_lm5176.mcp4725.DacStatus.powered_down] flags a chip
 found in a power-down mode. The library also never sends I²C general-call commands,
@@ -91,9 +91,9 @@ class DacStatus:
     def powered_down(self):
         """`True` if the DAC register or the EEPROM holds a power-down mode.
 
-        A powered-down output is pulled to ground, which sets Channel B to its highest
+        A powered-down output is pulled to ground, which sets the output channel to its highest
         voltage, so [`PowerBoard`][pingoblin_lm5176.board.PowerBoard] never enables
-        Channel B in this state.
+        the output channel in this state.
 
         Example:
             ```python

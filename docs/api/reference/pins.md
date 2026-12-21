@@ -1,4 +1,4 @@
-# EN_B pin
+# Enable pin
 
 The examples on this page start from `out = OutputPin(17)`.
 

@@ -68,7 +68,7 @@ static void test_begin_new_board() {
   CHECK(!board.enable());
   CHECK(board.lastError() == LM5176_CONFIG);
   CHECK(mock::pinLevel[EN] == LOW);
-  CHECK(printed(log, "no Channel B voltage"));
+  CHECK(printed(log, "no output voltage"));
 }
 
 static void test_set_enable_disable() {
@@ -232,7 +232,7 @@ static void test_eeprom_failure_keeps_running() {
   board.setErrorStream(&log);
   board.begin();
   Wire.dac.eepromBroken = true;
-  CHECK(board.enable(12.0f));  /* Channel B still comes on */
+  CHECK(board.enable(12.0f));  /* the output channel still comes on */
   CHECK(mock::pinLevel[EN] == HIGH);
   CHECK(board.fault() == LM5176_EEPROM_WRITE);
   CHECK(printed(log, "could not be stored"));
@@ -338,7 +338,7 @@ static void test_jumper_mismatch_message() {
   CHECK(printed(log3, "not answering") && !printed(log3, "ADDR"));
 }
 
-static void test_display_follows_channel_b() {
+static void test_display_follows_output() {
   mock::reset();
   Wire.disp.fitted = true;
   Wire.disp.rstPin = EN;
@@ -353,7 +353,7 @@ static void test_display_follows_channel_b() {
   CHECK(board.setVoltage(23.7f));
   CHECK(Wire.disp.text() == "24");
   board.disable();
-  CHECK(Wire.disp.text() == "  ");            /* held in reset by EN_B */
+  CHECK(Wire.disp.text() == "  ");            /* held in reset by the enable pin */
   CHECK(board.setVoltage(8.0f));
   CHECK(Wire.disp.text() == "  ");
   CHECK(board.enable());
@@ -371,14 +371,14 @@ static void test_display_fault_and_retry() {
   B board(EN, 5.0f);
   CHECK(board.begin());
   CHECK(board.enable(15.0f));
-  Wire.dac.present = false;                   /* DAC lost: Channel B and display off */
+  Wire.dac.present = false;                   /* DAC lost: output channel and display off */
   board.poll();
   CHECK(Wire.disp.text() == "  ");
   Wire.dac.present = true;
   board.poll();
   CHECK(mock::pinLevel[EN] == HIGH);
   CHECK(Wire.disp.text() == "15");
-  Wire.disp.fitted = false;                   /* display stops answering: Channel B unaffected */
+  Wire.disp.fitted = false;                   /* display stops answering: output channel unaffected */
   CHECK(board.setVoltage(13.0f));
   CHECK(!board.displayOk());
   CHECK(mock::pinLevel[EN] == HIGH);
@@ -396,7 +396,7 @@ static void test_display_fault_codes() {
   CHECK(board.begin());
   CHECK(board.faultCode() == nullptr);
   Wire.dac.eepromBroken = true;
-  CHECK(board.enable(12.0f));               /* non-fatal A1: Channel B on, code shown first */
+  CHECK(board.enable(12.0f));               /* non-fatal A1: output channel on, code shown first */
   CHECK(std::string(board.faultCode()) == "A1");
   CHECK(Wire.disp.text() == "A1");
   const char *expect[4] = {"12", "A1", "12", "A1"};
@@ -412,7 +412,7 @@ static void test_display_fault_codes() {
   mock::now += 1000;
   board.poll();
   CHECK(Wire.disp.text() == "12");          /* no more alternation */
-  Wire.dac.present = false;                 /* fatal E1: Channel B off, display dark */
+  Wire.dac.present = false;                 /* fatal E1: output channel off, display dark */
   board.poll();
   CHECK(std::string(board.faultCode()) == "E1");
   CHECK(Wire.disp.text() == "  ");
@@ -620,7 +620,7 @@ int main() {
   test_dac_missing_at_begin_then_found();
   test_without_begin();
   test_begin_without_wire();
-  test_display_follows_channel_b();
+  test_display_follows_output();
   test_display_fault_and_retry();
   test_board_without_display();
   test_display_fault_codes();

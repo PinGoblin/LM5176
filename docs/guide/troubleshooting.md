@@ -3,6 +3,8 @@
 For each symptom, start with the item in the Check first column. Fault codes (E1, A1 …) are
 explained in [Fault codes](leds.md#fault-codes).
 
+Library messages call Channel B the output channel, and EN_B the enable pin.
+
 | Symptom | Check first | Likely cause | Fix |
 |---|---|---|---|
 | Channel A LED (D2) off | The supply's own LED, and the plug fully in J1 | No supply, wrong plug, centre-negative adapter, or fuse open | Use a working 12 V or 24 V centre-positive adapter. If D2 stays off with a known-good adapter, the fuse may have opened (supply above 26 V): return the board for repair |
@@ -16,7 +18,7 @@ explained in [Fault codes](leds.md#fault-codes).
 | Display alternates A2 and the setting | — | The board is calibrated and the setting is above its highest voltage (fault A2) | Channel B runs at its highest voltage, just below 30 V. Set a lower voltage to clear the code |
 | Channel B LED (D3) on, display dark | That the program switches Channel B with the PinGoblin library | The program drives EN_B directly, or uses an old library version | Switch Channel B with the library's `enable()`, and install the current library (see [Installing the software](installation.md)) |
 | Library runs, Channel B LED (D3) stays off | J3 pin 5 (EN_B) with a meter: the host's logic voltage while the program runs | EN_B not wired, or the wrong pin number in the program | Wire EN_B and pass its pin number to the library (`en_pin` in Python, the first argument of `LM5176PowerBoard` on an Arduino) |
-| Library raises `ConfigError: No Channel B voltage has been set` | — | A new board has no stored voltage | Pass a voltage to `enable()`, for example `board.enable(24.0)`, or call `set_voltage()` first |
+| Library raises `ConfigError: No output voltage has been set` | — | A new board has no stored voltage | Pass a voltage to `enable()`, for example `board.enable(24.0)`, or call `set_voltage()` first |
 | Channel B goes off when the program ends | — | Normal: EN_B is only driven while a program runs | Run the program as a service: see [Running as a service](../api/guide/service.md) |
 | Channel B voltage differs from the setting by less than 1 V | Measure at J2 with no load | Normal part tolerance | Calibrate the board: see [Calibrating Channel B](calibration.md) and [Channel B accuracy](accuracy.md) |
 | Calibration asks for a reading again | The meter display | The reading was outside 120 % of the expected range, or did not fit the other readings: usually a mistyped value or a probe that slipped | Type what the meter shows. A reading that comes back the same is used |

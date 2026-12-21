@@ -38,28 +38,28 @@ const char MSG_VLOGIC[] PROGMEM =
 #endif
 const char MSG_RANGE[] PROGMEM = "LM5176: setVoltage() accepts 6.0 to 30.0 V; nothing was changed";
 const char MSG_NO_EN[] PROGMEM =
-    "LM5176: Channel B cannot be switched on: pass the pin wired to EN_B (J3 pin 5) to LM5176PowerBoard";
+    "LM5176: the output channel cannot be switched on: pass the pin wired to J3 pin 5 (enable) to LM5176PowerBoard";
 const char MSG_NO_SETPOINT[] PROGMEM =
-    "LM5176: no Channel B voltage has been set on this board yet: call setVoltage() first, or enable(volts)";
+    "LM5176: no output voltage has been set on this board yet: call setVoltage() first, or enable(volts)";
 const char MSG_NOT_FOUND[] PROGMEM =
     "LM5176 E1: setpoint DAC (0x60) not answering: check VLOGIC (J3 pin 2) and SDA/SCL (J3 pins 3 and 4). "
-    "Channel B is off and restarts automatically when the DAC answers";
+    "The output channel is off and restarts automatically when the DAC answers";
 const char MSG_OTHER_ADDRESS[] PROGMEM =
     "LM5176: no DAC at this board's address, but one answers at the other address (0x60/0x61): the ADDR "
     "jumper (JP1) does not match the program. Leave it open for 0x60 or bridge it for 0x61, or change "
-    "the address passed to LM5176PowerBoard. Channel B stays off";
+    "the address passed to LM5176PowerBoard. The output channel stays off";
 const char MSG_STATE[] PROGMEM =
     "LM5176 E2: the DAC does not hold the setpoint. Check for another I2C device at the board's address and "
-    "keep the I2C wires short and away from the Channel B leads. Channel B is off and restarts automatically "
+    "keep the I2C wires short and away from the output leads. The output channel is off and restarts automatically "
     "once it does";
 const char MSG_STUCK[] PROGMEM =
-    "LM5176: the DAC is stuck in a power-down mode. Channel B stays off: contact PinGoblin support";
+    "LM5176: the DAC is stuck in a power-down mode. The output channel stays off: contact PinGoblin support";
 const char MSG_EEPROM[] PROGMEM =
-    "LM5176 A1: the setpoint could not be stored for the next power-up. Channel B keeps running; "
+    "LM5176 A1: the setpoint could not be stored for the next power-up. The output channel keeps running; "
     "the write is retried in 10 minutes";
 
 const char MSG_LIMITED[] PROGMEM =
-    "LM5176 A2: this board's highest Channel B voltage (calibrated) is below the setting: it runs at its "
+    "LM5176 A2: this board's highest output voltage (calibrated) is below the setting: it runs at its "
     "highest voltage. Set a lower voltage to clear this";
 const char MSG_CAL[] PROGMEM =
     "LM5176: calibration rejected: give 2-6 readings, settings at least 3 V apart and spanning 10 V, each "
@@ -187,7 +187,7 @@ uint16_t LM5176PowerBoard::codeForVoltage(float volts, float vlogic) {
 float LM5176PowerBoard::setpoint() const { return volts(code_); }
 float LM5176PowerBoard::savedSetpoint() const { return volts(savedCode_); }
 
-/* Channel B voltage of a DAC code: calibrated if there is a calibration. */
+/* Output voltage of a DAC code: calibrated if there is a calibration. */
 float LM5176PowerBoard::volts(uint16_t code) const {
   float v = voltageForCode(code, vlogic_);
   return calN_ ? calCurve(calK_, v) : v;
@@ -220,9 +220,9 @@ uint16_t LM5176PowerBoard::codeFor(float v, bool &limited) const {
   return (fabs(volts(lo) - v) <= fabs(volts(hi) - v)) ? lo : hi;
 }
 
-/* Expected Channel B voltage at a setting on an uncalibrated board: every part typical for the
+/* Expected output voltage at a setting on an uncalibrated board: every part typical for the
  * average; each datasheet limit as 3 sigma, combined by root-sum-square, for the range. The same
- * figures as the Channel B accuracy table. */
+ * figures as the output accuracy table. */
 static float calOutput(uint16_t code, float vlogic, const float *p) {
   float vdac = (code * (1 + p[4]) + p[6]) * vlogic / 4096.0f + p[5] * vlogic;
   if (vdac < 0) vdac = 0;
@@ -668,7 +668,7 @@ int8_t LM5176PowerBoard::doSave() {
   saved_ = true;
   if (ok) savedCode_ = s.eepromCode;
   if (!ok || s.eepromCode != code_ || s.eepromPd != 0) {
-    fault_ = LM5176_EEPROM_WRITE;  /* Channel B keeps running; retried after the interval */
+    fault_ = LM5176_EEPROM_WRITE;  /* the output channel keeps running; retried after the interval */
     setError(LM5176_EEPROM_WRITE, fs(MSG_EEPROM));
     return -1;
   }
@@ -683,7 +683,7 @@ void LM5176PowerBoard::switchOutput(bool on) {
   bool wasOn = enLevel_;
   digitalWrite(enPin_, on ? HIGH : LOW);
   enLevel_ = on;
-  if (!on) displayOk_ = false;           /* EN_B low holds the display driver in reset */
+  if (!on) displayOk_ = false;           /* a low enable pin holds the display driver in reset */
   else if (!wasOn) startDisplay();
 }
 
@@ -707,7 +707,7 @@ bool LM5176PowerBoard::displayWrite(uint8_t reg, uint8_t value) {
   return wire_.endTransmission() == 0;
 }
 
-/* Called after EN_B rises: the driver has just left reset, with every output low and the
+/* Called after the enable pin rises: the driver has just left reset, with every output low and the
  * display's power switch (P0_7) off. Set the segments to constant-current mode at zero, then
  * switch the power on and show the setpoint. */
 void LM5176PowerBoard::startDisplay() {
@@ -764,7 +764,7 @@ void LM5176PowerBoard::tickDisplay(LM5176Fault prev, bool prevLimited) {
 
 /* Show the current item: non-fatal fault codes on even frames, each followed by the setpoint
  * (A1, setpoint, A2, setpoint ...), otherwise the setpoint rounded to 1 V. Fatal faults switch
- * Channel B off, which blanks the display. */
+ * the output channel off, which blanks the display. */
 void LM5176PowerBoard::showDisplay() {
   uint8_t tens = 0, units = 0x40;
   const char *codes[2];

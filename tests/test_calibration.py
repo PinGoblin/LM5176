@@ -1,4 +1,4 @@
-"""Channel B calibration: the fit, input checks, the board using it, saving and restoring it,
+"""Output channel calibration: the fit, input checks, the board using it, saving and restoring it,
 the A2 limit, and the interactive routine."""
 
 import json
@@ -74,7 +74,7 @@ class BoardCalibrationTests(BoardTestCase):
         readings = []
         for v in SEQUENCE[:routine]:
             b.enable(v)
-            readings.append((v, i2c.channel_b(pin)))
+            readings.append((v, i2c.output_voltage(pin)))
         b.calibrate(readings)
         return b, i2c, pin
 
@@ -85,7 +85,7 @@ class BoardCalibrationTests(BoardTestCase):
             v = 6.0
             while v <= 30.0:
                 b.set_voltage(v)
-                worst = max(worst, abs(i2c.channel_b(pin) - v))
+                worst = max(worst, abs(i2c.output_voltage(pin) - v))
                 v += 0.5
             with self.subTest(routine=routine):
                 self.assertLess(worst, 0.1 if routine == 2 else 0.01)
@@ -94,7 +94,7 @@ class BoardCalibrationTests(BoardTestCase):
         b, i2c, pin = self.calibrated()
         got = b.set_voltage(12.0)
         self.assertAlmostEqual(got, 12.0, delta=0.007)
-        self.assertAlmostEqual(b.setpoint, i2c.channel_b(pin), delta=0.003)
+        self.assertAlmostEqual(b.setpoint, i2c.output_voltage(pin), delta=0.003)
 
     def test_saved_and_restored(self):
         b, _, _ = self.calibrated()
@@ -120,10 +120,10 @@ class BoardCalibrationTests(BoardTestCase):
 
     def test_clear(self):
         b, i2c, pin = self.calibrated()
-        before = i2c.channel_b(pin)
+        before = i2c.output_voltage(pin)
         b.clear_calibration()
         self.assertIsNone(b.calibration)
-        self.assertAlmostEqual(i2c.channel_b(pin), before)          # output unchanged
+        self.assertAlmostEqual(i2c.output_voltage(pin), before)          # output unchanged
         with open(self.state) as f:
             self.assertNotIn("calibration", json.load(f))
 
@@ -170,7 +170,7 @@ class BoardCalibrationTests(BoardTestCase):
         b, i2c, pin = self.calibrated(error=high)
         b.set_voltage(6.0)
         self.assertLess(voltage_for_code(b._code), 6.0)              # nominal below 6 V is allowed
-        self.assertAlmostEqual(i2c.channel_b(pin), 6.0, delta=0.01)
+        self.assertAlmostEqual(i2c.output_voltage(pin), 6.0, delta=0.01)
         b.disable()
         b.enable()                                                   # and switches on again
         self.assertTrue(b.output_on)
@@ -179,7 +179,7 @@ class BoardCalibrationTests(BoardTestCase):
         pts = [(7.0, bowed(7.0)), (18.0, bowed(18.0)), (29.0, bowed(29.0))]
         b, i2c, pin = self.make(MockI2C(error=bowed), calibration=pts)
         b.enable(24.0)
-        self.assertAlmostEqual(i2c.channel_b(pin), 24.0, delta=0.01)
+        self.assertAlmostEqual(i2c.output_voltage(pin), 24.0, delta=0.01)
 
 
 def bow_board(gain, offset, bow_lsb, vlogic=3.3):
@@ -308,7 +308,7 @@ def meter(i2c, pin, adds=0, wrong=None):
                 state["adds"] -= 1
                 return ""
             return "d"
-        v = i2c.channel_b(pin)
+        v = i2c.output_voltage(pin)
         for s, value in (wrong or {}).items():
             if "Set to %g V." % s in prompt and s not in state["given"]:
                 state["given"].add(s)
@@ -332,7 +332,7 @@ class InteractiveTests(BoardTestCase):
         self.assertFalse(b.output_on)                               # was off: left off
         self.assertAlmostEqual(b.setpoint, 12.0, delta=0.01)
         b.enable()
-        self.assertAlmostEqual(i2c.channel_b(pin), 12.0, delta=0.01)
+        self.assertAlmostEqual(i2c.output_voltage(pin), 12.0, delta=0.01)
 
     def test_two_only(self):
         b, i2c, pin = self.make(MockI2C(error=bowed))
@@ -354,7 +354,7 @@ class InteractiveTests(BoardTestCase):
         def read(prompt):
             if "Add a reading" in prompt:
                 return next(answers)
-            return "%.3f" % i2c.channel_b(pin)
+            return "%.3f" % i2c.output_voltage(pin)
         cal = run(b, read=yes(read), write=lambda s: None, settle_s=0)
         self.assertEqual([round(x) for x, _ in cal.points], [8, 24, 29])
 
@@ -377,7 +377,7 @@ class InteractiveTests(BoardTestCase):
         self.assertIn("13 V", again[0])
         self.assertTrue(any("clear outlier" in line for line in out))
         b.enable(13.0)
-        self.assertAlmostEqual(i2c.channel_b(pin), 13.0, delta=0.01)
+        self.assertAlmostEqual(i2c.output_voltage(pin), 13.0, delta=0.01)
 
     def test_good_readings_not_repeated(self):
         b, i2c, pin = self.make(MockI2C(error=bow_board(0.012, 0.15, 5.0)))

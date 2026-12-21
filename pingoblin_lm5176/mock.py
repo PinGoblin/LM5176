@@ -3,7 +3,7 @@
 [`MockI2C`][pingoblin_lm5176.mock.MockI2C] holds a simulated MCP4725 that behaves like the
 real chip at the I²C level: DAC register, EEPROM, power-on loading, the busy period after
 an EEPROM write (when writes are ignored), and power-down bits.
-[`MockPin`][pingoblin_lm5176.mock.MockPin] stands in for the EN_B GPIO. Both run on CPython
+[`MockPin`][pingoblin_lm5176.mock.MockPin] stands in for the enable GPIO. Both run on CPython
 and MicroPython.
 
 Example:
@@ -14,7 +14,7 @@ Example:
     i2c, en = MockI2C(), MockPin()
     board = PowerBoard(i2c, en_pin=en, state_file=None)
     board.enable(12.0)
-    print("%.2f V" % i2c.channel_b(en))            # 12.00 V
+    print("%.2f V" % i2c.output_voltage(en))            # 12.00 V
     ```
 """
 
@@ -26,7 +26,7 @@ class MockMCP4725:
     """A simulated MCP4725 DAC.
 
     A new chip starts as the board leaves the factory: EEPROM programmed to 4095 (lowest
-    Channel B output) and the DAC register loaded from it.
+    the output channel output) and the DAC register loaded from it.
 
     Args:
         eeprom_code: Code stored in EEPROM.
@@ -179,11 +179,11 @@ class MockMCP4725:
 class MockAW9523:
     """A simulated AW9523B display driver, as fitted to the board's setpoint display.
 
-    It answers only while its reset line (EN_B) is high, and starts from its reset state
+    It answers only while its reset line (the enable pin) is high, and starts from its reset state
     each time the line rises, as the real chip does.
 
     Args:
-        rst: The [`MockPin`][pingoblin_lm5176.mock.MockPin] used as EN_B, or `None` for
+        rst: The [`MockPin`][pingoblin_lm5176.mock.MockPin] used as the enable pin, or `None` for
             a driver that is never in reset.
 
     Attributes:
@@ -279,7 +279,7 @@ class MockI2C:
     Args:
         dac: Put a [`MockMCP4725`][pingoblin_lm5176.mock.MockMCP4725] at 0x60. Pass a
             `MockMCP4725` to use your own, or `False` for an empty bus.
-        error: Function from the nominal Channel B voltage to the simulated actual one, to
+        error: Function from the nominal output voltage to the simulated actual one, to
             imitate part tolerances (for calibration). `None` for a board exactly at nominal.
 
     Attributes:
@@ -369,20 +369,20 @@ class MockI2C:
     def __exit__(self, *exc):
         self.close()
 
-    def channel_b(self, en_pin, vlogic=3.3):
-        """Simulated Channel B output voltage: nominal, or as changed by `error`.
+    def output_voltage(self, en_pin, vlogic=3.3):
+        """Simulated output voltage: nominal, or as changed by `error`.
 
         Args:
-            en_pin: The [`MockPin`][pingoblin_lm5176.mock.MockPin] used as EN_B.
+            en_pin: The [`MockPin`][pingoblin_lm5176.mock.MockPin] used as the enable pin.
             vlogic: VLOGIC (V).
 
         Returns:
-            0 V when EN_B is low; otherwise the voltage the DAC sets. A missing or
+            0 V when the enable pin is low; otherwise the voltage the DAC sets. A missing or
             powered-down DAC gives about 30.7 V, as on the real board.
 
         Example:
             ```python
-            print("%.2f V" % i2c.channel_b(en))          # 12.00 V
+            print("%.2f V" % i2c.output_voltage(en))          # 12.00 V
             ```
         """
         if not en_pin.level:
@@ -391,6 +391,8 @@ class MockI2C:
         vdac = d.vout(vlogic) if d is not None else 0.0
         v = voltage_for_code(vdac * 4096.0 / vlogic, vlogic)
         return self.error(v) if self.error is not None else v
+
+    channel_b = output_voltage     # earlier name, kept so that existing tests keep working
 
 
 class MockPin:

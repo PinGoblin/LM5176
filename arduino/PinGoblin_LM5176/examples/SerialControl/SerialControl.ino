@@ -1,24 +1,24 @@
 /*
  * PinGoblin LM5176: SerialControl
  *
- * Control Channel B from the Serial Monitor (115200 baud, "Newline" line ending):
- *   a number, for example 24.5   set Channel B to that voltage (6 to 30 V)
- *   on                           switch Channel B on
- *   off                          switch Channel B off
+ * Control the output channel from the Serial Monitor (115200 baud, "Newline" line ending):
+ *   a number, for example 24.5   set the output channel to that voltage (6 to 30 V)
+ *   on                           switch the output channel on
+ *   off                          switch the output channel off
  *   save                         store the setpoint now for the next power-up
  *   status                       show the board's state
  *
- * Wiring: as in the Basic example (EN_B on pin 7, VLOGIC to 5V).
+ * Wiring: as in the Basic example (enable pin on pin 7, VLOGIC to 5V).
  */
 #include <PinGoblin_LM5176.h>
 
-const int EN_B_PIN = 7;
+const int EN_PIN = 7;
 const float VLOGIC = 5.0;
 
-LM5176PowerBoard board(EN_B_PIN, VLOGIC);
+LM5176PowerBoard board(EN_PIN, VLOGIC);
 
 void printStatus() {
-  Serial.print(F("Channel B "));
+  Serial.print(F("Output channel "));
   Serial.print(board.outputOn() ? F("on") : F("off"));
   Serial.print(F(", setpoint "));
   Serial.print(board.setpoint(), 2);

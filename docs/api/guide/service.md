@@ -1,7 +1,7 @@
 # Running as a service
 
-To keep Channel B on whenever the Pi is running, run a small program as a systemd
-service. The program restores Channel B at start-up and polls the board; systemd restarts it if it
+To keep the output channel on whenever the Pi is running, run a small program as a systemd
+service. The program restores the output channel at start-up and polls the board; systemd restarts it if it
 stops.
 
 1. Save this as `/usr/local/bin/lm5176-supply.py` (set the voltage your load needs):
@@ -25,7 +25,7 @@ stops.
 
     ```ini
     [Unit]
-    Description=PinGoblin LM5176 Channel B supply
+    Description=PinGoblin LM5176 adjustable supply
     After=multi-user.target
 
     [Service]
@@ -47,6 +47,6 @@ stops.
 
 The service runs as root, so it uses root's state file. To calibrate a board that is run by the
 service, use `sudo python3 -m pingoblin_lm5176.calibration` (see
-[Calibrating Channel B](../../guide/calibration.md)).
+[Calibrating the output channel](../../guide/calibration.md)).
 
 `examples/supply_service.py` in the repository is the same program with command-line options.

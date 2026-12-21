@@ -29,7 +29,7 @@ class LM5176Error(Exception):
 
 
 class ConfigError(LM5176Error):
-    """An argument is invalid: a voltage outside 6–30 V, a missing EN_B pin, or a VLOGIC
+    """An argument is invalid: a voltage outside 6–30 V, a missing enable pin, or a VLOGIC
     setting the host cannot use.
 
     Example:
@@ -39,7 +39,7 @@ class ConfigError(LM5176Error):
         try:
             board.set_voltage(36.0)
         except ConfigError as e:
-            print(e)          # Channel B setpoint 36.00 V is outside 6.0-30.0 V
+            print(e)          # Output setpoint 36.00 V is outside 6.0-30.0 V
         ```
     """
 
@@ -64,8 +64,8 @@ class DACNotFoundError(BusError):
     """The MCP4725 setpoint DAC did not answer on the I²C bus.
 
     The usual cause is VLOGIC (J3 pin 2) not connected to the host's 3.3 V, or SDA / SCL
-    (J3 pins 3 and 4) not wired. Channel B is switched off (EN_B low) whenever the library
-    sees this error: without VLOGIC the DAC output is 0 V, which sets Channel B to its
+    (J3 pins 3 and 4) not wired. The output channel is switched off (enable pin low) whenever the library
+    sees this error: without VLOGIC the DAC output is 0 V, which sets the output channel to its
     highest voltage (about 30–31 V).
 
     Example:
@@ -87,7 +87,7 @@ class DACStateError(LM5176Error):
     """The DAC answered, but its contents are not what the library wrote.
 
     Raised when a read-back after a write does not match, or when an EEPROM write does
-    not finish within 100 ms. Channel B is switched off when this is raised.
+    not finish within 100 ms. The output channel is switched off when this is raised.
 
     Example:
         ```python
@@ -139,7 +139,7 @@ class LinuxI2C:
         from pingoblin_lm5176 import LinuxI2C
 
         with LinuxI2C(1) as i2c:
-            # 0x5a is the setpoint display, which answers only while Channel B is on
+            # 0x5a is the setpoint display, which answers only while the output channel is on
             print([hex(a) for a in i2c.scan()])     # ['0x5a', '0x60']
         ```
     """
@@ -223,7 +223,7 @@ class LinuxI2C:
 
         Example:
             ```python
-            # 0x5a is the setpoint display, which answers only while Channel B is on
+            # 0x5a is the setpoint display, which answers only while the output channel is on
             print([hex(a) for a in i2c.scan()])       # ['0x5a', '0x60']
             ```
         """
