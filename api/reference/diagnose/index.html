@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1837,7 +1837,7 @@
   <span class="md-ellipsis">
     
   
-    EN_B pin
+    Enable pin
   
 
     
@@ -2148,7 +2148,7 @@ when customers run it.</p>
     <div class="doc doc-contents first">
 
         <p>This module checks the board's I²C connection and prints a report to send to PinGoblin support.</p>
-<p>It never switches Channel B on and never changes its voltage: it only reads the setpoint DAC
+<p>It never switches the output channel on and never changes its voltage: it only reads the setpoint DAC
 and rewrites the code the DAC already holds. Stop any other program that is using the board
 before running it, or use <code>--read-only</code>, which writes nothing.</p>
 <div class="highlight"><pre><span></span><code>python3 -m pingoblin_lm5176.diagnose            # Raspberry Pi; add --address 0x61 if ADDR is bridged
@@ -2168,7 +2168,7 @@ before running it, or use <code>--read-only</code>, which writes nothing.</p>
    in a power-down mode.</li>
 <li><strong>Read-back:</strong> for 30 seconds, the code the DAC holds is rewritten and read back ten times
    a second. Every mismatch and every failed transfer is counted. With <code>--read-only</code>, the DAC
-   is only read, so it can run while another program runs Channel B with the load.</li>
+   is only read, so it can run while another program runs the output channel with the load.</li>
 <li><strong>Host:</strong> on a Raspberry Pi, under-voltage, and whether the <code>lm5176-supply</code> service is
    running.</li>
 </ol>
@@ -2251,7 +2251,7 @@ before running it, or use <code>--read-only</code>, which writes nothing.</p>
   </span>
 
 <a href="#pingoblin_lm5176.diagnose.KNOWN_DEVICES" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="doc-signature highlight"><pre><span></span><code><span class="n">KNOWN_DEVICES</span> <span class="o">=</span> <span class="p">{</span><span class="mi">90</span><span class="p">:</span> <span class="s1">'PinGoblin setpoint display (answers only while Channel B is on)'</span><span class="p">,</span> <span class="mi">91</span><span class="p">:</span> <span class="s1">'PinGoblin setpoint display, ADDR bridged (answers only while Channel B is on)'</span><span class="p">,</span> <span class="mi">96</span><span class="p">:</span> <span class="s1">'MCP4725 DAC (PinGoblin setpoint), Si5351 clock generator or ATECC608 crypto chip'</span><span class="p">,</span> <span class="mi">97</span><span class="p">:</span> <span class="s1">'MCP4725 DAC (PinGoblin setpoint, ADDR bridged) or Si5351 clock generator'</span><span class="p">,</span> <span class="mi">98</span><span class="p">:</span> <span class="s1">'MCP4725 DAC breakout'</span><span class="p">,</span> <span class="mi">99</span><span class="p">:</span> <span class="s1">'MCP4725 DAC breakout'</span><span class="p">}</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">KNOWN_DEVICES</span> <span class="o">=</span> <span class="p">{</span><span class="mi">90</span><span class="p">:</span> <span class="s1">'PinGoblin setpoint display (answers only while the output channel is on)'</span><span class="p">,</span> <span class="mi">91</span><span class="p">:</span> <span class="s1">'PinGoblin setpoint display, ADDR bridged (answers only while the output channel is on)'</span><span class="p">,</span> <span class="mi">96</span><span class="p">:</span> <span class="s1">'MCP4725 DAC (PinGoblin setpoint), Si5351 clock generator or ATECC608 crypto chip'</span><span class="p">,</span> <span class="mi">97</span><span class="p">:</span> <span class="s1">'MCP4725 DAC (PinGoblin setpoint, ADDR bridged) or Si5351 clock generator'</span><span class="p">,</span> <span class="mi">98</span><span class="p">:</span> <span class="s1">'MCP4725 DAC breakout'</span><span class="p">,</span> <span class="mi">99</span><span class="p">:</span> <span class="s1">'MCP4725 DAC breakout'</span><span class="p">}</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2555,7 +2555,7 @@ before running it, or use <code>--read-only</code>, which writes nothing.</p>
             <td>
               <div class="doc-md-description">
                 <p>Never write to the DAC: only read it. Use this while another program is
-running Channel B with the load, to catch faults that appear only under load. A read
+running the output channel with the load, to catch faults that appear only under load. A read
 that differs from the reads either side of it counts as a glitch; a lasting change is
 the other program setting a new voltage.</p>
               </div>
@@ -2677,13 +2677,13 @@ the other program setting a new voltage.</p>
         
         
           
-          <a href="../pins/" class="md-footer__link md-footer__link--next" aria-label="Next: EN_B pin">
+          <a href="../pins/" class="md-footer__link md-footer__link--next" aria-label="Next: Enable pin">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                EN_B pin
+                Enable pin
               </div>
             </div>
             <div class="md-footer__button md-icon">

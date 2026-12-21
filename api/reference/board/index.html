@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2184,7 +2184,7 @@
   <span class="md-ellipsis">
     
   
-    EN_B pin
+    Enable pin
   
 
     
@@ -2830,7 +2830,7 @@
 
 
 <h1 id="powerboard">PowerBoard<a class="headerlink" href="#powerboard" title="Permanent link">&para;</a></h1>
-<p>The examples on this page start from <code>board = PowerBoard(en_pin=17)</code> with Channel B on at 12 V.</p>
+<p>The examples on this page start from <code>board = PowerBoard(en_pin=17)</code> with the output channel on at 12 V.</p>
 
 
 <div class="doc doc-object doc-module">
@@ -2842,16 +2842,16 @@
 
         <p>This module exposes a high-level interface to the PinGoblin LM5176 power board.</p>
 <p><a class="autorefs autorefs-internal" title="            PowerBoard" href="#pingoblin_lm5176.board.PowerBoard"><code>PowerBoard</code></a> is the class most programs use. It sets
-the Channel B voltage through the MCP4725 DAC, switches Channel B with EN_B, and brings
-Channel B back at its last voltage when your program restarts.</p>
-<p>Channel B is a general-purpose 6–30 V, 5 A supply. Set the voltage your load needs,
-switch Channel B on, and call
+the output voltage through the MCP4725 DAC, switches the output channel with the enable pin, and brings
+the output channel back at its last voltage when your program restarts.</p>
+<p>The output channel is a general-purpose 6–30 V, 5 A supply. Set the voltage your load needs,
+switch the output channel on, and call
 <a class="autorefs autorefs-internal" title="            poll" href="#pingoblin_lm5176.board.PowerBoard.poll"><code>poll()</code></a> about once a second.</p>
 <h3 id="pingoblin_lm5176.board--how-the-setpoint-works">How the setpoint works<a class="headerlink" href="#pingoblin_lm5176.board--how-the-setpoint-works" title="Permanent link">&para;</a></h3>
 <p>The LM5176 regulates its feedback pin (FB) to 0.8 V. The DAC injects a current into FB
-through R15, so a higher DAC voltage gives a lower Channel B voltage:</p>
+through R15, so a higher DAC voltage gives a lower output voltage:</p>
 <div class="arithmatex">\[
-V_B = V_{REF} + R_{UP}\left(\frac{V_{REF}}{R_{DOWN}} + \frac{V_{REF} - V_{DAC}}{R_{INJ}}\right),
+V_{OUT} = V_{REF} + R_{UP}\left(\frac{V_{REF}}{R_{DOWN}} + \frac{V_{REF} - V_{DAC}}{R_{INJ}}\right),
 \qquad V_{DAC} = \frac{code}{4096}\,V_{LOGIC}
 \]</div>
 <table>
@@ -2870,7 +2870,7 @@ V_B = V_{REF} + R_{UP}\left(\frac{V_{REF}}{R_{DOWN}} + \frac{V_{REF} - V_{DAC}}{
 </tr>
 <tr>
 <td><span class="arithmatex">\(R_{UP}\)</span></td>
-<td>R12, VB_INT to FB</td>
+<td>R12, output to FB</td>
 <td>100 kΩ</td>
 </tr>
 <tr>
@@ -2952,7 +2952,7 @@ The library accepts setpoints from 6.0 V to 30.0 V.</p>
 
     <div class="doc doc-contents ">
 
-        <p>R12, Channel B output (VB_INT) to FB (Ω).</p>
+        <p>R12, the output to FB (Ω).</p>
 
     </div>
 
@@ -3025,7 +3025,7 @@ The library accepts setpoints from 6.0 V to 30.0 V.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Lowest Channel B setpoint the library accepts (V).</p>
+        <p>Lowest output setpoint the library accepts (V).</p>
 
     </div>
 
@@ -3049,8 +3049,8 @@ The library accepts setpoints from 6.0 V to 30.0 V.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Highest Channel B setpoint the library accepts (V), nominal. With worst-case part
-tolerances the output can be up to 31.7 V if the DAC fails or loses power (see the Channel B accuracy page).</p>
+        <p>Highest output setpoint the library accepts (V), nominal. With worst-case part
+tolerances the output can be up to 31.7 V if the DAC fails or loses power (see the output accuracy page).</p>
 
     </div>
 
@@ -3125,7 +3125,7 @@ than 19 years with the setpoint changing all the time.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Channel B output current limit (A), worst-case minimum and maximum. Rated 5 A continuous.</p>
+        <p>Output current limit (A), worst-case minimum and maximum. Rated 5 A continuous.</p>
 
     </div>
 
@@ -3150,7 +3150,7 @@ than 19 years with the setpoint changing all the time.</p>
     <div class="doc doc-contents ">
 
         <p>Two-character code of each fault, as listed in the user manual. Codes starting with E switch
-Channel B off; codes starting with A leave it running and are shown on the display, alternating
+the output channel off; codes starting with A leave it running and are shown on the display, alternating
 with the setpoint.</p>
 
     </div>
@@ -3242,7 +3242,7 @@ with the setpoint.</p>
             <td>
               <div class="doc-md-description">
                 <p>The active fault, otherwise <code>None</code>. <code>"DAC_NOT_FOUND"</code> and
-<code>"DAC_STATE"</code> hold Channel B off; <code>"EEPROM_WRITE"</code> (the setpoint could not be
+<code>"DAC_STATE"</code> hold the output channel off; <code>"EEPROM_WRITE"</code> (the setpoint could not be
 stored for the next power-up) and <code>"SETPOINT_LIMITED"</code> (a calibrated board set
 above its highest voltage) leave it running.</p>
               </div>
@@ -3255,7 +3255,7 @@ above its highest voltage) leave it running.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Channel B has been switched on with
+                <p>The output channel has been switched on with
 <a class="autorefs autorefs-internal" title="            enable" href="#pingoblin_lm5176.board.PowerBoard.enable"><code>enable()</code></a>.</p>
               </div>
             </td>
@@ -3267,7 +3267,7 @@ above its highest voltage) leave it running.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>EN_B is high now. <code>False</code> while a fault holds Channel B off,
+                <p>The enable pin is high now. <code>False</code> while a fault holds the output channel off,
 even when <code>enabled</code> is <code>True</code>.</p>
               </div>
             </td>
@@ -3279,7 +3279,7 @@ even when <code>enabled</code> is <code>True</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Channel B setpoint (V), nominal.</p>
+                <p>Output setpoint (V), nominal.</p>
               </div>
             </td>
           </tr>
@@ -3290,7 +3290,7 @@ even when <code>enabled</code> is <code>True</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Setpoint stored in the DAC EEPROM (V): Channel B's
+                <p>Setpoint stored in the DAC EEPROM (V): the output channel's
 voltage after the next power-up.</p>
               </div>
             </td>
@@ -3334,7 +3334,7 @@ is written when the 10-minute limit allows, or by
             <td>
               <div class="doc-md-description">
                 <p>The setpoint display answered at its last update. <code>None</code>
-until Channel B has been switched on once, or if the board has no display.</p>
+until the output channel has been switched on once, or if the board has no display.</p>
               </div>
             </td>
           </tr>
@@ -3460,17 +3460,17 @@ until Channel B has been switched on once, or if the board has no display.</p>
 
 
 
-        <p>Channel B of the PinGoblin LM5176 power board: a 6–30 V, 5 A supply set by the host.</p>
-<p>Creating the object checks that the DAC answers. With <code>restore=True</code>, if Channel B was
+        <p>The output channel of the PinGoblin LM5176 power board: a 6–30 V, 5 A supply set by the host.</p>
+<p>Creating the object checks that the DAC answers. With <code>restore=True</code>, if the output channel was
 on when your program last stopped, it is switched back on at its last voltage. Call
 <a class="autorefs autorefs-internal" title="            poll" href="#pingoblin_lm5176.board.PowerBoard.poll"><code>poll()</code></a> about once a second: it checks the DAC,
 recovers from faults and writes the EEPROM when due.</p>
-<p>Channel A (5.1 V) has no control: it is on whenever the 24 V supply is connected.</p>
-<p>The board's two-digit display shows the Channel B setpoint, rounded to the nearest volt,
-while Channel B is on, and is dark while it is off. While a fault that leaves Channel B
+<p>A fixed 5 V output, on boards that have one, has no control: it is on whenever the supply is connected.</p>
+<p>The board's two-digit display shows the output setpoint, rounded to the nearest volt,
+while the output channel is on, and is dark while it is off. While a fault that leaves the output channel
 running is active, the display alternates the fault code and the setpoint, one second
 each; call <code>poll()</code> about once a second for this. The library finds the display the first
-time Channel B is switched on and updates it on every change; nothing else is needed. A
+time the output channel is switched on and updates it on every change; nothing else is needed. A
 board without a display works the same way.</p>
 <p>The object is not thread-safe: use it from one thread.</p>
 
@@ -3510,8 +3510,8 @@ Linux; required on MicroPython.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The host GPIO wired to EN_B (J3 pin 5): a GPIO number or a pin object
-(see <a href="../pins/">EN_B pin</a>). Without it Channel B cannot be switched on.</p>
+                <p>The host GPIO wired to the board's enable pin (J3 pin 5): a GPIO number or a pin object
+(see <a href="../pins/">Enable pin</a>). Without it the output channel cannot be switched on.</p>
               </div>
             </td>
             <td>
@@ -3563,7 +3563,7 @@ bridged for a second board on the same bus.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>File that records whether Channel B is on. <code>"auto"</code> uses
+                <p>File that records whether the output channel is on. <code>"auto"</code> uses
 <a class="autorefs autorefs-internal" title="            default_state_file" href="#pingoblin_lm5176.board.default_state_file"><code>default_state_file()</code></a>; <code>None</code>
 disables it, and with it the restore at start-up.</p>
               </div>
@@ -3580,7 +3580,7 @@ disables it, and with it the restore at start-up.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Switch Channel B back on at start-up if it was on when the program last
+                <p>Switch the output channel back on at start-up if it was on when the program last
 stopped.</p>
               </div>
             </td>
@@ -3690,7 +3690,7 @@ of <code>(setting, reading)</code> pairs applies that calibration (see
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The DAC did not answer. Channel B stays off.</p>
+                <p>The DAC did not answer. The output channel stays off.</p>
               </div>
             </td>
           </tr>
@@ -3769,7 +3769,7 @@ of <code>(setting, reading)</code> pairs applies that calibration (see
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Channel B was switched back on at start-up.</p>
+                <p>The output channel was switched back on at start-up.</p>
               </div>
             </td>
           </tr>
@@ -3793,10 +3793,10 @@ normal mode. This should never happen; if it does, contact PinGoblin support.</p
   <summary>Example</summary>
   <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pingoblin_lm5176</span><span class="w"> </span><span class="kn">import</span> <span class="n">PowerBoard</span>
 
-<span class="n">board</span> <span class="o">=</span> <span class="n">PowerBoard</span><span class="p">(</span><span class="n">en_pin</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>       <span class="c1"># Raspberry Pi: I2C bus 1, EN_B on GPIO17</span>
-<span class="n">board</span><span class="o">.</span><span class="n">enable</span><span class="p">(</span><span class="mf">12.0</span><span class="p">)</span>                   <span class="c1"># Channel B on at 12 V</span>
+<span class="n">board</span> <span class="o">=</span> <span class="n">PowerBoard</span><span class="p">(</span><span class="n">en_pin</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>       <span class="c1"># Raspberry Pi: I2C bus 1, enable pin on GPIO17</span>
+<span class="n">board</span><span class="o">.</span><span class="n">enable</span><span class="p">(</span><span class="mf">12.0</span><span class="p">)</span>                   <span class="c1"># Output channel on at 12 V</span>
 <span class="n">board</span><span class="o">.</span><span class="n">set_voltage</span><span class="p">(</span><span class="mf">18.5</span><span class="p">)</span>
-<span class="n">board</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>                        <span class="c1"># Channel B off; on again at 18.5 V next start</span>
+<span class="n">board</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>                        <span class="c1"># Output channel off; on again at 18.5 V next start</span>
 </code></pre></div>
 </details>
 
@@ -3835,7 +3835,7 @@ normal mode. This should never happen; if it does, contact PinGoblin support.</p
 
     <div class="doc doc-contents ">
 
-        <p>Channel B setpoint (V), as last written to the DAC. Reads no I²C.</p>
+        <p>Output setpoint (V), as last written to the DAC. Reads no I²C.</p>
 <p>With a calibration, this is the calibrated voltage of the DAC code in use; without
 one, the nominal voltage.</p>
 <p>Below 6 V only before the first <a class="autorefs autorefs-internal" title="            set_voltage" href="#pingoblin_lm5176.board.PowerBoard.set_voltage"><code>set_voltage()</code></a>
@@ -3869,7 +3869,7 @@ on a new board, whose DAC is shipped at its lowest output.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Setpoint stored in the DAC EEPROM (V), nominal: Channel B's voltage after the next power-up.</p>
+        <p>Setpoint stored in the DAC EEPROM (V), nominal: the output channel's voltage after the next power-up.</p>
 
 
 <details class="example" open>
@@ -3929,7 +3929,7 @@ on a new board, whose DAC is shipped at its lowest output.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Highest Channel B voltage this board can reach (V): 30.0, or lower on a calibrated
+        <p>Highest output voltage this board can reach (V): 30.0, or lower on a calibrated
 board whose output tops out below 30 V.</p>
 
 
@@ -3961,7 +3961,7 @@ board whose output tops out below 30 V.</p>
     <div class="doc doc-contents ">
 
         <p><code>True</code> once <a class="autorefs autorefs-internal" title="            enable" href="#pingoblin_lm5176.board.PowerBoard.enable"><code>enable()</code></a> has been called
-(or Channel B was restored at start-up), until
+(or the output channel was restored at start-up), until
 <a class="autorefs autorefs-internal" title="            disable" href="#pingoblin_lm5176.board.PowerBoard.disable"><code>disable()</code></a>.</p>
 
 
@@ -3992,7 +3992,7 @@ board whose output tops out below 30 V.</p>
 
     <div class="doc doc-contents ">
 
-        <p><code>True</code> while EN_B is high. A fault holds it low even while <code>enabled</code> is <code>True</code>.</p>
+        <p><code>True</code> while the enable pin is high. A fault holds it low even while <code>enabled</code> is <code>True</code>.</p>
 
 
 <details class="example" open>
@@ -4023,9 +4023,9 @@ board whose output tops out below 30 V.</p>
     <div class="doc doc-contents ">
 
         <p><code>True</code> if the setpoint display answered at its last update, <code>False</code> if it did not,
-<code>None</code> until Channel B has been switched on once or if the board has no display.</p>
+<code>None</code> until the output channel has been switched on once or if the board has no display.</p>
 <p>A display that stops answering is retried by
-<a class="autorefs autorefs-internal" title="            poll" href="#pingoblin_lm5176.board.PowerBoard.poll"><code>poll()</code></a>; Channel B is not affected.</p>
+<a class="autorefs autorefs-internal" title="            poll" href="#pingoblin_lm5176.board.PowerBoard.poll"><code>poll()</code></a>; the output channel is not affected.</p>
 
 
 <details class="example" open>
@@ -4061,7 +4061,7 @@ board whose output tops out below 30 V.</p>
 <tr>
 <th>Code</th>
 <th>Fault</th>
-<th>Channel B</th>
+<th>Output channel</th>
 <th>Display</th>
 </tr>
 </thead>
@@ -4127,7 +4127,7 @@ board whose output tops out below 30 V.</p>
 <tr>
 <th>Fault</th>
 <th>Cause</th>
-<th>Channel B</th>
+<th>Output channel</th>
 </tr>
 </thead>
 <tbody>
@@ -4187,8 +4187,8 @@ once the cause has gone.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Set the Channel B voltage.</p>
-<p>Works whether Channel B is on or off. The DAC is read back after every write.
+        <p>Set the output voltage.</p>
+<p>Works whether the output channel is on or off. The DAC is read back after every write.
 The new value is stored in the DAC EEPROM straight away if the last EEPROM write
 was more than <code>eeprom_interval_s</code> ago; otherwise it is stored later by
 <a class="autorefs autorefs-internal" title="            poll" href="#pingoblin_lm5176.board.PowerBoard.poll"><code>poll()</code></a>,
@@ -4215,7 +4215,7 @@ was more than <code>eeprom_interval_s</code> ago; otherwise it is stored later b
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Channel B voltage (V), 6.0 to 30.0.</p>
+                <p>Output voltage (V), 6.0 to 30.0.</p>
               </div>
             </td>
             <td>
@@ -4265,7 +4265,7 @@ leave it for later, <code>None</code> for the interval rule.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>calibrated board whose output tops out below <code>volts</code>, Channel B runs at its</p>
+                <p>calibrated board whose output tops out below <code>volts</code>, the output channel runs at its</p>
               </div>
             </td>
           </tr>
@@ -4321,7 +4321,7 @@ leave it for later, <code>None</code> for the interval rule.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The DAC did not answer. Channel B is switched off.</p>
+                <p>The DAC did not answer. The output channel is switched off.</p>
               </div>
             </td>
           </tr>
@@ -4331,7 +4331,7 @@ leave it for later, <code>None</code> for the interval rule.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The read-back did not match. Channel B is switched off.</p>
+                <p>The read-back did not match. The output channel is switched off.</p>
               </div>
             </td>
           </tr>
@@ -4362,7 +4362,7 @@ leave it for later, <code>None</code> for the interval rule.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Apply and save a calibration from meter readings of Channel B.</p>
+        <p>Apply and save a calibration from meter readings of the output channel.</p>
 <p>Take the readings at J2, with no load, after
 <a class="autorefs autorefs-internal" title="            clear_calibration" href="#pingoblin_lm5176.board.PowerBoard.clear_calibration"><code>clear_calibration()</code></a>, at the
 settings in <a class="autorefs autorefs-internal" title="            SEQUENCE
@@ -4497,7 +4497,7 @@ use. Its <code>flags</code> say which readings and why.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Remove the calibration (and its saved copy): Channel B uses nominal part values again.</p>
+        <p>Remove the calibration (and its saved copy): the output channel uses nominal part values again.</p>
 <p>The DAC code is not changed, so the output voltage does not change.</p>
 
 
@@ -4525,8 +4525,8 @@ use. Its <code>flags</code> say which readings and why.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Switch Channel B on, optionally setting its voltage first.</p>
-<p>The DAC is checked before EN_B goes high: Channel B is never switched on with the
+        <p>Switch the output channel on, optionally setting its voltage first.</p>
+<p>The DAC is checked before the enable pin goes high: the output channel is never switched on with the
 DAC missing, in a power-down mode or below 6 V. The on state is recorded in the
 state file so that it is restored when your program starts again.</p>
 
@@ -4550,7 +4550,7 @@ state file so that it is restored when your program starts again.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Channel B voltage (V), 6.0 to 30.0. <code>None</code> keeps the present setpoint.</p>
+                <p>Output voltage (V), 6.0 to 30.0. <code>None</code> keeps the present setpoint.</p>
               </div>
             </td>
             <td>
@@ -4576,7 +4576,7 @@ state file so that it is restored when your program starts again.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>No EN_B pin was given, <code>volts</code> is out of range, or no setpoint
+                <p>No enable pin was given, <code>volts</code> is out of range, or no setpoint
 has been set on a new board (call
 <a class="autorefs autorefs-internal" title="            set_voltage" href="#pingoblin_lm5176.board.PowerBoard.set_voltage"><code>set_voltage()</code></a> or pass <code>volts</code>).</p>
               </div>
@@ -4588,7 +4588,7 @@ has been set on a new board (call
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The DAC did not answer. Channel B stays off.</p>
+                <p>The DAC did not answer. The output channel stays off.</p>
               </div>
             </td>
           </tr>
@@ -4598,7 +4598,7 @@ has been set on a new board (call
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The DAC does not hold the setpoint. Channel B stays off.</p>
+                <p>The DAC does not hold the setpoint. The output channel stays off.</p>
               </div>
             </td>
           </tr>
@@ -4630,7 +4630,7 @@ has been set on a new board (call
 
     <div class="doc doc-contents ">
 
-        <p>Switch Channel B off and record that it is off, so it stays off at the next start.</p>
+        <p>Switch the output channel off and record that it is off, so it stays off at the next start.</p>
 
 
 <details class="example" open>
@@ -4660,10 +4660,10 @@ has been set on a new board (call
         <p>Check the DAC, recover from faults, update the display and write the EEPROM when due.
 Call about once a second.</p>
 <p>If the DAC stops answering (for example VLOGIC is disconnected) or no longer holds
-the setpoint, Channel B is switched off at once and the fault is raised <strong>once</strong>.
+the setpoint, the output channel is switched off at once and the fault is raised <strong>once</strong>.
 A single failed read is retried before it counts.
 Later calls return the status with <code>fault</code> set and do not raise again. When the
-cause has gone, the setpoint is rewritten and, if Channel B was enabled, it is
+cause has gone, the setpoint is rewritten and, if the output channel was enabled, it is
 switched back on. No action is required from the program.</p>
 
 
@@ -4715,7 +4715,7 @@ switched back on. No action is required from the program.</p>
             <td>
               <div class="doc-md-description">
                 <p>The DAC has just been found not holding the setpoint and
-rewriting it failed, or an EEPROM write has just failed (Channel B keeps
+rewriting it failed, or an EEPROM write has just failed (the output channel keeps
 running in that case).</p>
               </div>
             </td>
@@ -4914,7 +4914,7 @@ Each call that writes uses one of the EEPROM's 1 million write cycles.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The DAC did not answer. Channel B is switched off.</p>
+                <p>The DAC did not answer. The output channel is switched off.</p>
               </div>
             </td>
           </tr>
@@ -4956,8 +4956,8 @@ Each call that writes uses one of the EEPROM's 1 million write cycles.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Store the setpoint, switch Channel B off and release EN_B and the bus.</p>
-<p>Channel B's on state is kept in the state file, so it is restored at its last
+        <p>Store the setpoint, switch the output channel off and release the enable pin and the bus.</p>
+<p>The output channel's on state is kept in the state file, so it is restored at its last
 voltage the next time a program creates a <code>PowerBoard</code>. Use
 <a class="autorefs autorefs-internal" title="            disable" href="#pingoblin_lm5176.board.PowerBoard.disable"><code>disable()</code></a> first to keep it off. Safe
 to call more than once; called automatically at program exit on a Raspberry Pi.</p>
@@ -4978,7 +4978,7 @@ to call more than once; called automatically at program exit on a Raspberry Pi.<
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The setpoint could not be stored. EN_B and the bus are still
+                <p>The setpoint could not be stored. The enable pin and the bus are still
 released.</p>
               </div>
             </td>
@@ -5019,7 +5019,7 @@ released.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Channel B voltage that a DAC code gives, with nominal part values.</p>
+        <p>Output voltage that a DAC code gives, with nominal part values.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -5081,7 +5081,7 @@ released.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Channel B voltage (V). Codes near 4095 give less than 6 V, below the range the</p>
+                <p>Output voltage (V). Codes near 4095 give less than 6 V, below the range the</p>
               </div>
             </td>
           </tr>
@@ -5123,7 +5123,7 @@ released.</p>
 
     <div class="doc doc-contents ">
 
-        <p>DAC code for a Channel B voltage, with nominal part values.</p>
+        <p>DAC code for an output voltage, with nominal part values.</p>
 <p>The code is rounded to the nearest step (about 6.7 mV), moving one step inwards at
 the ends so that it never gives a nominal voltage outside 6.0–30.0 V.</p>
 
@@ -5147,7 +5147,7 @@ the ends so that it never gives a nominal voltage outside 6.0–30.0 V.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Channel B voltage (V), 6.0 to 30.0.</p>
+                <p>Output voltage (V), 6.0 to 30.0.</p>
               </div>
             </td>
             <td>
@@ -5248,7 +5248,7 @@ the ends so that it never gives a nominal voltage outside 6.0–30.0 V.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Where the library stores whether Channel B was on, so it can restore it at start-up.</p>
+        <p>Where the library stores whether the output channel was on, so it can restore it at start-up.</p>
 <p>Each board address has its own file, so two boards on one host keep separate states.</p>
 
 

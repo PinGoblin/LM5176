@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1714,7 +1714,7 @@
   <span class="md-ellipsis">
     
   
-    EN_B pin
+    Enable pin
   
 
     
@@ -2092,7 +2092,7 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <tbody>
 <tr>
 <td><code>enPin</code></td>
-<td>The pin wired to EN_B (J3 pin 5). <code>-1</code> if not wired: Channel B then cannot be switched on</td>
+<td>The host pin wired to the board's enable pin (J3 pin 5). <code>-1</code> if not wired: the output channel then cannot be switched on</td>
 </tr>
 <tr>
 <td><code>vlogic</code></td>
@@ -2121,22 +2121,22 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <tr>
 <td><code>begin(bool startWire = true)</code></td>
 <td><code>bool</code></td>
-<td>Drives EN_B low, starts <code>Wire</code> and checks the DAC. Pass <code>false</code> if your sketch has already started <code>Wire</code> itself, for example with custom pins on an ESP32. Called automatically on first use if the sketch does not call it</td>
+<td>Drives the enable pin low, starts <code>Wire</code> and checks the DAC. Pass <code>false</code> if your sketch has already started <code>Wire</code> itself, for example with custom pins on an ESP32. Called automatically on first use if the sketch does not call it</td>
 </tr>
 <tr>
 <td><code>setVoltage(float volts, LM5176Save save = LM5176_SAVE_AUTO)</code></td>
 <td><code>bool</code></td>
-<td>Sets Channel B to 6.0–30.0 V, with Channel B on or off. <code>false</code> if the value is out of range (nothing changes) or on a fault</td>
+<td>Sets the output channel to 6.0–30.0 V, with the output channel on or off. <code>false</code> if the value is out of range (nothing changes) or on a fault</td>
 </tr>
 <tr>
 <td><code>enable()</code> / <code>enable(float volts)</code></td>
 <td><code>bool</code></td>
-<td>Switches Channel B on, optionally setting the voltage first. Channel B is switched on only if the DAC answers and holds a setpoint of 6–30 V</td>
+<td>Switches the output channel on, optionally setting the voltage first. The output channel is switched on only if the DAC answers and holds a setpoint of 6–30 V</td>
 </tr>
 <tr>
 <td><code>disable()</code></td>
 <td>—</td>
-<td>Switches Channel B off</td>
+<td>Switches the output channel off</td>
 </tr>
 <tr>
 <td><code>poll()</code></td>
@@ -2161,7 +2161,7 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <tr>
 <td><code>savedSetpoint()</code></td>
 <td><code>float</code></td>
-<td>Setpoint stored in the EEPROM (V): Channel B's voltage after the next power-up</td>
+<td>Setpoint stored in the EEPROM (V): the output channel's voltage after the next power-up</td>
 </tr>
 <tr>
 <td><code>enabled()</code></td>
@@ -2171,7 +2171,7 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <tr>
 <td><code>outputOn()</code></td>
 <td><code>bool</code></td>
-<td><code>true</code> while EN_B is high. A fault holds it low even while <code>enabled()</code> is <code>true</code></td>
+<td><code>true</code> while the enable pin is high. A fault holds it low even while <code>enabled()</code> is <code>true</code></td>
 </tr>
 <tr>
 <td><code>eepromPending()</code></td>
@@ -2211,12 +2211,12 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <tr>
 <td><code>displayOk()</code></td>
 <td><code>bool</code></td>
-<td>The setpoint display answered at its last update. <code>false</code> while Channel B is off, before it is first switched on, or on a board without a display</td>
+<td>The setpoint display answered at its last update. <code>false</code> while the output channel is off, before it is first switched on, or on a board without a display</td>
 </tr>
 <tr>
 <td><code>setCalibration(const float settings[], const float readings[], uint8_t n, uint8_t confirmed = 0)</code></td>
 <td><code>bool</code></td>
-<td>Corrects Channel B from <code>n</code> (2–6) meter readings at J2: 8 and 29 V, then 20 and 13 V or any others. A line through 2 readings, a least-squares quadratic through 3 or more. Flagged readings are left out if the others still span 10 V. The Calibrate example takes the readings, asks again for any that are flagged, and prints the line to paste into <code>setup()</code>, after <code>begin()</code>. <code>false</code> (<code>LM5176_CONFIG</code>) if the readings are rejected; the previous calibration stays</td>
+<td>Corrects the output channel from <code>n</code> (2–6) meter readings at J2: 8 and 29 V, then 20 and 13 V or any others. A line through 2 readings, a least-squares quadratic through 3 or more. Flagged readings are left out if the others still span 10 V. The Calibrate example takes the readings, asks again for any that are flagged, and prints the line to paste into <code>setup()</code>, after <code>begin()</code>. <code>false</code> (<code>LM5176_CONFIG</code>) if the readings are rejected; the previous calibration stays</td>
 </tr>
 <tr>
 <td><code>screenCalibration(settings, readings, n, confirmed = 0)</code></td>
@@ -2226,7 +2226,7 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <tr>
 <td><code>expectedRange(setting, &amp;average, &amp;low, &amp;high)</code></td>
 <td>—</td>
-<td>The expected Channel B voltage at a setting on an uncalibrated board, as in the accuracy table</td>
+<td>The expected output voltage at a setting on an uncalibrated board, as in the accuracy table</td>
 </tr>
 <tr>
 <td><code>calibrationFlags()</code></td>
@@ -2246,7 +2246,7 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <tr>
 <td><code>maxVoltage()</code></td>
 <td><code>float</code></td>
-<td>Highest Channel B voltage (V): 30.0, or lower on a calibrated board that tops out below 30 V</td>
+<td>Highest output voltage (V): 30.0, or lower on a calibrated board that tops out below 30 V</td>
 </tr>
 <tr>
 <td><code>codeForVoltage(volts, vlogic)</code> / <code>voltageForCode(code, vlogic)</code></td>
@@ -2285,7 +2285,7 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <th>Fault</th>
 <th>Code</th>
 <th>Cause</th>
-<th>Channel B</th>
+<th>Output channel</th>
 </tr>
 </thead>
 <tbody>
@@ -2322,13 +2322,13 @@ together, see <a href="../../guide/concepts/">Programming concepts</a>; for inst
 <tr>
 <td><code>LM5176_CONFIG</code></td>
 <td>—</td>
-<td>A value the library cannot use: a setpoint outside 6–30 V, <code>vlogic</code> outside its range, a display brightness outside 0.5–5.0 mA, no EN_B pin, no setpoint on a new board, or calibration readings that were rejected</td>
+<td>A value the library cannot use: a setpoint outside 6–30 V, <code>vlogic</code> outside its range, a display brightness outside 0.5–5.0 mA, no enable pin, no setpoint on a new board, or calibration readings that were rejected</td>
 <td>Unchanged</td>
 </tr>
 </tbody>
 </table>
 <p>Each fault is printed once to the error stream. When the cause has gone, <code>poll()</code> restores the
-setpoint and switches Channel B back on if it was enabled; the sketch needs no recovery code.</p>
+setpoint and switches the output channel back on if it was enabled; the sketch needs no recovery code.</p>
 
 
 

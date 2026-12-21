@@ -23,11 +23,11 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
-        <title>EN_B pin - PinGoblin LM5176</title>
+        <title>Enable pin - PinGoblin LM5176</title>
       
     
     
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#en_b-pin" class="md-skip">
+        <a href="#enable-pin" class="md-skip">
           Skip to content
         </a>
       
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              EN_B pin
+              Enable pin
             
           </span>
         </div>
@@ -1727,7 +1727,7 @@
   <span class="md-ellipsis">
     
   
-    EN_B pin
+    Enable pin
   
 
     
@@ -1745,7 +1745,7 @@
   <span class="md-ellipsis">
     
   
-    EN_B pin
+    Enable pin
   
 
     
@@ -2069,7 +2069,7 @@
   
 
 
-<h1 id="en_b-pin">EN_B pin<a class="headerlink" href="#en_b-pin" title="Permanent link">&para;</a></h1>
+<h1 id="enable-pin">Enable pin<a class="headerlink" href="#enable-pin" title="Permanent link">&para;</a></h1>
 <p>The examples on this page start from <code>out = OutputPin(17)</code>.</p>
 
 
@@ -2080,11 +2080,11 @@
 
     <div class="doc doc-contents first">
 
-        <p>This module drives the EN_B line (J3 pin 5), which switches Channel B on and off.</p>
-<p>EN_B is active high and has a 10 kΩ pull-down on the board, so Channel B is off whenever
+        <p>This module drives the enable pin (J3 pin 5), which switches the output channel on and off.</p>
+<p>The enable pin is active high and has a 10 kΩ pull-down on the board, so the output channel is off whenever
 the host does not drive it: before your program starts, after it exits, and while the
 host is off.</p>
-<p><a class="autorefs autorefs-internal" title="            PowerBoard" href="../board/#pingoblin_lm5176.board.PowerBoard"><code>PowerBoard</code></a> accepts the EN_B pin in any of these forms:</p>
+<p><a class="autorefs autorefs-internal" title="            PowerBoard" href="../board/#pingoblin_lm5176.board.PowerBoard"><code>PowerBoard</code></a> accepts the enable pin in any of these forms:</p>
 <table>
 <thead>
 <tr>
@@ -2112,7 +2112,7 @@ host is off.</p>
 <tr>
 <td><code>None</code></td>
 <td>Any</td>
-<td>Nothing: Channel B cannot be switched on</td>
+<td>Nothing: the output channel cannot be switched on</td>
 </tr>
 </tbody>
 </table>
@@ -2152,7 +2152,7 @@ host is off.</p>
 
 
 
-        <p>A digital output that drives EN_B, starting low.</p>
+        <p>A digital output that drives the enable pin, starting low.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2299,7 +2299,7 @@ on a Raspberry Pi.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>True</code> for high (Channel B on), <code>False</code> for low.</p>
+                <p><code>True</code> for high (the output channel on), <code>False</code> for low.</p>
               </div>
             </td>
             <td>
@@ -2334,7 +2334,7 @@ on a Raspberry Pi.</p>
     <div class="doc doc-contents ">
 
         <p>Drive the pin low and release it if the library created it.</p>
-<p>After this the board's pull-down holds EN_B low. Safe to call more than once.</p>
+<p>After this the board's pull-down holds the enable pin low. Safe to call more than once.</p>
 
 
 <details class="example" open>

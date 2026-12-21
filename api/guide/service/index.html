@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1728,7 +1728,7 @@
   <span class="md-ellipsis">
     
   
-    EN_B pin
+    Enable pin
   
 
     
@@ -1947,8 +1947,8 @@
 
 
 <h1 id="running-as-a-service">Running as a service<a class="headerlink" href="#running-as-a-service" title="Permanent link">&para;</a></h1>
-<p>To keep Channel B on whenever the Pi is running, run a small program as a systemd
-service. The program restores Channel B at start-up and polls the board; systemd restarts it if it
+<p>To keep the output channel on whenever the Pi is running, run a small program as a systemd
+service. The program restores the output channel at start-up and polls the board; systemd restarts it if it
 stops.</p>
 <ol>
 <li>
@@ -1970,7 +1970,7 @@ stops.</p>
 <li>
 <p>Save this as <code>/etc/systemd/system/lm5176-supply.service</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[Unit]</span>
-<span class="na">Description</span><span class="o">=</span><span class="s">PinGoblin LM5176 Channel B supply</span>
+<span class="na">Description</span><span class="o">=</span><span class="s">PinGoblin LM5176 adjustable supply</span>
 <span class="na">After</span><span class="o">=</span><span class="s">multi-user.target</span>
 
 <span class="k">[Service]</span>
@@ -1992,7 +1992,7 @@ journalctl<span class="w"> </span>-u<span class="w"> </span>lm5176-supply<span c
 </ol>
 <p>The service runs as root, so it uses root's state file. To calibrate a board that is run by the
 service, use <code>sudo python3 -m pingoblin_lm5176.calibration</code> (see
-<a href="../../../guide/calibration/">Calibrating Channel B</a>).</p>
+<a href="../../../guide/calibration/">Calibrating the output channel</a>).</p>
 <p><code>examples/supply_service.py</code> in the repository is the same program with command-line options.</p>
 
 

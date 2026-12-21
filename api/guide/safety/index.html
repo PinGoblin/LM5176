@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1728,7 +1728,7 @@
   <span class="md-ellipsis">
     
   
-    EN_B pin
+    Enable pin
   
 
     
@@ -1957,12 +1957,12 @@
 </thead>
 <tbody>
 <tr>
-<td>Channel B setpoint</td>
+<td>Output setpoint</td>
 <td>6.0–30.0 V nominal</td>
 <td>Library: values outside the range raise <a class="autorefs autorefs-internal" title="            ConfigError" href="../../reference/bus/#pingoblin_lm5176.bus.ConfigError"><code>ConfigError</code></a> (Python) or return <code>false</code> with <code>LM5176_CONFIG</code> (Arduino), and change nothing</td>
 </tr>
 <tr>
-<td>Channel B current</td>
+<td>Output current</td>
 <td>5 A continuous; limited to 5.3–7.2 A</td>
 <td>Board: LM5176 current limit</td>
 </tr>
@@ -1974,7 +1974,7 @@
 <tr>
 <td>DAC power-down modes</td>
 <td>Not used</td>
-<td>Library: a DAC found in a power-down mode is reset to normal mode before Channel B is enabled</td>
+<td>Library: a DAC found in a power-down mode is reset to normal mode before the output channel is enabled</td>
 </tr>
 <tr>
 <td>EEPROM writes</td>
@@ -1984,12 +1984,12 @@
 </tbody>
 </table>
 <p><strong>DAC power-down modes.</strong> The MCP4725 power-down modes connect the DAC output to ground, which sets
-Channel B to its highest voltage. The libraries do not use them, and switch Channel B off if the
+the output channel to its highest voltage. The libraries do not use them, and switch the output channel off if the
 DAC stops responding.</p>
 <p><strong>I²C reset.</strong> A reset call sent by other software on the I²C bus makes the DAC reload the voltage
 stored in its EEPROM. <code>poll()</code> detects the change and restores the setpoint. The libraries do not
 send reset calls.</p>
-<p><strong>Short circuit.</strong> While Channel B is shorted, the LM5176 stops and retries periodically. Normal
+<p><strong>Short circuit.</strong> While the output channel is shorted, the LM5176 stops and retries periodically. Normal
 operation resumes once the short is removed.</p>
 
 

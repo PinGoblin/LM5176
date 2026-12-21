@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1718,7 +1718,7 @@
   <span class="md-ellipsis">
     
   
-    EN_B pin
+    Enable pin
   
 
     
@@ -2365,7 +2365,7 @@
 
 
 
-        <p>An argument is invalid: a voltage outside 6–30 V, a missing EN_B pin, or a VLOGIC
+        <p>An argument is invalid: a voltage outside 6–30 V, a missing enable pin, or a VLOGIC
 setting the host cannot use.</p>
 
 
@@ -2376,7 +2376,7 @@ setting the host cannot use.</p>
 <span class="k">try</span><span class="p">:</span>
     <span class="n">board</span><span class="o">.</span><span class="n">set_voltage</span><span class="p">(</span><span class="mf">36.0</span><span class="p">)</span>
 <span class="k">except</span> <span class="n">ConfigError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>          <span class="c1"># Channel B setpoint 36.00 V is outside 6.0-30.0 V</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>          <span class="c1"># Output setpoint 36.00 V is outside 6.0-30.0 V</span>
 </code></pre></div>
 </details>
 
@@ -2453,8 +2453,8 @@ setting the host cannot use.</p>
 
         <p>The MCP4725 setpoint DAC did not answer on the I²C bus.</p>
 <p>The usual cause is VLOGIC (J3 pin 2) not connected to the host's 3.3 V, or SDA / SCL
-(J3 pins 3 and 4) not wired. Channel B is switched off (EN_B low) whenever the library
-sees this error: without VLOGIC the DAC output is 0 V, which sets Channel B to its
+(J3 pins 3 and 4) not wired. The output channel is switched off (enable pin low) whenever the library
+sees this error: without VLOGIC the DAC output is 0 V, which sets the output channel to its
 highest voltage (about 30–31 V).</p>
 
 
@@ -2502,7 +2502,7 @@ highest voltage (about 30–31 V).</p>
 
         <p>The DAC answered, but its contents are not what the library wrote.</p>
 <p>Raised when a read-back after a write does not match, or when an EEPROM write does
-not finish within 100 ms. Channel B is switched off when this is raised.</p>
+not finish within 100 ms. The output channel is switched off when this is raised.</p>
 
 
 <details class="example" open>
@@ -2652,7 +2652,7 @@ permission: run as root or join the <code>i2c</code> group).</p>
   <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pingoblin_lm5176</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinuxI2C</span>
 
 <span class="k">with</span> <span class="n">LinuxI2C</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="k">as</span> <span class="n">i2c</span><span class="p">:</span>
-    <span class="c1"># 0x5a is the setpoint display, which answers only while Channel B is on</span>
+    <span class="c1"># 0x5a is the setpoint display, which answers only while the output channel is on</span>
     <span class="nb">print</span><span class="p">([</span><span class="nb">hex</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">i2c</span><span class="o">.</span><span class="n">scan</span><span class="p">()])</span>     <span class="c1"># ['0x5a', '0x60']</span>
 </code></pre></div>
 </details>
@@ -2949,7 +2949,7 @@ permission: run as root or join the <code>i2c</code> group).</p>
 
 <details class="example" open>
   <summary>Example</summary>
-  <div class="highlight"><pre><span></span><code><span class="c1"># 0x5a is the setpoint display, which answers only while Channel B is on</span>
+  <div class="highlight"><pre><span></span><code><span class="c1"># 0x5a is the setpoint display, which answers only while the output channel is on</span>
 <span class="nb">print</span><span class="p">([</span><span class="nb">hex</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">i2c</span><span class="o">.</span><span class="n">scan</span><span class="p">()])</span>       <span class="c1"># ['0x5a', '0x60']</span>
 </code></pre></div>
 </details>
@@ -3151,7 +3151,7 @@ to <a class="autorefs autorefs-internal" title="            PowerBoard" href="..
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../pins/" class="md-footer__link md-footer__link--prev" aria-label="Previous: EN_B pin">
+          <a href="../pins/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Enable pin">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -3161,7 +3161,7 @@ to <a class="autorefs autorefs-internal" title="            PowerBoard" href="..
                 Previous
               </span>
               <div class="md-ellipsis">
-                EN_B pin
+                Enable pin
               </div>
             </div>
           </a>

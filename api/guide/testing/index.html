@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1728,7 +1728,7 @@
   <span class="md-ellipsis">
     
   
-    EN_B pin
+    Enable pin
   
 
     
@@ -1949,20 +1949,20 @@
 <h1 id="testing-without-hardware">Testing without hardware<a class="headerlink" href="#testing-without-hardware" title="Permanent link">&para;</a></h1>
 <p>The library includes a simulator, so you can develop and test on any computer.
 <a class="autorefs autorefs-internal" title="            MockI2C" href="../../reference/mock/#pingoblin_lm5176.mock.MockI2C"><code>MockI2C</code></a> holds a simulated MCP4725 that behaves like the real
-chip on the bus, and <a class="autorefs autorefs-internal" title="            MockPin" href="../../reference/mock/#pingoblin_lm5176.mock.MockPin"><code>MockPin</code></a> stands in for EN_B.</p>
+chip on the bus, and <a class="autorefs autorefs-internal" title="            MockPin" href="../../reference/mock/#pingoblin_lm5176.mock.MockPin"><code>MockPin</code></a> stands in for the enable pin.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pingoblin_lm5176</span><span class="w"> </span><span class="kn">import</span> <span class="n">PowerBoard</span><span class="p">,</span> <span class="n">DACNotFoundError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pingoblin_lm5176.mock</span><span class="w"> </span><span class="kn">import</span> <span class="n">MockI2C</span><span class="p">,</span> <span class="n">MockPin</span>
 
 <span class="n">i2c</span><span class="p">,</span> <span class="n">en</span> <span class="o">=</span> <span class="n">MockI2C</span><span class="p">(),</span> <span class="n">MockPin</span><span class="p">()</span>
 <span class="n">board</span> <span class="o">=</span> <span class="n">PowerBoard</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span> <span class="n">en_pin</span><span class="o">=</span><span class="n">en</span><span class="p">,</span> <span class="n">state_file</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 <span class="n">board</span><span class="o">.</span><span class="n">enable</span><span class="p">(</span><span class="mf">24.0</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%.2f</span><span class="s2"> V"</span> <span class="o">%</span> <span class="n">i2c</span><span class="o">.</span><span class="n">channel_b</span><span class="p">(</span><span class="n">en</span><span class="p">))</span>      <span class="c1"># 24.00 V</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%.2f</span><span class="s2"> V"</span> <span class="o">%</span> <span class="n">i2c</span><span class="o">.</span><span class="n">output_voltage</span><span class="p">(</span><span class="n">en</span><span class="p">))</span>      <span class="c1"># 24.00 V</span>
 
 <span class="n">i2c</span><span class="o">.</span><span class="n">dac</span><span class="o">.</span><span class="n">disconnect</span><span class="p">()</span>                     <span class="c1"># simulate VLOGIC unplugged</span>
 <span class="k">try</span><span class="p">:</span>
     <span class="n">board</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span>
 <span class="k">except</span> <span class="n">DACNotFoundError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>                             <span class="c1"># Channel B switched off</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>                             <span class="c1"># Output channel switched off</span>
 <span class="n">i2c</span><span class="o">.</span><span class="n">dac</span><span class="o">.</span><span class="n">reconnect</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">board</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span><span class="o">.</span><span class="n">output_on</span><span class="p">)</span>            <span class="c1"># True: recovered automatically</span>
 </code></pre></div>

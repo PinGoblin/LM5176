@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1718,7 +1718,7 @@
   <span class="md-ellipsis">
     
   
-    EN_B pin
+    Enable pin
   
 
     
@@ -2060,10 +2060,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#pingoblin_lm5176.mock.MockI2C.channel_b" class="md-nav__link">
+  <a href="#pingoblin_lm5176.mock.MockI2C.output_voltage" class="md-nav__link">
     <span class="md-ellipsis">
       
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;channel_b
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;output_voltage
       
     </span>
   </a>
@@ -2515,10 +2515,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#pingoblin_lm5176.mock.MockI2C.channel_b" class="md-nav__link">
+  <a href="#pingoblin_lm5176.mock.MockI2C.output_voltage" class="md-nav__link">
     <span class="md-ellipsis">
       
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;channel_b
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;output_voltage
       
     </span>
   </a>
@@ -2613,7 +2613,7 @@
 
 <h1 id="simulator">Simulator<a class="headerlink" href="#simulator" title="Permanent link">&para;</a></h1>
 <p>The examples on this page start from <code>i2c = MockI2C()</code>, <code>en = MockPin()</code> and
-<code>chip = i2c.dac</code>, with a <code>PowerBoard</code> on them running Channel B at 12 V.</p>
+<code>chip = i2c.dac</code>, with a <code>PowerBoard</code> on them running the output channel at 12 V.</p>
 
 
 <div class="doc doc-object doc-module">
@@ -2627,7 +2627,7 @@
 <p><a class="autorefs autorefs-internal" title="            MockI2C" href="#pingoblin_lm5176.mock.MockI2C"><code>MockI2C</code></a> holds a simulated MCP4725 that behaves like the
 real chip at the I²C level: DAC register, EEPROM, power-on loading, the busy period after
 an EEPROM write (when writes are ignored), and power-down bits.
-<a class="autorefs autorefs-internal" title="            MockPin" href="#pingoblin_lm5176.mock.MockPin"><code>MockPin</code></a> stands in for the EN_B GPIO. Both run on CPython
+<a class="autorefs autorefs-internal" title="            MockPin" href="#pingoblin_lm5176.mock.MockPin"><code>MockPin</code></a> stands in for the enable GPIO. Both run on CPython
 and MicroPython.</p>
 
 
@@ -2639,7 +2639,7 @@ and MicroPython.</p>
 <span class="n">i2c</span><span class="p">,</span> <span class="n">en</span> <span class="o">=</span> <span class="n">MockI2C</span><span class="p">(),</span> <span class="n">MockPin</span><span class="p">()</span>
 <span class="n">board</span> <span class="o">=</span> <span class="n">PowerBoard</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span> <span class="n">en_pin</span><span class="o">=</span><span class="n">en</span><span class="p">,</span> <span class="n">state_file</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 <span class="n">board</span><span class="o">.</span><span class="n">enable</span><span class="p">(</span><span class="mf">12.0</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%.2f</span><span class="s2"> V"</span> <span class="o">%</span> <span class="n">i2c</span><span class="o">.</span><span class="n">channel_b</span><span class="p">(</span><span class="n">en</span><span class="p">))</span>            <span class="c1"># 12.00 V</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%.2f</span><span class="s2"> V"</span> <span class="o">%</span> <span class="n">i2c</span><span class="o">.</span><span class="n">output_voltage</span><span class="p">(</span><span class="n">en</span><span class="p">))</span>            <span class="c1"># 12.00 V</span>
 </code></pre></div>
 </details>
 
@@ -2679,7 +2679,7 @@ and MicroPython.</p>
 
         <p>A simulated MCP4725 DAC.</p>
 <p>A new chip starts as the board leaves the factory: EEPROM programmed to 4095 (lowest
-Channel B output) and the DAC register loaded from it.</p>
+the output channel output) and the DAC register loaded from it.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -3221,7 +3221,7 @@ I²C disconnected.</p>
 
 
         <p>A simulated AW9523B display driver, as fitted to the board's setpoint display.</p>
-<p>It answers only while its reset line (EN_B) is high, and starts from its reset state
+<p>It answers only while its reset line (the enable pin) is high, and starts from its reset state
 each time the line rises, as the real chip does.</p>
 
 
@@ -3244,7 +3244,7 @@ each time the line rises, as the real chip does.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The <a class="autorefs autorefs-internal" title="            MockPin" href="#pingoblin_lm5176.mock.MockPin"><code>MockPin</code></a> used as EN_B, or <code>None</code> for
+                <p>The <a class="autorefs autorefs-internal" title="            MockPin" href="#pingoblin_lm5176.mock.MockPin"><code>MockPin</code></a> used as the enable pin, or <code>None</code> for
 a driver that is never in reset.</p>
               </div>
             </td>
@@ -3507,7 +3507,7 @@ a driver that is never in reset.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Function from the nominal Channel B voltage to the simulated actual one, to
+                <p>Function from the nominal output voltage to the simulated actual one, to
 imitate part tolerances (for calibration). <code>None</code> for a board exactly at nominal.</p>
               </div>
             </td>
@@ -3890,17 +3890,17 @@ imitate part tolerances (for calibration). <code>None</code> for a board exactly
 <div class="doc doc-object doc-function">
 
 
-<h3 id="pingoblin_lm5176.mock.MockI2C.channel_b" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">channel_b</span>
+<h3 id="pingoblin_lm5176.mock.MockI2C.output_voltage" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">output_voltage</span>
 
 
-<a href="#pingoblin_lm5176.mock.MockI2C.channel_b" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">channel_b</span><span class="p">(</span><span class="n">en_pin</span><span class="p">,</span> <span class="n">vlogic</span><span class="o">=</span><span class="mf">3.3</span><span class="p">)</span>
+<a href="#pingoblin_lm5176.mock.MockI2C.output_voltage" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">output_voltage</span><span class="p">(</span><span class="n">en_pin</span><span class="p">,</span> <span class="n">vlogic</span><span class="o">=</span><span class="mf">3.3</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Simulated Channel B output voltage: nominal, or as changed by <code>error</code>.</p>
+        <p>Simulated output voltage: nominal, or as changed by <code>error</code>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -3922,7 +3922,7 @@ imitate part tolerances (for calibration). <code>None</code> for a board exactly
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The <a class="autorefs autorefs-internal" title="            MockPin" href="#pingoblin_lm5176.mock.MockPin"><code>MockPin</code></a> used as EN_B.</p>
+                <p>The <a class="autorefs autorefs-internal" title="            MockPin" href="#pingoblin_lm5176.mock.MockPin"><code>MockPin</code></a> used as the enable pin.</p>
               </div>
             </td>
             <td>
@@ -3962,7 +3962,7 @@ imitate part tolerances (for calibration). <code>None</code> for a board exactly
             </td>
             <td>
               <div class="doc-md-description">
-                <p>0 V when EN_B is low; otherwise the voltage the DAC sets. A missing or</p>
+                <p>0 V when the enable pin is low; otherwise the voltage the DAC sets. A missing or</p>
               </div>
             </td>
           </tr>
@@ -3981,7 +3981,7 @@ imitate part tolerances (for calibration). <code>None</code> for a board exactly
 
 <details class="example" open>
   <summary>Example</summary>
-  <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%.2f</span><span class="s2"> V"</span> <span class="o">%</span> <span class="n">i2c</span><span class="o">.</span><span class="n">channel_b</span><span class="p">(</span><span class="n">en</span><span class="p">))</span>          <span class="c1"># 12.00 V</span>
+  <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%.2f</span><span class="s2"> V"</span> <span class="o">%</span> <span class="n">i2c</span><span class="o">.</span><span class="n">output_voltage</span><span class="p">(</span><span class="n">en</span><span class="p">))</span>          <span class="c1"># 12.00 V</span>
 </code></pre></div>
 </details>
 

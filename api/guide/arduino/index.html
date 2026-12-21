@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1831,7 +1831,7 @@
   <span class="md-ellipsis">
     
   
-    EN_B pin
+    Enable pin
   
 
     
@@ -2156,8 +2156,8 @@ VLOGIC puts 5 V on the board's SDA and SCL pins. On boards whose pins are 3.3 V 
 RP2040, SAMD, nRF52, STM32 and mbed boards), the library refuses a <code>vlogic</code> setting above 3.6 V.</p>
 </div>
 <h2 id="setpoint-accuracy-with-5-v-logic">Setpoint accuracy with 5 V logic<a class="headerlink" href="#setpoint-accuracy-with-5-v-logic" title="Permanent link">&para;</a></h2>
-<p>The DAC runs from VLOGIC, so the Channel B voltage scales with it. A 1 % error in the <code>vlogic</code>
-figure moves Channel B by the amount in the last column of <a href="../../../guide/accuracy/">Channel B accuracy</a>: about
+<p>The DAC runs from VLOGIC, so the output voltage scales with it. A 1 % error in the <code>vlogic</code>
+figure moves the output channel by the amount in the last column of <a href="../../../guide/accuracy/">output accuracy</a>: about
 0.24 V at 6 V and 0.06 V at 24 V.</p>
 <table>
 <thead>
@@ -2165,14 +2165,14 @@ figure moves Channel B by the amount in the last column of <a href="../../../gui
 <th>VLOGIC source</th>
 <th>VLOGIC range</th>
 <th>Pass as <code>vlogic</code></th>
-<th>Channel B shift at 6 V</th>
+<th>Output shift at 6 V</th>
 <th>At 12 V</th>
 <th>At 24 V</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Channel A, from J4</td>
+<td>The board's 5 V output (J4), if fitted</td>
 <td>5.02–5.19 V</td>
 <td><code>5.1</code></td>
 <td>±0.4 V</td>
@@ -2189,7 +2189,7 @@ figure moves Channel B by the amount in the last column of <a href="../../../gui
 </tr>
 </tbody>
 </table>
-<p>These add to the part tolerances in <a href="../../../guide/accuracy/">Channel B accuracy</a>. For the best accuracy, power
+<p>These add to the part tolerances in <a href="../../../guide/accuracy/">output accuracy</a>. For the best accuracy, power
 the Arduino from J4, measure its 5V pin, and pass the measured value. Disconnect J4 before plugging
 in the USB cable: see
 <a href="../../../guide/power/#powering-the-host-from-the-board">Powering the host from the board</a>.</p>
@@ -2233,15 +2233,15 @@ and pass <code>false</code>:</p>
 <tbody>
 <tr>
 <td>Basic</td>
-<td>Switches Channel B on at 12 V and prints its state, including any fault code, every second</td>
+<td>Switches the output channel on at 12 V and prints its state, including any fault code, every second</td>
 </tr>
 <tr>
 <td>SerialControl</td>
-<td>Sets the voltage and switches Channel B from the Serial Monitor</td>
+<td>Sets the voltage and switches the output channel from the Serial Monitor</td>
 </tr>
 <tr>
 <td>Calibrate</td>
-<td>Calibrates Channel B with a meter and prints the lines to paste into your sketch: see <a href="../../../guide/calibration/">Calibrating Channel B</a></td>
+<td>Calibrates the output channel with a meter and prints the lines to paste into your sketch: see <a href="../../../guide/calibration/">Calibrating the output channel</a></td>
 </tr>
 <tr>
 <td>Diagnose</td>

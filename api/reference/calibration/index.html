@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2013,7 +2013,7 @@
   <span class="md-ellipsis">
     
   
-    EN_B pin
+    Enable pin
   
 
     
@@ -2489,7 +2489,7 @@
 
 <h1 id="calibration">Calibration<a class="headerlink" href="#calibration" title="Permanent link">&para;</a></h1>
 <p>The examples on this page start from <code>board = PowerBoard(en_pin=17)</code>. The user guide page
-<a href="../../../guide/calibration/">Calibrating Channel B</a> explains the procedure step by step.</p>
+<a href="../../../guide/calibration/">Calibrating the output channel</a> explains the procedure step by step.</p>
 
 
 <div class="doc doc-object doc-module">
@@ -2499,8 +2499,8 @@
 
     <div class="doc doc-contents first">
 
-        <p>This module corrects the Channel B voltage from meter readings, for higher accuracy.</p>
-<p>Without calibration the output is within about ±0.8 V of the setting (see Channel B
+        <p>This module corrects the output voltage from meter readings, for higher accuracy.</p>
+<p>Without calibration the output is within about ±0.8 V of the setting (see output
 accuracy in the user guide). Calibration starts with two meter readings, at 8 V and 29 V,
 and fits a straight line through them. More readings can be added, one at a time, to improve
 the accuracy: the library then fits a curve (a least-squares quadratic) through all of them
@@ -2709,7 +2709,7 @@ added reading. Chosen for the lowest worst-case error at every step
     <div class="doc doc-contents ">
 
         <p>A reading is asked for again if it is outside this multiple of the expected range at its
-setting (the range in the Channel B accuracy table, about its expected average).</p>
+setting (the range in the output accuracy table, about its expected average).</p>
 
     </div>
 
@@ -2809,7 +2809,7 @@ and 5 V logic and 0.1 % and 0.5 % meters, was 0.47 (tools/calibration_study.py).
 
     <div class="doc doc-contents ">
 
-        <p>The question asked before Channel B is switched on.</p>
+        <p>The question asked before the output channel is switched on.</p>
 
     </div>
 
@@ -3199,7 +3199,7 @@ together, but the test cannot tell which one is wrong).</p>
 
 
 
-        <p>A fitted correction: the measured Channel B voltage as a function of the nominal one.</p>
+        <p>A fitted correction: the measured output voltage as a function of the nominal one.</p>
 <p>A straight line through 2 readings; a least-squares quadratic through 3 to 6.</p>
 
 
@@ -3301,7 +3301,7 @@ that do not rise with the setting.</p>
 
     <div class="doc doc-contents ">
 
-        <p>The Channel B voltage expected at a nominal (uncalibrated) setting (V).</p>
+        <p>The output voltage expected at a nominal (uncalibrated) setting (V).</p>
 
 
     </div>
@@ -3350,10 +3350,10 @@ that do not rise with the setting.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Expected Channel B voltage at a setting on an uncalibrated board, with no load.</p>
+        <p>Expected output voltage at a setting on an uncalibrated board, with no load.</p>
 <p>Every part at its typical value gives the average; each part's datasheet limit is taken
 as 3 standard deviations and combined by root-sum-square for the range, which holds
-almost every board (99.7 %). These are the figures in the Channel B accuracy table.</p>
+almost every board (99.7 %). These are the figures in the output accuracy table.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -3705,14 +3705,14 @@ then the middle of the widest gap.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Calibrate Channel B interactively, with a meter on J2.</p>
+        <p>Calibrate the output channel interactively, with a meter on J2.</p>
 <p>First asks for confirmation (<code>Y</code>) that only the meter is connected to J2, and stops,
 changing nothing, if it is not given. Then takes readings at 8 V and 29 V and saves a calibration, then offers to add readings (20 V,
 then 13 V, or any other setting) to improve the accuracy, saving after each one. A reading
 is asked for again only if it is flagged by <a class="autorefs autorefs-internal" title="            screen" href="#pingoblin_lm5176.calibration.screen"><code>screen()</code></a>:
 if the repeat matches the first reading it is confirmed and used; otherwise the repeat
 replaces it and is checked again. A reading still flagged after three tries is left out.
-Channel B is left at its previous setting and on/off state.</p>
+The output channel is left at its previous setting and on/off state.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
