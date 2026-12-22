@@ -1,5 +1,5 @@
 /*
- * PinGoblin LM5176 power board: Arduino library.
+ * PinGoblin 1 Channel and 2 Channel DC to DC Converters: Arduino library.
  *
  * The output channel (6-30 V, 5 A) is set by the board's MCP4725 DAC (I2C address 0x60) and
  * switched by the enable pin. This library converts volts to DAC codes, checks every write,

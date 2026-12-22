@@ -28,7 +28,7 @@ step is about 6.7 mV with 3.3 V logic and 10 mV with 5 V logic.
 
 The DAC is powered from VLOGIC, so the setpoint scales with it: tell the library the voltage on
 VLOGIC (`vlogic`, default 3.3 V in Python; the second constructor argument in Arduino). The setpoint
-is nominal: the real voltage also depends on part tolerances. See [output accuracy](../../guide/accuracy.md).
+is nominal: the real voltage also depends on part tolerances. See output accuracy ([1 Channel](../../guide-1ch/accuracy.md), [2 Channel](../../guide/accuracy.md)).
 
 Set the output channel to the voltage your load needs. It can be changed at any time, with the output channel on or off.
 
@@ -50,7 +50,7 @@ Calibration replaces the nominal conversion with one fitted to meter readings of
 output: a straight line through 2 readings, a least-squares quadratic through 3 to 6. The
 library then chooses the DAC code whose calibrated voltage is nearest the setting, and `setpoint`
 reports that calibrated voltage. The customer procedure is
-[Calibrating the output channel](../../guide/calibration.md).
+Calibrating the output channel ([1 Channel](../../guide-1ch/calibration.md), [2 Channel](../../guide/calibration.md)).
 
 | | Python and MicroPython | Arduino |
 |---|---|---|
@@ -71,7 +71,7 @@ A reading is asked for again only if [`screen()`][pingoblin_lm5176.calibration.s
 
 | Check | Flags a reading when | With |
 |---|---|---|
-| a. Expected range | It is outside 120 % of the expected range at its setting ([`expected_range()`][pingoblin_lm5176.calibration.expected_range]; Arduino: `expectedRange()`), the range in the [accuracy table](../../guide/accuracy.md) | Any number of readings |
+| a. Expected range | It is outside 120 % of the expected range at its setting ([`expected_range()`][pingoblin_lm5176.calibration.expected_range]; Arduino: `expectedRange()`), the range in the accuracy table ([1 Channel](../../guide-1ch/accuracy.md), [2 Channel](../../guide/accuracy.md)) | Any number of readings |
 | b. Leave one out | With each reading dropped in turn and a line fitted through the others ([`leave_one_out()`][pingoblin_lm5176.calibration.leave_one_out]): its % error from the line exceeds the limit, and the others fit together (slope within the range a board can have, % slope error from the uncalibrated 1.000 V/V reported, R² no lower than a real board's) clearly better than without any other reading | 3 or more readings |
 
 The leave-one-out limit is 0.5 × (the DAC's non-linearity limit, 14.5 steps, plus 0.03 V of meter
@@ -173,7 +173,7 @@ without recovery code.
 Codes are a letter and a digit. Codes starting with **E** switch the output channel off; the display is then
 dark, because it is switched off with the output channel. Codes starting with **A** leave the output channel running,
 and the display alternates the code with the setpoint, one second each. Several **A** faults are
-shown in turn, each followed by the setpoint. See [Fault codes](../../guide/leds.md#fault-codes) in
+shown in turn, each followed by the setpoint. See Fault codes ([1 Channel](../../guide-1ch/leds.md#fault-codes), [2 Channel](../../guide/leds.md#fault-codes)) in
 the user guide.
 
 The output channel is switched off when the DAC is lost because, without VLOGIC, the DAC output is 0 V,

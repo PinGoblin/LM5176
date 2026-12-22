@@ -151,7 +151,7 @@ for fp in find(pcb, 'footprint'):
         return [min(xs), min(ys), max(xs), max(ys)] if xs else None
     d['fab_bb'] = local_bbox('F.Fab'); d['crt_bb'] = local_bbox('F.CrtYd')
     scene['fps'].append(d)
-json.dump(scene, open('scene.json', 'w'))
+json.dump(scene, open(sys.argv[2] if len(sys.argv) > 2 else 'scene.json', 'w'))
 print(len(scene['fps']), 'footprints', len(scene['tracks']), 'tracks', len(scene['zones']), 'zones', len(scene['texts']), 'texts')
 for d in scene['fps']:
     print(d['ref'], d['lib'].split(':')[-1][:38], d['layer'], round(d['x'],1), round(d['y'],1), d['rot'], d['fab_bb'] and [round(v,2) for v in d['fab_bb']], d['crt_bb'] and [round(v,2) for v in d['crt_bb']])

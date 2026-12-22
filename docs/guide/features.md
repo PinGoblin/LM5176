@@ -123,9 +123,9 @@
 
 ## Comparison
 
-The PinGoblin LM5176 compared with typical adjustable buck-boost modules:
+The PinGoblin 2 Channel DC to DC Converter compared with typical adjustable buck-boost modules:
 
-| Feature | PinGoblin LM5176 | Typical adjustable buck-boost modules |
+| Feature | PinGoblin 2 Channel DC to DC Converter | Typical adjustable buck-boost modules |
 |---|---|---|
 | Output current | 5 A continuous from 6 V to 30 V | Often 2–3 A |
 | Voltage setting | Set by the host over I²C, stored on the board | Potentiometer or front-panel buttons |

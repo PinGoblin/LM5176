@@ -1,21 +1,21 @@
 # Worked example: two 24 V motors on a Raspberry Pi
 
 This example runs two 24 V DC motors, **rear-left** and **rear-right**, from a Raspberry Pi. The
-motors are driven by a PinGoblin DRV8874 motor board, powered at 24 V by the PinGoblin LM5176. A
-PinGoblin ADS1115 board measures each motor's current, so that a stalled motor is detected and
+motors are driven by a PinGoblin DRV8874 motor board, powered at 24 V by the PinGoblin 2 Channel
+DC to DC Converter. A PinGoblin ADS1115 board measures each motor's current, so that a stalled motor is detected and
 stopped.
 
 ## Parts
 
 | Item | Notes |
 |---|---|
-| PinGoblin LM5176 power board | |
+| PinGoblin 2 Channel DC to DC Converter | |
 | PinGoblin DRV8874 motor board | Drives both motors |
 | PinGoblin ADS1115 board | Measures the motor currents. Address 0x48 (default) |
 | Raspberry Pi | Any model with the 40-pin header, Raspberry Pi OS |
 | 24 V 10 A adapter | 5.5 × 2.1 mm plug, centre positive |
 | Two 24 V DC motors | Up to 2 A each |
-| Two wires, red and black | 18 AWG (0.75 mm²) or thicker, as short as practical. Join the LM5176 to the motor board |
+| Two wires, red and black | 18 AWG (0.75 mm²) or thicker, as short as practical. Join the converter to the motor board |
 | Jumper wires | Female-to-female, for the headers. 22 AWG or thicker for the 5 V and GND wires |
 | Two 100 nF ceramic capacitors | One across each motor's terminals, to reduce electrical noise |
 
@@ -25,7 +25,7 @@ Make every connection with the adapter unplugged.
 
 ### Power
 
-1. Connect the **LM5176 J2** to the **motor board J2 (VIN)** with the two wires: red from "+" to VIN+, black from "−" to GND.
+1. Connect the **converter J2** to the **motor board J2 (VIN)** with the two wires: red from "+" to VIN+, black from "−" to GND.
 2. Connect the **rear-left** motor to the motor board's **J4 (motor A)**, and the **rear-right** motor
    to **J5 (motor B)**. Solder a 100 nF capacitor across each motor's own terminals, and twist each
    pair of motor wires together.
@@ -35,7 +35,7 @@ Make every connection with the adapter unplugged.
 The Pi's 3.3 V, GND and I²C pins are shared by several boards. Use the spare 3V3 and GND pins on the
 Pi header, or join the wires with a small splice or breadboard.
 
-| Raspberry Pi pin | Signal | LM5176 | Motor board J3 | ADS1115 J1 |
+| Raspberry Pi pin | Signal | Converter | Motor board J3 | ADS1115 J1 |
 |---|---|---|---|---|
 | 2 (5V) | 5 V to the Pi | J4 pin 2 (5V) | — | — |
 | 6 (GND) | 5 V return | J4 pin 1 (GND) | — | — |
@@ -66,9 +66,9 @@ Only the SIG pins are used on the ADS1115 sensor headers: leave their GND and VD
 
 ## Software
 
-1. Plug in the 24 V adapter. The LM5176's Channel A LED (D2) lights and the Pi starts.
+1. Plug in the 24 V adapter. The converter's Channel A LED (D2) lights and the Pi starts.
 2. Enable I²C and check the wiring as in [Installing the software](installation.md):
-   `i2cdetect -y 1` shows **48** (ADS1115) and **60** (LM5176).
+   `i2cdetect -y 1` shows **48** (ADS1115) and **60** (converter).
 3. Install the three libraries in a virtual environment (gpiozero comes from Raspberry Pi OS):
 
     ```sh
@@ -111,10 +111,10 @@ motors.start_monitor(on_fault=lambda fault: print("Motor fault:", fault, flush=T
 try:
     while True:
         try:
-            power.poll()                       # checks the LM5176 and recovers from faults
+            power.poll()                       # checks the converter and recovers from faults
         except LM5176Error as e:
-            print("Power board:", e, flush=True)
-            # e.g. Power board: E1: MCP4725 setpoint DAC (0x60) did not answer ...
+            print("Converter:", e, flush=True)
+            # e.g. Converter: E1: MCP4725 setpoint DAC (0x60) did not answer ...
         for motor in motors:
             try:
                 if not motor.is_running:
@@ -147,7 +147,7 @@ finally:
 - **A motor stalls or is overloaded:** the motor board library stops that motor and reports the
   fault. The program restarts it once the fault has cleared. See
   [Faults](https://pingoblin.github.io/DRV8874/api/guide/faults/) in the motor board manual.
-- **The power board reports a fault:** see [Fault codes](leds.md#fault-codes). An E fault switches
+- **The converter reports a fault:** see [Fault codes](leds.md#fault-codes). An E fault switches
   Channel B off, which stops both motors; they restart when Channel B comes back.
 - **The program stops:** both motors stop and Channel B switches off.
 

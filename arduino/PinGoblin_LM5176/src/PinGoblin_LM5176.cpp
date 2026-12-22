@@ -1,5 +1,5 @@
 /*
- * PinGoblin LM5176 power board: Arduino library. MIT licence. Copyright (c) 2026 PinGoblin.
+ * PinGoblin 1 Channel and 2 Channel DC to DC Converters: Arduino library. MIT licence. Copyright (c) 2026 PinGoblin.
  */
 #include "PinGoblin_LM5176.h"
 

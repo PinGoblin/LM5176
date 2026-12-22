@@ -1,6 +1,6 @@
 # Board overview
 
-The board is 69 × 65.5 mm. With the DC jack at the top:
+The PinGoblin 2 Channel DC to DC Converter is 69 × 65.5 mm. With the DC jack at the top:
 
 ![The board with the DC jack at the top](../images/board.png){ width="680" }
 

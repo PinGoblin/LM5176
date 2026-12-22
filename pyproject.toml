@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pingoblin-lm5176"
 version = "0.1.0"
-description = "PinGoblin LM5176 power board: output channel control library (CPython and MicroPython)"
+description = "PinGoblin 1 Channel and 2 Channel DC to DC Converters: output channel control library (CPython and MicroPython)"
 readme = "README.md"
 requires-python = ">=3.8"
 license = {text = "MIT"}

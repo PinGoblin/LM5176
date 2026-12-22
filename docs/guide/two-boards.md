@@ -1,6 +1,6 @@
 # Using two boards
 
-Two power boards can share one host and one I²C bus, for example to supply two loads at different voltages. Each
+Two converter boards can share one host and one I²C bus, for example to supply two loads at different voltages. Each
 board needs its own adapter and its own EN_B pin.
 
 ## Setting the second board's address
@@ -90,5 +90,5 @@ DAC answers at the other address and names the ADDR jumper. That board's Channel
 - **Two boards per I²C bus.** For more, use a second bus: the Pico and ESP32 each have two, an
   Arduino Mega or Due has `Wire1`, and a Raspberry Pi can add one with `dtoverlay=i2c-gpio`.
 - **Bus pull-ups.** Each board adds 10 kΩ pull-ups on SDA and SCL. A Raspberry Pi bus takes up to
-  four such boards in total, for example two power boards and two PinGoblin ADS1115 boards. Without
+  four such boards in total, for example two converter boards and two PinGoblin ADS1115 boards. Without
   host pull-ups (ESP32, Pico, Arduino), run the bus at 100 kHz.

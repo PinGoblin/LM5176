@@ -1,5 +1,5 @@
-"""Draw the Channel B accuracy graphs for the user manual (docs/images/accuracy-3v3.png and
-docs/images/accuracy-5v.png): measured voltage against setpoint, uncalibrated and calibrated.
+"""Draw the output accuracy graphs for both user manuals (accuracy-3v3.png and accuracy-5v.png in
+docs/images/ for the 2 Channel board and docs/images/1ch/ for the 1 Channel board): measured voltage against setpoint, uncalibrated and calibrated.
 
     python3 tools/gen_accuracy_plots.py
 
@@ -44,7 +44,7 @@ def simulate(vlogic):
     return out
 
 
-def draw(vlogic, data, path):
+def draw(vlogic, data, path, title):
     fig, ax = plt.subplots(figsize=(7.2, 5.0), dpi=150)
     x = cs.GRID
     labels = {"uncal": "Uncalibrated", "cal": "Calibrated (3 readings)"}
@@ -61,7 +61,7 @@ def draw(vlogic, data, path):
     ax.set_yticks(range(6, 31, 3))
     ax.set_xlabel("Voltage setpoint (V)", color=TEXT)
     ax.set_ylabel("Measured voltage at J2 (V)", color=TEXT)
-    ax.set_title("Channel B accuracy, VLOGIC = %s V, no load" % ("3.3" if vlogic < 4 else "5.0"),
+    ax.set_title("%s accuracy, VLOGIC = %s V, no load" % (title, "3.3" if vlogic < 4 else "5.0"),
                  color=TEXT, fontsize=12, loc="left")
     ax.grid(True, color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
@@ -97,7 +97,8 @@ def draw(vlogic, data, path):
 def main():
     for vl, name in ((3.3, "accuracy-3v3.png"), (5.0, "accuracy-5v.png")):
         data = simulate(vl)
-        draw(vl, data, os.path.join(OUT, name))
+        draw(vl, data, os.path.join(OUT, name), "Channel B")
+        draw(vl, data, os.path.join(OUT, "1ch", name), "Output")
         for k in ("uncal", "cal"):
             mean, lo, hi = data[k]
             print("%s V %s: worst band ±%.3f V, average at 6/18/30 V: %s" % (

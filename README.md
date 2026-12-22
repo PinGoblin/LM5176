@@ -1,11 +1,17 @@
-# pingoblin_lm5176: PinGoblin LM5176 power board library for Python, MicroPython and Arduino
+# pingoblin_lm5176: library for the PinGoblin DC to DC Converters, for Python, MicroPython and Arduino
 
-`pingoblin_lm5176` sets and switches the output channel of the PinGoblin LM5176 power board: the 6–30 V, 5 A
+`pingoblin_lm5176` sets and switches the output channel of the PinGoblin 1 Channel and
+2 Channel DC to DC Converters: the 6–30 V, 5 A
 general-purpose supply for motors, motor driver boards, LED lighting and other DC loads, and keeps the
 board's two-digit display showing the setting. The same code runs on a Raspberry Pi (Python 3.8 or
 later) and on MicroPython boards such as the Raspberry Pi Pico and ESP32.
 
 **Documentation:** <https://pingoblin.github.io/LM5176/>
+
+| Board | User manual |
+|---|---|
+| PinGoblin 1 Channel DC to DC Converter | <https://pingoblin.github.io/LM5176/guide-1ch/> |
+| PinGoblin 2 Channel DC to DC Converter | <https://pingoblin.github.io/LM5176/guide/> |
 
 The files in `docs/` are the master copy. CI tests the library and publishes the site on every push
 to `main`.

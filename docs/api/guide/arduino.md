@@ -1,6 +1,6 @@
 # Arduino notes
 
-Installation is in [Installing the software](../../guide/installation.md) and the functions are
+Installation is in Installing the software ([1 Channel](../../guide-1ch/installation.md), [2 Channel](../../guide/installation.md)) and the functions are
 listed in the [Arduino reference](../reference/arduino.md).
 
 ## Logic voltage
@@ -9,7 +9,7 @@ Connect VLOGIC (J3 pin 2) to the board's logic supply and pass the same voltage 
 
 | Board | VLOGIC to | `vlogic` |
 |---|---|---|
-| Arduino Uno (R3 and R4), Nano, Mega (5 V) | 5V | `5.0`, or `5.1` when powered from J4 |
+| Arduino Uno (R3 and R4), Nano, Mega (5 V) | 5V | `5.0`, or `5.1` when powered from J4 on the 2 Channel board |
 | Nano 33, ESP32, RP2040 and other 3.3 V boards | 3.3V | `3.3` |
 
 !!! warning "VLOGIC must match the board's logic voltage"
@@ -20,24 +20,27 @@ Connect VLOGIC (J3 pin 2) to the board's logic supply and pass the same voltage 
 ## Setpoint accuracy with 5 V logic
 
 The DAC runs from VLOGIC, so the output voltage scales with it. A 1 % error in the `vlogic`
-figure moves the output channel by the amount in the last column of [output accuracy](../../guide/accuracy.md): about
+figure moves the output channel by the amount in the last column of output accuracy ([1 Channel](../../guide-1ch/accuracy.md), [2 Channel](../../guide/accuracy.md)): about
 0.24 V at 6 V and 0.06 V at 24 V.
 
 | VLOGIC source | VLOGIC range | Pass as `vlogic` | Output shift at 6 V | At 12 V | At 24 V |
 |---|---|---|---|---|---|
-| The board's 5 V output (J4), if fitted | 5.02–5.19 V | `5.1` | ±0.4 V | ±0.3 V | ±0.1 V |
+| J4 on the 2 Channel board | 5.02–5.19 V | `5.1` | ±0.4 V | ±0.3 V | ±0.1 V |
 | A computer's USB port | 4.75–5.25 V | `5.0` | ±1.2 V | ±0.9 V | ±0.3 V |
 
-These add to the part tolerances in [output accuracy](../../guide/accuracy.md). For the best accuracy, power
-the Arduino from J4, measure its 5V pin, and pass the measured value. Disconnect J4 before plugging
-in the USB cable: see
+These add to the part tolerances in output accuracy ([1 Channel](../../guide-1ch/accuracy.md),
+[2 Channel](../../guide/accuracy.md)). For the best accuracy, measure the Arduino's 5V pin with the
+Arduino powered the way it normally runs, and pass the measured value.
+
+On the 2 Channel board, power the Arduino from J4: its voltage varies least. Disconnect J4 before
+plugging in the USB cable: see
 [Powering the host from the board](../../guide/power.md#powering-the-host-from-the-board).
 
 A calibration made with one VLOGIC holds at another, as long as each sketch is given the VLOGIC
-measured in its own conditions. Calibration runs on USB power (the Serial Monitor needs the USB
-cable, so J4 is disconnected): enter VLOGIC measured on USB in the Calibrate sketch, and VLOGIC
-measured on J4 in your own sketch. A computer's USB voltage can drift by a few hundredths of a volt
-while you calibrate, which adds up to about ±0.1 V at 6 V and less at higher settings.
+measured in its own conditions. Calibration runs on USB power, because the Serial Monitor needs the
+USB cable: enter VLOGIC measured on USB in the Calibrate sketch, and VLOGIC measured on the normal
+supply in your own sketch. A computer's USB voltage can drift by a few hundredths of a volt while
+you calibrate, which adds up to about ±0.1 V at 6 V and less at higher settings.
 
 ## Fault messages
 
@@ -78,8 +81,8 @@ To use a second bus, pass it to the constructor: `LM5176PowerBoard board(7, 3.3,
 |---|---|
 | Basic | Switches the output channel on at 12 V and prints its state, including any fault code, every second |
 | SerialControl | Sets the voltage and switches the output channel from the Serial Monitor |
-| Calibrate | Calibrates the output channel with a meter and prints the lines to paste into your sketch: see [Calibrating the output channel](../../guide/calibration.md) |
-| Diagnose | Checks the I²C connection and prints a report for PinGoblin support: see [Diagnostic report](../../guide/troubleshooting.md#diagnostic-report) |
+| Calibrate | Calibrates the output channel with a meter and prints the lines to paste into your sketch: see Calibrating the output channel ([1 Channel](../../guide-1ch/calibration.md), [2 Channel](../../guide/calibration.md)) |
+| Diagnose | Checks the I²C connection and prints a report for PinGoblin support: see Diagnostic report ([1 Channel](../../guide-1ch/troubleshooting.md#diagnostic-report), [2 Channel](../../guide/troubleshooting.md#diagnostic-report)) |
 
 Open them from **File → Examples → PinGoblin_LM5176**. On an Uno, Basic uses about 10 kB of flash
 and 450 bytes of RAM.

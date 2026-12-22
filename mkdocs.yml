@@ -1,5 +1,5 @@
-site_name: PinGoblin LM5176
-site_description: Python, MicroPython and Arduino libraries for the PinGoblin LM5176 power board
+site_name: PinGoblin DC to DC Converters
+site_description: User manuals and Python, MicroPython and Arduino libraries for the PinGoblin 1 Channel and 2 Channel DC to DC Converters
 site_url: https://pingoblin.github.io/LM5176/
 repo_url: https://github.com/PinGoblin/LM5176
 repo_name: PinGoblin/LM5176
@@ -30,7 +30,29 @@ theme:
 
 nav:
   - Home: index.md
-  - User Guide:
+  - 1 Channel manual:
+      - guide-1ch/index.md
+      - Getting started:
+          - Important safety information: guide-1ch/safety.md
+          - Board overview: guide-1ch/board-overview.md
+          - Connectors: guide-1ch/connectors.md
+          - Powering the board: guide-1ch/power.md
+          - Installing the software: guide-1ch/installation.md
+          - Quick start: guide-1ch/quick-start.md
+          - Calibrating the output (optional): guide-1ch/calibration.md
+      - Using the board:
+          - "Worked example: two motors": guide-1ch/worked-example.md
+          - Using two boards: guide-1ch/two-boards.md
+          - LEDs and display: guide-1ch/leds.md
+      - Reference:
+          - Features: guide-1ch/features.md
+          - Specifications: guide-1ch/specifications.md
+          - Mounting and enclosures: guide-1ch/mounting.md
+          - Output accuracy: guide-1ch/accuracy.md
+      - Help:
+          - Troubleshooting: guide-1ch/troubleshooting.md
+          - Glossary: guide-1ch/glossary.md
+  - 2 Channel manual:
       - guide/index.md
       - Getting started:
           - Important safety information: guide/safety.md

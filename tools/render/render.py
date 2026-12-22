@@ -1,4 +1,5 @@
-"""Render the PinGoblin LM5176 board from scene.json (extracted from the KiCad PCB).
+"""Render a PinGoblin DC to DC Converter from its scene file (extracted from the KiCad PCB):
+scene.json for the 2 Channel board; add 1ch to any command for the 1 Channel board (scene-1ch.json).
 
 Orthographic projection, painter's algorithm, flat shading. Board surface (mask, copper,
 silkscreen) is a raster texture mapped onto the board top; parts are shaded boxes,
@@ -11,7 +12,9 @@ import json, math, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-SC = json.load(open('scene.json'))
+BOARD = '1ch' if '1ch' in sys.argv else '2ch'
+SC = json.load(open('scene-1ch.json' if BOARD == '1ch' else 'scene.json'))
+PRE = '1ch_' if BOARD == '1ch' else ''      # output file prefix
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 FONTB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 BOARD_T = 1.6
@@ -391,6 +394,7 @@ def chip_top_tex(L, W, label='', px=40, col=(28, 28, 30), dot=True, text_col=(15
 
 
 # ---------------------------------------------------------------- build parts from footprints
+KEFA_BB = (-2.54, -5.4, 7.62, 5.3)      # KF128 body, without its side keys
 J2_H = 14.1   # KF128-5.08-2P-AA, height above board (JLCPCB listing)
 
 
@@ -452,6 +456,9 @@ def parts(display_text='24', leds_on=True):
             digit = display_text[0] if ref == 'DS1' else display_text[1]
             # body 7.4 (x) by 10 (y), upright
             out.append(Box(fp['x'], fp['y'], 0, 7.4, 10.0, 6.0, (235, 235, 230), top=seg_display_tex(digit), topcol=(22, 22, 22)))
+        elif 'Kefa_KF128' in lib:
+            ccx, ccy, LL, WW = oriented(fp, KEFA_BB)
+            out.append(Box(ccx, ccy, R, LL, WW, J2_H, (40, 150, 90), top=terminal_top_tex(LL, WW)))
         elif ref == 'J1':
             out.append(Box(cx, cy, R, L, W, 11.0, (24, 24, 26), top=chip_top_tex(L, W, '', col=(26, 26, 28), dot=False)))
         elif ref == 'J2':
@@ -540,7 +547,7 @@ def hero():
     bbox = img.getbbox()
     pad = 40
     img = img.crop((max(0, bbox[0] - pad), max(0, bbox[1] - pad), min(img.size[0], bbox[2] + pad), min(img.size[1], bbox[3] + pad)))
-    img.save('board_3d.png', optimize=True)
+    img.save(PRE + 'board_3d.png', optimize=True)
     print('board_3d.png', img.size)
 
 
@@ -555,6 +562,8 @@ def pinout():
     u = SS                                # 1 final pixel
     K = 30.0 * SS                         # px per mm
     x0, x1, y0, y1 = 94.2, 107.0, 99.0, 123.9
+    if BOARD == '1ch':
+        y1 = 117.5
     col_w = 560 * u                       # label column
     W = int((x1 - x0) * K) + col_w
     H = int((y1 - y0) * K) + 70 * u
@@ -568,7 +577,8 @@ def pinout():
     d.rectangle([0, by1, W, H], fill=(255, 255, 255, 255))
     fp = {f['ref']: f for f in SC['fps']}
     pins = [
-        ('J3', '5', 'EN_B', 'Channel B on/off (host GPIO)', (46, 160, 67)),
+        ('J3', '5', 'EN_A' if BOARD == '1ch' else 'EN_B',
+         'Output on/off (host GPIO)' if BOARD == '1ch' else 'Channel B on/off (host GPIO)', (46, 160, 67)),
         ('J3', '4', 'SCL', 'I\u00b2C clock', (214, 160, 0)),
         ('J3', '3', 'SDA', 'I\u00b2C data', (30, 110, 220)),
         ('J3', '2', 'VLOGIC', "Host's logic voltage, 3.3 V or 5 V", (220, 120, 20)),
@@ -576,6 +586,7 @@ def pinout():
         ('J4', '2', '5V', 'Channel A output, 5.1 V 2 A', (210, 40, 40)),
         ('J4', '1', 'GND', 'Ground', (40, 40, 40)),
     ]
+    pins = [p for p in pins if p[0] in fp]
     f_big = ImageFont.truetype(FONTB, 22 * u)
     f_sm = ImageFont.truetype(FONT, 17 * u)
     f_hdr = ImageFont.truetype(FONTB, 22 * u)
@@ -594,12 +605,14 @@ def pinout():
         d.rectangle([tx - 4 * u, py - 27 * u, tx + tw + 4 * u, py - 5 * u], fill=(255, 255, 255, 235))
         d.text((tx, py - 26 * u), desc, font=f_sm, fill=(60, 60, 60, 255))
     for ref, title in (('J3', 'J3   Host connection'), ('J4', 'J4   Channel A (5 V output)')):
+        if ref not in fp:
+            continue
         ys_ = [cam.proj(q['x'], q['y'], 0)[1] for q in fp[ref]['pads']]
         d.text((lab_x, min(ys_) - 1.55 * K - 12 * u), title, font=f_hdr, fill=(20, 20, 20, 255))
-    d.text((lab_x, H - 48 * u), 'Pin 1 of each header is the square pad, nearest the bottom edge of the board.',
+    d.text((lab_x, H - 48 * u), 'Pin 1 %sis the square pad, nearest the bottom edge of the board.' % ('' if BOARD == '1ch' else 'of each header '),
            font=f_sm, fill=(60, 60, 60, 255))
     full = full.resize((W // SS, H // SS), Image.LANCZOS).convert('RGB')
-    full.save('pinout_headers.png', optimize=True)
+    full.save(PRE + 'pinout_headers.png', optimize=True)
     print('pinout_headers.png', full.size)
 
 if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == 'pinout':

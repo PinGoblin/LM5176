@@ -1,7 +1,10 @@
-"""Generate docs/guide/accuracy.md: Channel B output against the setpoint.
+"""Generate the accuracy pages of both manuals: output voltage against the setpoint.
 
-    python3 tools/gen_accuracy_md.py          write the page
-    python3 tools/gen_accuracy_md.py --check  exit 1 if the page is out of date
+    docs/guide/accuracy.md       2 Channel DC to DC Converter
+    docs/guide-1ch/accuracy.md   1 Channel DC to DC Converter (same part values)
+
+    python3 tools/gen_accuracy_md.py          write the pages
+    python3 tools/gen_accuracy_md.py --check  exit 1 if a page is out of date
 
 At each setpoint the library writes a DAC code computed from nominal part values. The real
 output at J2 differs because of these tolerances (datasheet minimum/maximum):
@@ -35,7 +38,20 @@ sys.path.insert(0, ROOT)
 from pingoblin_lm5176.board import (VREF, R_UP, R_DOWN, R_INJ, code_for_voltage,  # noqa: E402
                                     voltage_for_code)
 
-PATH = os.path.join(ROOT, "docs", "guide", "accuracy.md")
+PATHS = (("2ch", os.path.join(ROOT, "docs", "guide", "accuracy.md")),
+         ("1ch", os.path.join(ROOT, "docs", "guide-1ch", "accuracy.md")))
+# The 1 Channel board has one output, and a protection transistor in the output's return as well.
+TEXT_1CH = (
+    ("# Channel B accuracy", "# Output accuracy"),
+    ("values of the parts that set Channel B.", "values of the parts that set the output."),
+    ("up to 0.05 V lower than in the table, because of the\n  output's reverse-current protection.",
+     "up to 0.15 V lower than in the table, because of the\n  output's protection circuits."),
+    ("[Calibrating Channel B]", "[Calibrating the output]"),
+    ("![Channel B measured voltage", "![Measured output voltage"),
+    ("(../images/accuracy-", "(../images/1ch/accuracy-"),
+    ("measure Channel B at the load", "measure the voltage at the load"),
+    ("set Channel B to 8 V", "set the output to 8 V"),
+)
 SETPOINTS = (6.0, 9.0, 12.0, 15.0, 18.0, 21.0, 24.0, 27.0, 30.0)
 VLOGIC = 3.3
 LSB = 1.0 / 4096.0
@@ -99,7 +115,7 @@ def expected(code, vlogic=VLOGIC):
     return centre - s3, centre + s3
 
 
-def render():
+def render(board="2ch"):
     lines = [
         "# Channel B accuracy",
         "",
@@ -182,21 +198,29 @@ def render():
         "until the meter shows the voltage you need. If your load needs at least 6 V and the board is not",
         "calibrated, set Channel B to 8 V or more.",
     ]
-    return "\n".join(lines) + "\n"
+    text = "\n".join(lines) + "\n"
+    if board == "1ch":
+        for old, new in TEXT_1CH:
+            assert old in text, old
+            text = text.replace(old, new)
+    return text
 
 
 def main():
-    text = render()
-    if "--check" in sys.argv:
-        with open(PATH) as f:
-            if f.read() != text:
-                print("docs/guide/accuracy.md is out of date: run python3 tools/gen_accuracy_md.py")
-                return 1
-        print("docs/guide/accuracy.md is up to date")
-        return 0
-    with open(PATH, "w") as f:
-        f.write(text)
-    return 0
+    stale = 0
+    for board, path in PATHS:
+        text, name = render(board), os.path.relpath(path, ROOT)
+        if "--check" in sys.argv:
+            with open(path, encoding="utf-8") as f:
+                if f.read() == text:
+                    print("%s is up to date" % name)
+                else:
+                    print("%s is out of date: run python3 tools/gen_accuracy_md.py" % name)
+                    stale = 1
+        else:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+    return stale
 
 
 if __name__ == "__main__":

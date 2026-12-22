@@ -2,7 +2,7 @@
 
 The Arduino library `PinGoblin_LM5176` (`#include <PinGoblin_LM5176.h>`). For how the functions fit
 together, see [Programming concepts](../guide/concepts.md); for installation, see
-[Installing the software](../../guide/installation.md).
+Installing the software ([1 Channel](../../guide-1ch/installation.md), [2 Channel](../../guide/installation.md)).
 
 ## `LM5176PowerBoard(int enPin, float vlogic, TwoWire &wire = Wire, uint8_t address = 0x60)`
 

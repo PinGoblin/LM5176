@@ -1,6 +1,7 @@
 # PinGoblin LM5176: Arduino library
 
-Sets and switches the output channel (6–30 V, 5 A) of the PinGoblin LM5176 power board from an Arduino, and
+Sets and switches the output channel (6–30 V, 5 A) of the PinGoblin 1 Channel and 2 Channel
+DC to DC Converters from an Arduino, and
 keeps the board's two-digit display showing the setting.
 
 ```cpp

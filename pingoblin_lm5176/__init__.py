@@ -1,4 +1,4 @@
-"""PinGoblin LM5176 power board: Python and MicroPython library.
+"""PinGoblin 1 Channel and 2 Channel DC to DC Converters: Python and MicroPython library.
 
 The package re-exports everything most programs need, so `from pingoblin_lm5176 import
 PowerBoard` is enough for normal use.

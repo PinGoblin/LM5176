@@ -1,4 +1,4 @@
-"""This module exposes a high-level interface to the PinGoblin LM5176 power board.
+"""This module exposes a high-level interface to the PinGoblin DC to DC Converters.
 
 [`PowerBoard`][pingoblin_lm5176.board.PowerBoard] is the class most programs use. It sets
 the output voltage through the MCP4725 DAC, switches the output channel with the enable pin, and brings
@@ -257,7 +257,7 @@ class Status:
 
 
 class PowerBoard:
-    """The output channel of the PinGoblin LM5176 power board: a 6–30 V, 5 A supply set by the host.
+    """The output channel of a PinGoblin DC to DC Converter: a 6–30 V, 5 A supply set by the host.
 
     Creating the object checks that the DAC answers. With `restore=True`, if the output channel was
     on when your program last stopped, it is switched back on at its last voltage. Call

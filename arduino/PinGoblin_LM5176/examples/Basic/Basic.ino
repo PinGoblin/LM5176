@@ -1,7 +1,7 @@
 /*
  * PinGoblin LM5176: Basic
  *
- * Switches the output channel on at 12 V and checks the board every second. Run it with the adapter plugged
+ * Switches the output channel on at 12 V and checks the board every second. Run it with the supply switched
  * in and nothing connected to J2, or with a load rated for 12 V.
  *
  * Wiring (Arduino Uno, Nano or Mega; 5 V logic):

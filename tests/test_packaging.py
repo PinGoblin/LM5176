@@ -57,10 +57,15 @@ class PackagingTests(unittest.TestCase):
 
     def test_adapter_table_values(self):
         tool = _load_tool("gen_adapter_table")
-        self.assertEqual(tool.max_current(24, 10, 30), (5.0, False))       # full performance
-        amps, peak = tool.max_current(12, 8.33, 30)
+        # input voltages are 5 % below the adapter's rating
+        self.assertEqual(tool.max_current(22.8, 10, 30), (5.0, False))      # full performance
+        amps, peak = tool.max_current(11.4, 8.33, 30)
         self.assertTrue(peak)                                               # board limit, not adapter
-        self.assertAlmostEqual(tool.max_current(12, 5, 12)[0], 3.8, delta=0.05)
+        self.assertAlmostEqual(tool.max_current(11.4, 5, 12)[0], 3.8, delta=0.05)
+        # 1 Channel board: no second output to supply
+        self.assertAlmostEqual(tool.max_current(11.4, 5, 12, 0)[0], 4.3, delta=0.05)
+        self.assertEqual(tool.max_current(23, 10, 30, 0), (5.0, False))     # battery, full performance
+        self.assertTrue(tool.max_current(21, 10, 30, 0)[1])                 # low battery: board limit
 
     def test_every_public_module_has_a_reference_page(self):
         pages = os.path.join(helpers.ROOT, "docs", "api", "reference")
@@ -105,6 +110,20 @@ class PackagingTests(unittest.TestCase):
                 for n, line in enumerate(f, 1):
                     if named.search(line):
                         self.fail("%s:%d names a channel: %s" % (os.path.relpath(path, helpers.ROOT), n, line.strip()))
+
+    def test_manuals_use_their_own_boards_names(self):
+        # Each manual names only what is printed on its own board.
+        wrong = {"guide-1ch": r"\bChannel [AB]\b|\bCh[AB]\b|\bEN_B\b|DC jack|\bJ4 pin|\badapter",
+                 "guide": r"\bEN_A\b"}
+        docs = os.path.join(helpers.ROOT, "docs")
+        for folder, pattern in wrong.items():
+            for name in sorted(os.listdir(os.path.join(docs, folder))):
+                with open(os.path.join(docs, folder, name), encoding="utf-8") as f:
+                    for n, line in enumerate(f, 1):
+                        if re.search(pattern, line.replace("adapter-table", "")):
+                            self.fail("docs/%s/%s:%d: %s" % (folder, name, n, line.strip()))
+        self.assertEqual(sorted(os.listdir(os.path.join(docs, "guide-1ch"))),
+                         sorted(os.listdir(os.path.join(docs, "guide"))))
 
     def test_no_annotations_or_fstrings(self):
         # Keeps the code portable to older MicroPython builds, matching the other PinGoblin libraries.

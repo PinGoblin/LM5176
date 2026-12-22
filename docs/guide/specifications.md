@@ -1,5 +1,7 @@
 # Specifications
 
+PinGoblin 2 Channel DC to DC Converter.
+
 | Parameter | Value |
 |---|---|
 | Input | 12 V or 24 V DC regulated adapter, 11.4–25.2 V. 24 V 10 A (240 W) recommended for full performance: see [Powering the board](power.md) |

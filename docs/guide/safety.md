@@ -1,6 +1,6 @@
 # Important safety information
 
-Read these before connecting power.
+Read these before connecting power to the PinGoblin 2 Channel DC to DC Converter.
 
 !!! danger "Use only a regulated 12 V or 24 V DC adapter"
     The input is designed for 12 V and 24 V adapters (11.4–25.2 V). A supply above about 26 V, a

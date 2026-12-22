@@ -6,12 +6,12 @@
  * into your own sketch, after board.begin(). With a meter accurate to +/-(0.1 % + 2 digits),
  * The output channel is then within about +/-0.09 V with 2 readings and +/-0.06 V with 3 or more.
  *
- * 1. Wire the board as in the Basic example. Unplug the adapter, disconnect the load from J2
- *    (calibration switches J2 on at up to 29 V) and disconnect J4: the Arduino is powered from
- *    the computer's USB cable while calibrating.
- * 2. Plug the adapter back in and connect a meter, on DC volts, to J2.
+ * 1. Wire the board as in the Basic example. Switch the board's supply off, disconnect the load
+ *    from J2 (calibration switches J2 on at up to 29 V) and, on the 2 Channel board, disconnect
+ *    J4: the Arduino is powered from the computer's USB cable while calibrating.
+ * 2. Switch the supply back on and connect a meter, on DC volts, to J2.
  * 3. On a 5 V Arduino, measure VLOGIC (J3 pin 2 to J3 pin 1) and enter it as VLOGIC below. In your
- *    own sketch, use VLOGIC measured the way the Arduino normally runs (for example from J4).
+ *    own sketch, use VLOGIC measured the way the Arduino normally runs.
  * 4. Upload this sketch, open the Serial Monitor at 115200 baud with "Newline" line endings,
  *    and type each meter reading when asked. A reading is asked for again only if it does not
  *    fit: outside 120 % of the expected range, or a clear outlier among 3 or more readings.

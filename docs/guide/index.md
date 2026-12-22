@@ -1,6 +1,6 @@
-# User Guide
+# PinGoblin 2 Channel DC to DC Converter: user manual
 
-The PinGoblin LM5176 power board converts one 12 V or 24 V DC adapter into two supplies:
+The PinGoblin 2 Channel DC to DC Converter converts one 12 V or 24 V DC adapter into two supplies:
 
 - **Channel A: 5.1 V at 2 A** for the host (Raspberry Pi, Pico, ESP32 or Arduino). On whenever the
   adapter is connected.

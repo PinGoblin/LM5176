@@ -47,6 +47,6 @@ stops.
 
 The service runs as root, so it uses root's state file. To calibrate a board that is run by the
 service, use `sudo python3 -m pingoblin_lm5176.calibration` (see
-[Calibrating the output channel](../../guide/calibration.md)).
+Calibrating the output channel ([1 Channel](../../guide-1ch/calibration.md), [2 Channel](../../guide/calibration.md))).
 
 `examples/supply_service.py` in the repository is the same program with command-line options.
